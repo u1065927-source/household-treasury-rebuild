@@ -90,22 +90,29 @@ nav button{min-height:52px;border:0;background:transparent;color:var(--muted);pa
 @media(max-width:430px){.tiles{grid-template-columns:repeat(2,1fr)}.herogrid{grid-template-columns:143px 1fr;gap:8px}.tile b{font-size:19px}.loggrid{grid-template-columns:1fr}}
 footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+.page[hidden]{display:none}
+.pagetitle{font-size:26px;letter-spacing:-.02em;margin:18px 4px 0}
+.pagetitle:focus{outline:none}
+nav button{flex:1;padding-left:4px;padding-right:4px}
+.settingrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
+.settingrow:last-of-type{border-bottom:0}
+.settingrow small{display:block;color:var(--muted)}
+.settingbtn{min-height:52px;padding:9px 18px}
+.settingbtn[aria-pressed="true"]{color:var(--on-accent);background:linear-gradient(145deg,var(--accent-soft),var(--accent))}
+.receiptlist{list-style:none;margin:0;padding:0}
+.receiptlist li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
+.receiptlist li:last-child{border-bottom:0}
+.receiptlist small{display:block;color:var(--muted)}
+.moreTheme{position:relative;display:inline-block;margin:8px 0 4px}
 </style></head><body><main>
 <p><a href="index.html">← All mockups</a></p>
 <div class="mock">MOCKUP — fictional figures only</div>
-<header class="top"><div class="brand"><div class="mark" aria-hidden="true">£</div><div><h1>Household Treasury</h1><p class="sub">Today, in plain English</p></div></div><div class="topright"><div class="themeWrap"><button type="button" class="themeToggle" id="themeToggle" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel">🎨 <span id="themeToggleLabel">Theme: Midnight</span> ▾</button>
-<div class="themePanel" id="themePanel" role="group" aria-labelledby="themeTitle" hidden><h2 id="themeTitle">Theme</h2>
-<p class="note">Pick a look. It changes straight away.</p>
-<div class="themes" role="group" aria-label="Theme">
-<button type="button" class="themebtn" data-theme="midnight" aria-pressed="true"><span class="swatch" style="background:linear-gradient(145deg,#38bdf8,#070b18)" aria-hidden="true"></span>Midnight <span class="tick" aria-hidden="true">✓</span></button>
-<button type="button" class="themebtn" data-theme="emerald" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#34d399,#04150f)" aria-hidden="true"></span>Emerald <span class="tick" aria-hidden="true">✓</span></button>
-<button type="button" class="themebtn" data-theme="royal" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#c084fc,#140826)" aria-hidden="true"></span>Royal Purple <span class="tick" aria-hidden="true">✓</span></button>
-<button type="button" class="themebtn" data-theme="sunset" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#fb923c,#f43f5e)" aria-hidden="true"></span>Sunset <span class="tick" aria-hidden="true">✓</span></button>
-<button type="button" class="themebtn" data-theme="arctic" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#ffffff,#7dd3fc)" aria-hidden="true"></span>Arctic Light <span class="tick" aria-hidden="true">✓</span></button>
-</div>
-</div><span id="themeStatus" aria-live="polite">Theme: Midnight</span></div><div class="avatar" aria-label="Your profile">You</div></div></header>
+<header class="top"><div class="brand"><div class="mark" aria-hidden="true">£</div><div><h1>Household Treasury</h1><p class="sub" id="pageSub">Today, in plain English</p></div></div><div class="topright"><div class="avatar" aria-label="Your profile">You</div></div></header>
 
 
+<div class="page" id="page-today" data-page="today" role="tabpanel" aria-labelledby="nav-today">
+<h2 class="pagetitle" id="title-today" tabindex="-1">Today</h2>
 <section class="card hero" aria-live="polite">
 <p class="label">Safe to spend · dashboard</p>
 <div class="herogrid"><div class="ringwrap"><svg width="143" height="143" viewBox="0 0 238 238" role="img" aria-label="Safe to spend ring"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop class="stop1" offset="0"/><stop class="stop2" offset=".55"/><stop class="stop3" offset="1"/></linearGradient></defs><circle class="ringbg" cx="119" cy="119" r="96"/><circle class="ringfg" cx="119" cy="119" r="96"/></svg>
@@ -146,14 +153,15 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <p class="note">If a pot has reserve on, its money is already kept back, so logging spend from it moves money from “pot reserves kept back” to “pending” and safe to spend stays the same — unless you spend past what is left in the pot. Track-only and no-pot spend reduce safe to spend straight away.</p>
 </section>
 
-<section class="card"><h2>Where we stand</h2><p class="note">Balances checked today at 9:00am.</p>
-<div class="chips"><div class="chip"><span>Main account</span><b>£612.40</b><span>Checked today</span></div><div class="chip"><span>Savings account</span><b>£229.70</b><span>Checked today</span></div><div class="chip"><span>Total cash</span><b id="cash">£842.10</b><span>All accounts</span></div></div>
-<div class="acct"><div class="accthead"><strong>Main account</strong><span>£612.40 · 73% of cash</span></div><div class="bar" role="img" aria-label="Main account 73 percent of cash"><i style="width:73%"></i></div></div>
-<div class="acct"><div class="accthead"><strong>Savings account</strong><span>£229.70 · 27% of cash</span></div><div class="bar g" role="img" aria-label="Savings account 27 percent of cash"><i style="width:27%"></i></div></div>
-<p class="note">Cash trend, last 7 days: up £33.60.</p>
-<svg class="spark" viewBox="0 0 100 26" role="img" aria-label="Cash trend sparkline, rising over 7 days" style="height:38px"><polygon class="area" points="0,21 17,18 34,19 50,13 67,15 84,9 100,6 100,26 0,26"/><polyline points="0,21 17,18 34,19 50,13 67,15 84,9 100,6"/></svg>
-</section>
+<section class="card decision"><h2>Needs your decision</h2>
+<p>Electricity may already be paid (£86.00 on Monday). It still counts until you confirm. Is it paid?</p>
+<button type="button" class="primary choice">Yes, paid</button> <button type="button" class="ghost choice">Not yet</button></section>
 
+<footer id="breakdownFooter">Breakdown: cash − committed £612.40 − buffer £84.21 − pot reserve £64.00 − pending £0.00 = safe to spend.</footer>
+</div>
+
+<div class="page" id="page-bills" data-page="bills" role="tabpanel" aria-labelledby="nav-bills" hidden>
+<h2 class="pagetitle" id="title-bills" tabindex="-1">Bills</h2>
 <section class="card"><h2>What's committed</h2><p class="note">Bills due in the next 31 days: <strong>£612.40</strong></p>
 <h3>Bills in the next 7 days</h3>
 <div class="week7" role="img" aria-label="Next 7 days: rent 250 pounds Friday, council tax 145 pounds on the 1st, mobile 22 pounds on the 2nd">
@@ -179,6 +187,39 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <div class="row"><span>Payday</span><strong>£1,450.00 · Fri</strong></div>
 <p class="note">Not counted in safe to spend until it lands.</p></section>
 
+<section class="card"><h2>Paused</h2>
+<div class="row"><span>Gym membership</span><span>£30.00 · paused</span></div>
+<p class="note">Paused bills are not counted in committed.</p></section>
+
+</div>
+
+<div class="page" id="page-pots" data-page="pots" role="tabpanel" aria-labelledby="nav-pots" hidden>
+<h2 class="pagetitle" id="title-pots" tabindex="-1">Pots</h2>
+<section class="card"><h2>Pots</h2>
+<div class="gauges">
+<div class="gauge"><strong>Fuel gauge</strong><div class="donut" id="fuelGauge" style="background:conic-gradient(var(--accent) 0 60%,color-mix(in srgb,var(--text) 14%,transparent) 60% 100%)" role="img" aria-label="Fuel pot gauge 60 percent spent"><i id="fuelGaugePct">60%</i></div><span class="note" id="fuelLeft">£120.00 left</span></div>
+<div class="gauge"><strong>Groceries gauge</strong><div class="donut" id="groceriesGauge" style="background:conic-gradient(var(--accent3) 0 85%,color-mix(in srgb,var(--text) 14%,transparent) 85% 100%)" role="img" aria-label="Groceries pot gauge 85 percent spent"><i id="groceriesGaugePct">85%</i></div><span class="note" id="groceriesLeft">£64.00 left</span></div>
+</div>
+<p id="fuelText"><strong>Fuel</strong> — £180.00 spent of £300.00, £120.00 left <span class="tag">track only</span></p>
+<div class="bar" id="fuelBar" role="img" aria-label="Fuel pot 60 percent spent"><i id="fuelBarFill" style="width:60%"></i></div>
+<p id="groceriesText"><strong>Groceries</strong> — £376.00 spent of £440.00, £64.00 left <span class="tag">kept back</span></p>
+<div class="bar g" id="groceriesBar" role="img" aria-label="Groceries pot 85 percent spent"><i id="groceriesBarFill" style="width:85%"></i></div>
+<div class="potadjust" aria-labelledby="potAdjustTitle"><h3 id="potAdjustTitle">Adjust pots</h3>
+<p class="note">Change a budget or switch reserve on and off. Safe to spend and the gauges update straight away.</p>
+<div class="potadjustrow"><strong>Fuel budget<small id="fuelAdjustNote">Track only</small></strong>
+<div class="stepper"><button type="button" class="ghost" data-pot="fuel" data-step="-1000" aria-label="Reduce fuel budget by 10 pounds">− £10</button><b id="fuelBudget">£300.00</b><button type="button" class="ghost" data-pot="fuel" data-step="1000" aria-label="Increase fuel budget by 10 pounds">+ £10</button></div>
+<button type="button" class="ghost reservebtn" id="fuelReserve" data-reserve="fuel" aria-pressed="false">Reserve: off</button></div>
+<div class="potadjustrow"><strong>Groceries budget<small id="groceriesAdjustNote">Kept back</small></strong>
+<div class="stepper"><button type="button" class="ghost" data-pot="groceries" data-step="-1000" aria-label="Reduce groceries budget by 10 pounds">− £10</button><b id="groceriesBudget">£440.00</b><button type="button" class="ghost" data-pot="groceries" data-step="1000" aria-label="Increase groceries budget by 10 pounds">+ £10</button></div>
+<button type="button" class="ghost reservebtn" id="groceriesReserve" data-reserve="groceries" aria-pressed="true">Reserve: on</button></div>
+<div class="logactions"><button type="button" class="ghost" id="undoPotAdjust" disabled>Undo pot change</button><button type="button" class="ghost" id="resetPots">Reset pots</button></div>
+<p class="logstatus" id="potStatus" aria-live="polite">Pots are at their starting fictional settings.</p>
+</div></section>
+
+</div>
+
+<div class="page" id="page-insights" data-page="insights" role="tabpanel" aria-labelledby="nav-insights" hidden>
+<h2 class="pagetitle" id="title-insights" tabindex="-1">Insights</h2>
 <section class="card" aria-labelledby="insightsTitle"><h2 id="insightsTitle">Insights</h2>
 <p class="note">How the money is doing. Pick a time frame — Month is the calendar month, 31 days is a rolling window.</p>
 <div class="segmented" role="group" aria-label="Insight time frame">
@@ -206,38 +247,53 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <div class="minichart" id="insightChart" role="img" aria-label="Spending pattern for the last 7 days"></div>
 <p class="note">Fictional insight figures for this mockup.</p></section>
 
-<section class="card"><h2>Pots</h2>
-<div class="gauges">
-<div class="gauge"><strong>Fuel gauge</strong><div class="donut" id="fuelGauge" style="background:conic-gradient(var(--accent) 0 60%,color-mix(in srgb,var(--text) 14%,transparent) 60% 100%)" role="img" aria-label="Fuel pot gauge 60 percent spent"><i id="fuelGaugePct">60%</i></div><span class="note" id="fuelLeft">£120.00 left</span></div>
-<div class="gauge"><strong>Groceries gauge</strong><div class="donut" id="groceriesGauge" style="background:conic-gradient(var(--accent3) 0 85%,color-mix(in srgb,var(--text) 14%,transparent) 85% 100%)" role="img" aria-label="Groceries pot gauge 85 percent spent"><i id="groceriesGaugePct">85%</i></div><span class="note" id="groceriesLeft">£64.00 left</span></div>
 </div>
-<p id="fuelText"><strong>Fuel</strong> — £180.00 spent of £300.00, £120.00 left <span class="tag">track only</span></p>
-<div class="bar" id="fuelBar" role="img" aria-label="Fuel pot 60 percent spent"><i id="fuelBarFill" style="width:60%"></i></div>
-<p id="groceriesText"><strong>Groceries</strong> — £376.00 spent of £440.00, £64.00 left <span class="tag">kept back</span></p>
-<div class="bar g" id="groceriesBar" role="img" aria-label="Groceries pot 85 percent spent"><i id="groceriesBarFill" style="width:85%"></i></div>
-<div class="potadjust" aria-labelledby="potAdjustTitle"><h3 id="potAdjustTitle">Adjust pots</h3>
-<p class="note">Change a budget or switch reserve on and off. Safe to spend and the gauges update straight away.</p>
-<div class="potadjustrow"><strong>Fuel budget<small id="fuelAdjustNote">Track only</small></strong>
-<div class="stepper"><button type="button" class="ghost" data-pot="fuel" data-step="-1000" aria-label="Reduce fuel budget by 10 pounds">− £10</button><b id="fuelBudget">£300.00</b><button type="button" class="ghost" data-pot="fuel" data-step="1000" aria-label="Increase fuel budget by 10 pounds">+ £10</button></div>
-<button type="button" class="ghost reservebtn" id="fuelReserve" data-reserve="fuel" aria-pressed="false">Reserve: off</button></div>
-<div class="potadjustrow"><strong>Groceries budget<small id="groceriesAdjustNote">Kept back</small></strong>
-<div class="stepper"><button type="button" class="ghost" data-pot="groceries" data-step="-1000" aria-label="Reduce groceries budget by 10 pounds">− £10</button><b id="groceriesBudget">£440.00</b><button type="button" class="ghost" data-pot="groceries" data-step="1000" aria-label="Increase groceries budget by 10 pounds">+ £10</button></div>
-<button type="button" class="ghost reservebtn" id="groceriesReserve" data-reserve="groceries" aria-pressed="true">Reserve: on</button></div>
-<div class="logactions"><button type="button" class="ghost" id="undoPotAdjust" disabled>Undo pot change</button><button type="button" class="ghost" id="resetPots">Reset pots</button></div>
-<p class="logstatus" id="potStatus" aria-live="polite">Pots are at their starting fictional settings.</p>
-</div></section>
 
-<section class="card decision"><h2>Needs your decision</h2>
-<p>Electricity may already be paid (£86.00 on Monday). It still counts until you confirm. Is it paid?</p>
-<button type="button" class="primary choice">Yes, paid</button> <button type="button" class="ghost choice">Not yet</button></section>
+<div class="page" id="page-more" data-page="more" role="tabpanel" aria-labelledby="nav-more" hidden>
+<h2 class="pagetitle" id="title-more" tabindex="-1">More</h2>
+<section class="card" aria-labelledby="appearanceTitle"><h2 id="appearanceTitle">Appearance</h2>
+<p class="note">Pick a theme. It changes straight away and stays while you move between pages.</p>
+<div class="moreTheme"><div class="themeWrap"><button type="button" class="themeToggle" id="themeToggle" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel">🎨 <span id="themeToggleLabel">Theme: Midnight</span> ▾</button>
+<div class="themePanel" id="themePanel" role="group" aria-labelledby="themeTitle" hidden><h2 id="themeTitle">Theme</h2>
+<p class="note">Pick a look. It changes straight away.</p>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" class="themebtn" data-theme="midnight" aria-pressed="true"><span class="swatch" style="background:linear-gradient(145deg,#38bdf8,#070b18)" aria-hidden="true"></span>Midnight <span class="tick" aria-hidden="true">✓</span></button>
+<button type="button" class="themebtn" data-theme="emerald" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#34d399,#04150f)" aria-hidden="true"></span>Emerald <span class="tick" aria-hidden="true">✓</span></button>
+<button type="button" class="themebtn" data-theme="royal" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#c084fc,#140826)" aria-hidden="true"></span>Royal Purple <span class="tick" aria-hidden="true">✓</span></button>
+<button type="button" class="themebtn" data-theme="sunset" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#fb923c,#f43f5e)" aria-hidden="true"></span>Sunset <span class="tick" aria-hidden="true">✓</span></button>
+<button type="button" class="themebtn" data-theme="arctic" aria-pressed="false"><span class="swatch" style="background:linear-gradient(145deg,#ffffff,#7dd3fc)" aria-hidden="true"></span>Arctic Light <span class="tick" aria-hidden="true">✓</span></button>
+</div>
+</div><span id="themeStatus" aria-live="polite">Theme: Midnight</span></div></div>
+</section>
 
-<section class="card"><h2>Paused</h2>
-<div class="row"><span>Gym membership</span><span>£30.00 · paused</span></div>
-<p class="note">Paused bills are not counted in committed.</p></section>
+<section class="card"><h2>Where we stand</h2><p class="note">Balances checked today at 9:00am.</p>
+<div class="chips"><div class="chip"><span>Main account</span><b>£612.40</b><span>Checked today</span></div><div class="chip"><span>Savings account</span><b>£229.70</b><span>Checked today</span></div><div class="chip"><span>Total cash</span><b id="cash">£842.10</b><span>All accounts</span></div></div>
+<div class="acct"><div class="accthead"><strong>Main account</strong><span>£612.40 · 73% of cash</span></div><div class="bar" role="img" aria-label="Main account 73 percent of cash"><i style="width:73%"></i></div></div>
+<div class="acct"><div class="accthead"><strong>Savings account</strong><span>£229.70 · 27% of cash</span></div><div class="bar g" role="img" aria-label="Savings account 27 percent of cash"><i style="width:27%"></i></div></div>
+<p class="note">Cash trend, last 7 days: up £33.60.</p>
+<svg class="spark" viewBox="0 0 100 26" role="img" aria-label="Cash trend sparkline, rising over 7 days" style="height:38px"><polygon class="area" points="0,21 17,18 34,19 50,13 67,15 84,9 100,6 100,26 0,26"/><polyline points="0,21 17,18 34,19 50,13 67,15 84,9 100,6"/></svg>
+</section>
 
-<footer id="breakdownFooter">Breakdown: cash − committed £612.40 − buffer £84.21 − pot reserve £64.00 − pending £0.00 = safe to spend.</footer>
+<section class="card" aria-labelledby="receiptsTitle"><h2 id="receiptsTitle">Receipts</h2>
+<p class="note">Fictional receipts for this mockup. Add a receipt from Log spend on Today — preview stays on this device, nothing is uploaded.</p>
+<ul class="receiptlist">
+<li><span>🧾 Supermarket receipt<small>Groceries · fictional</small></span><strong>£24.50</strong></li>
+<li><span>🧾 Fuel receipt<small>Fuel · fictional</small></span><strong>£40.00</strong></li>
+<li><span id="moreReceiptName">No new receipt chosen yet<small>Chosen receipts appear here by name</small></span><strong>—</strong></li>
+</ul></section>
+
+<section class="card" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Settings</h2>
+<p class="note">Fictional settings for this mockup — tapping them changes nothing real.</p>
+<div class="settingrow"><span><strong>Bill reminders</strong><small>Remind before a bill is due</small></span><button type="button" class="ghost settingbtn" data-setting="Bill reminders" aria-pressed="true">On</button></div>
+<div class="settingrow"><span><strong>Stale balance warning</strong><small>Warn if balances are over half a day old</small></span><button type="button" class="ghost settingbtn" data-setting="Stale balance warning" aria-pressed="true">On</button></div>
+<div class="settingrow"><span><strong>Instant feedback</strong><small>Show “Working… please wait” on every tap</small></span><button type="button" class="ghost settingbtn" data-setting="Instant feedback" aria-pressed="true">On</button></div>
+<p class="logstatus" id="settingsStatus" aria-live="polite">Settings are at their fictional starting values.</p>
+</section>
+
+</div>
+
 </main>
-<nav aria-label="Main"><button class="on" type="button"><b>⌂</b>Today</button><button type="button"><b>▦</b>Bills</button><button type="button"><b>◐</b>Pots</button><button type="button"><b>•••</b>More</button></nav>
+<nav aria-label="Main" role="tablist"><button class="on" type="button" id="nav-today" role="tab" data-page-target="today" aria-controls="page-today" aria-selected="true"><b>⌂</b>Today</button><button type="button" id="nav-bills" role="tab" data-page-target="bills" aria-controls="page-bills" aria-selected="false"><b>▦</b>Bills</button><button type="button" id="nav-pots" role="tab" data-page-target="pots" aria-controls="page-pots" aria-selected="false"><b>◐</b>Pots</button><button type="button" id="nav-insights" role="tab" data-page-target="insights" aria-controls="page-insights" aria-selected="false"><b>↗</b>Insights</button><button type="button" id="nav-more" role="tab" data-page-target="more" aria-controls="page-more" aria-selected="false"><b>•••</b>More</button></nav>
 <script>
 var tight=false,pendingSpend=[],nextSpendId=1,receiptFileName='',receiptObjectUrl='';
 var potBase={fuel:{budget:30000,spent:18000,label:'Fuel',colour:'var(--accent)',reserve:false},groceries:{budget:44000,spent:37600,label:'Groceries',colour:'var(--accent3)',reserve:true}};
@@ -318,6 +374,7 @@ document.getElementById('receiptInput').addEventListener('change',function(){
  var box=document.getElementById('receiptPreview'),img=document.getElementById('receiptImage');
  if(!file){box.classList.remove('show');img.removeAttribute('src');return;}
  document.getElementById('receiptName').textContent='Receipt: '+file.name;
+ document.getElementById('moreReceiptName').textContent='🧾 '+file.name;
  if(file.type.indexOf('image/')===0){receiptObjectUrl=URL.createObjectURL(file);img.src=receiptObjectUrl;img.style.display='block';}
  else{img.removeAttribute('src');img.style.display='none';}
  box.classList.add('show');
@@ -449,5 +506,28 @@ document.querySelectorAll('.themebtn').forEach(function(b){b.addEventListener('c
  document.getElementById('themeToggleLabel').textContent='Theme: '+themeNames[key]+' ✓';
  closeThemePanel(true);
 });});
-document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');});});
+var pageSubs={today:'Today, in plain English',bills:'Bills, in plain English',pots:'Pots, in plain English',insights:'Insights, in plain English',more:'More, in plain English'};
+function showPage(key){
+ // One page visible at a time. Pages are only hidden, never rebuilt,
+ // so log-spend entries, pot changes, theme and insight choices are preserved.
+ document.querySelectorAll('.page').forEach(function(pg){pg.hidden=pg.getAttribute('data-page')!==key;});
+ document.querySelectorAll('nav button[data-page-target]').forEach(function(b){
+  var on=b.getAttribute('data-page-target')===key;
+  b.classList.toggle('on',on);
+  b.setAttribute('aria-selected',on?'true':'false');
+ });
+ document.getElementById('pageSub').textContent=pageSubs[key];
+ if(key!=='more'&&!themePanel.hidden)closeThemePanel(false);
+ window.scrollTo(0,0);
+ document.getElementById('title-'+key).focus({preventScroll:true});
+}
+document.querySelectorAll('nav button[data-page-target]').forEach(function(b){
+ b.addEventListener('click',function(){showPage(b.getAttribute('data-page-target'));});
+});
+document.querySelectorAll('[data-setting]').forEach(function(b){b.addEventListener('click',function(){
+ var on=b.getAttribute('aria-pressed')!=='true';
+ b.setAttribute('aria-pressed',on?'true':'false');
+ b.textContent=on?'On':'Off';
+ document.getElementById('settingsStatus').textContent=b.getAttribute('data-setting')+' is now '+(on?'on':'off')+' ✓ (fictional setting)';
+});});
 </script></body></html>
