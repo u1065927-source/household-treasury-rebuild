@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Premium v9 — Treasury mockup</title><style>
-*{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
+*{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--overlay:color-mix(in srgb,var(--bg) 94%,var(--text));--overlay-line:color-mix(in srgb,var(--text) 38%,transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
 html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8}
 html[data-theme="obsidian-gold"]{--bg:#0c0a07;--bg2:#2a2110;--text:#fff7df;--muted:#d8c79a;--accent:#d4af37;--accent2:#f59e0b}
 html[data-theme="ivory-gold"]{--bg:#fff8e7;--bg2:#f3e2b8;--text:#3a2c10;--muted:#6d5a33;--accent:#9a7414;--accent2:#d4af37}
@@ -17,7 +17,11 @@ input,select{min-height:40px;width:100%;border:1px solid var(--line);border-radi
 .navbtn{display:grid;justify-items:center;gap:1px;padding:7px 2px;font-size:11px;border-color:transparent;background:transparent}.navbtn b{font-size:19px;line-height:1}.navbtn[aria-selected="true"]{background:var(--panel);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.22)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39}.scrim[hidden]{display:none}.shell{margin-left:82px;padding:10px 12px 22px;max-width:1180px}
 .topbar{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px}
-.panel,.card,.tile,.modalbox,.popout,.cardmenu{background:var(--panel);backdrop-filter:blur(var(--blur)) saturate(1.35);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.35);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 42px rgba(0,0,0,.34)}
+.panel,.card,.tile{background:var(--panel);backdrop-filter:blur(var(--blur)) saturate(1.35);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.35);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 42px rgba(0,0,0,.34)}
+.modalbox,.popout,.cardmenu{background:var(--overlay);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);border:1px solid var(--overlay-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 28px 70px rgba(0,0,0,.58)}
+.modalbox button,.popout button,.cardmenu button{background:color-mix(in srgb,var(--text) 12%,var(--overlay))}
+.modalbox input,.modalbox select,.popout input{background:color-mix(in srgb,var(--bg) 82%,var(--text))}
+.receiptBtn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid var(--overlay-line);border-radius:11px;background:color-mix(in srgb,var(--accent) 22%,var(--overlay));color:var(--text);font-size:14px;font-weight:750;cursor:pointer;text-align:center}.receiptBtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.receiptBtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .topbar h1{font-size:16px;margin:0;white-space:nowrap}.sub{font-size:11px;color:var(--muted);margin:0}.search{flex:1;min-width:80px}.iconbtn{width:42px;padding:0;font-size:18px}.mock{font-size:10px;font-weight:800;color:var(--warn);white-space:nowrap}
 .page{padding-top:10px}.page[hidden]{display:none}.pagetitle{font-size:19px;margin:2px 2px 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.span2{grid-column:span 2}.card{border-radius:17px;padding:11px;position:relative;min-width:0}.card h2{font-size:14px;margin:0 34px 7px 0}.card h3{font-size:12px;margin:8px 0 4px}.note,small{color:var(--muted);font-size:11.5px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0}.menuBtn{position:absolute;top:6px;right:6px;width:40px;padding:0;background:transparent;border-color:transparent;font-size:18px}
 .cardmenu{position:absolute;top:46px;right:8px;z-index:20;min-width:168px;padding:6px;border-radius:13px;display:grid;gap:4px}.cardmenu[hidden]{display:none}.cardmenu button{text-align:left}
@@ -170,7 +174,7 @@ input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex
 <div class="row"><span>Supermarket receipt</span><span class="tag">fictional</span></div>
 <div class="row"><span>Fuel receipt</span><span class="tag">fictional</span></div>
 <div class="row"><span id="moreReceiptName">No new receipt chosen</span></div>
-<div class="actions"><button data-open-modal="logModal">Add receipt</button></div></article>
+<div class="actions"><button data-open-modal="logModal">Receipt upload</button></div></article>
 </div></section>
 
 <section class="page" id="page-settings" data-page="settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
@@ -193,7 +197,7 @@ input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex
 <div class="form"><div class="form2"><label>Amount (£)<input id="spendAmount" type="number" min="0" step="0.01" placeholder="20.00"></label>
 <label>Category<select id="spendCategory"><option>Groceries</option><option>Fuel</option><option>Everything else</option><option>Bills</option></select></label></div>
 <label>Pot<select id="spendPot"><option value="groceries">Groceries pot — kept back</option><option value="fuel">Fuel pot — track only</option><option value="none">No pot</option></select></label>
-<label>Add receipt<input id="receiptInput" type="file" accept="image/*,.pdf"></label>
+<label class="receiptBtn">📎 Receipt upload<input id="receiptInput" type="file" accept="image/*,.pdf" aria-label="Upload receipt from camera or files"></label>
 <p class="note"><span id="receiptFileName">No receipt chosen.</span> Local preview only — nothing is uploaded.</p>
 <img id="receiptPreview" alt="Receipt preview" hidden style="max-width:100%;border-radius:12px">
 <button class="primary" id="logSpend">Log spend</button>
@@ -205,8 +209,9 @@ input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex
 <div class="form"><label>Merchant<input id="holdMerchant" placeholder="Fictional merchant"></label>
 <div class="form2"><label>Amount (£)<input id="holdAmount" type="number" min="0" step="0.01"></label>
 <label>Category<select id="holdCategory"><option>Groceries</option><option>Fuel</option><option>Home</option><option>Other</option></select></label></div>
-<label>Attach receipt<input id="holdAttach" type="file" accept="image/*,.pdf"></label>
+<label class="receiptBtn">📎 Receipt upload<input id="holdAttach" type="file" accept="image/*,.pdf" aria-label="Upload receipt from camera or files for hold"></label>
 <p class="note" id="holdFileName">Local preview only — nothing is uploaded.</p>
+<img id="holdReceiptPreview" alt="Hold receipt preview" hidden style="max-width:100%;border-radius:12px">
 <div class="actions"><button class="primary" id="addHold">+ Hold</button><button id="logReceiptBtn">Log Receipt</button></div>
 <div class="list" id="holdList"></div><p class="note" id="holdStatus" aria-live="polite"></p></div></div></div>
 
@@ -334,24 +339,31 @@ $$('.choice').forEach(b=>b.onclick=()=>busy(b,()=>{$('#decisionStatus').textCont
 /* Log spend + receipt local preview */
 let receiptName='';
 $('#spendCategory').onchange=e=>{$('#spendPot').value=e.target.value==='Groceries'?'groceries':e.target.value==='Fuel'?'fuel':'none'};
-$('#receiptInput').onchange=e=>{const f=e.target.files[0];if(!f)return;receiptName=f.name;
+function handleReceiptFile(f){if(!f)return;receiptName=f.name;
  $('#receiptFileName').textContent=f.name;$('#moreReceiptName').textContent=f.name;
- if(f.type.startsWith('image/')){const img=$('#receiptPreview');img.src=URL.createObjectURL(f);img.hidden=false}};
+ if(f.type.startsWith('image/')){const img=$('#receiptPreview');img.src=URL.createObjectURL(f);img.hidden=false}
+ $('#logStatus').textContent='Receipt ready locally — nothing is uploaded.'}
+$('#receiptInput').onchange=e=>handleReceiptFile(e.target.files[0]);
 $('#logSpend').onclick=e=>{const amt=Math.round(parseFloat($('#spendAmount').value)*100);
  if(!amt||amt<=0){$('#logStatus').textContent='Enter an amount first.';return}
  busy(e.target,()=>{pendingSpend.push({amount:amt,category:$('#spendCategory').value,pot:$('#spendPot').value,receipt:receiptName});
   renderMoney();$('#logStatus').textContent='Saved ✓ Safe to spend, tiles and pots updated.';
   status('Saved ✓ Pending manual spend logged.')})};
 /* Holds */
+let holdReceiptName='';
 function addHoldEntry(){const m=$('#holdMerchant').value.trim()||'Fictional merchant',a=Math.round(parseFloat($('#holdAmount').value)*100);
  if(!a||a<=0){$('#holdStatus').textContent='Enter an amount first.';return}
  const row=document.createElement('div');row.className='item';
- row.innerHTML=`<span>Hold · ${m} · ${$('#holdCategory').value}</span><span><b>${money(a)}</b> <button>Undo</button></span>`;
+ row.innerHTML=`<span>Hold · ${m} · ${$('#holdCategory').value}${holdReceiptName?' · '+holdReceiptName:''}</span><span><b>${money(a)}</b> <button>Undo</button></span>`;
  row.querySelector('button').onclick=()=>{row.remove();status('Hold undone.')};$('#holdList').append(row);
  $('#holdStatus').textContent='Saved ✓ Hold added.';status('Hold saved.')}
 $('#addHold').onclick=e=>busy(e.target,addHoldEntry);
 $('#logReceiptBtn').onclick=e=>busy(e.target,addHoldEntry);
-$('#holdAttach').onchange=e=>{if(e.target.files[0])$('#holdFileName').textContent=e.target.files[0].name+' · Local preview only — nothing is uploaded.'};
+function handleHoldReceiptFile(f){if(!f)return;holdReceiptName=f.name;
+ $('#holdFileName').textContent=f.name+' · Local preview only — nothing is uploaded.';
+ $('#moreReceiptName').textContent=f.name;
+ if(f.type.startsWith('image/')){const img=$('#holdReceiptPreview');img.src=URL.createObjectURL(f);img.hidden=false}}
+$('#holdAttach').onchange=e=>handleHoldReceiptFile(e.target.files[0]);
 /* Pot adjust / add / drilldown */
 $$('[data-adjust-pot]').forEach(b=>b.onclick=()=>openModal('adjustPotModal'));
 $$('[data-pot][data-step]').forEach(b=>b.onclick=()=>{potHistory.push(snapshotPots());
