@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household Treasury</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         margin: 0; padding: 16px; line-height: 1.5; font-size: 17px;
+         max-width: 560px; margin-inline: auto; }
+  .banner { border: 2px solid currentColor; border-radius: 10px;
+            padding: 12px 14px; margin-bottom: 16px; }
+  .banner .build { font-weight: 700; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 24px 0 8px; }
+  label { display: block; margin-top: 14px; font-weight: 600; }
+  input { width: 100%; padding: 12px; font-size: 16px; min-height: 48px;
+          border: 1px solid #888; border-radius: 8px; background: transparent;
+          color: inherit; }
+  button { padding: 12px 16px; margin: 12px 8px 0 0; font-size: 16px;
+           min-height: 48px; border-radius: 8px; border: 1px solid #888;
+           background: transparent; color: inherit; cursor: pointer; }
+  button.primary { font-weight: 700; border-width: 2px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #4da3ff; outline-offset: 2px; }
+  .hint { opacity: .8; font-size: 15px; }
+  #summary { border: 1px solid #888; border-radius: 10px; padding: 12px 14px;
+             min-height: 56px; white-space: pre-wrap; word-break: break-word; }
+  #statusLog { border: 1px solid #888; border-radius: 10px; padding: 10px 14px 10px 32px;
+               margin: 8px 0 0; min-height: 56px; }
+  #statusLog li { margin: 6px 0; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <h1>Household Treasury</h1>
+  <div>Build: <span class="build">treasury-v0.1</span></div>
+  <div class="hint">Sign-in and household access check only.
+  No money figures yet.</div>
+</div>
+
+<h2>1. Your details</h2>
+<p class="hint">First time here? Fill in all three boxes and tap
+<strong>Sign up</strong>. Already signed up? Email and password, then
+<strong>Sign in</strong>. Your password is never shown on this page
+and never stored by it.</p>
+
+<label for="name">Name (sign-up only)</label>
+<input id="name" autocomplete="name" placeholder="Your name">
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="email" placeholder="Your email address">
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password"
+       placeholder="At least 8 characters">
+
+<div>
+  <button id="signUpBtn" class="primary" type="button">Sign up</button>
+  <button id="signInBtn" class="primary" type="button">Sign in</button>
+  <button id="whoBtn" type="button">Who am I?</button>
+  <button id="signOutBtn" type="button">Sign out</button>
+</div>
+
+<h2>2. Household access</h2>
+<p class="hint">After signing in, tap this to see which household
+this sign-in can access. Before you are linked it will say none
+found — that is expected. Once linked, it should show exactly
+one household. Linking can take a couple of minutes to show up,
+so wait and tap again if it still says none.</p>
+<button id="accessBtn" class="primary" type="button">Check my household access</button>
+
+<h2>Result</h2>
+<div id="summary" aria-live="polite">Loading…</div>
+
+<h2>Status log</h2>
+<ul id="statusLog" aria-live="polite"></ul>
+
+<script>
+'use strict';
+/* Public Neon endpoints (proven in the fictional prototype gate).
+   These are public addresses, not secrets. Never put a database
+   password, connection string or API key in this page. */
+const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
+const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
+const BUILD_ID = 'treasury-v0.1';
+
+const summaryEl = document.getElementById('summary');
+const logEl = document.getElementById('statusLog');
+
+function logStatus(message) {
+  const li = document.createElement('li');
+  const time = new Date().toLocaleTimeString('en-GB');
+  li.textContent = time + ' — ' + message;
+  logEl.appendChild(li);
+}
+function setSummary(text) { summaryEl.textContent = text; }
+function report(label, text) { setSummary(text); logStatus(label + ': ' + text); }
+
+function fields() {
+  return {
+    name: document.getElementById('name').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('password').value
+  };
+}
+function clearPassword() { document.getElementById('password').value = ''; }
+
+async function readBody(res) {
+  const text = await res.text();
+  try { return JSON.parse(text); } catch (e) { return text; }
+}
+/* Session is an HTTP-only cookie on the Neon auth domain, so every
+   auth fetch needs credentials:'include' from this origin. */
+async function authFetch(path, options) {
+  const res = await fetch(AUTH_URL.replace(/\/$/, '') + path, Object.assign({
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' }
+  }, options || {}));
+  return { status: res.status, ok: res.ok, body: await readBody(res),
+           jwtHeader: res.headers.get('set-auth-jwt') };
+}
+/* The JWT is used only as the Data API Bearer token. It is never
+   displayed, logged or stored by this page. */
+async function getJwt() {
+  const t = await authFetch('/token', { method: 'GET' });
+  if (t.ok && t.body && t.body.token) return t.body.token;
+  const s = await authFetch('/get-session', { method: 'GET' });
+  if (s.jwtHeader) return s.jwtHeader;
+  throw new Error('Not signed in (no session token). Sign in first, then try again.');
+}
+async function dataFetch(pathAndQuery) {
+  const jwt = await getJwt();
+  const res = await fetch(DATA_API_URL.replace(/\/$/, '') + pathAndQuery, {
+    headers: { 'Authorization': 'Bearer ' + jwt,
+               'Content-Type': 'application/json' }
+  });
+  return { status: res.status, ok: res.ok, body: await readBody(res) };
+}
+function safeErrorText(body) {
+  if (!body) return '';
+  if (typeof body === 'string') return body.slice(0, 200);
+  return String(body.message || body.error || '').slice(0, 200);
+}
+function sessionSummary(body) {
+  if (!body || !body.user) return null;
+  const u = body.user;
+  let text = 'Signed in as ' + (u.name || '(no name)') +
+             ' <' + (u.email || 'no email shown') + '>';
+  if (body.session && body.session.expiresAt)
+    text += '\nSession lasts until ' + body.session.expiresAt;
+  return text;
+}
+function validate(f, needName) {
+  if (needName && !f.name) return 'Type your name first, then tap Sign up.';
+  if (!f.email || f.email.indexOf('@') < 1)
+    return 'Type your email address first. Check it is really typed in, not just grey placeholder text.';
+  if (!f.password || f.password.length < 8)
+    return 'Password needs at least 8 characters.';
+  return null;
+}
+
+document.getElementById('signUpBtn').addEventListener('click', async () => {
+  const f = fields();
+  const problem = validate(f, true);
+  if (problem) { report('Sign up', problem); return; }
+  try {
+    logStatus('Sign up: sending…');
+    const r = await authFetch('/sign-up/email', {
+      method: 'POST',
+      body: JSON.stringify({ name: f.name, email: f.email, password: f.password })
+    });
+    clearPassword();
+    if (r.ok) {
+      report('Sign up', 'Sign-up worked (HTTP ' + r.status + '). ' +
+        'Now tap "Check my household access" — none found is expected until you are linked.');
+    } else {
+      report('Sign up', 'Sign-up did not work (HTTP ' + r.status + '). ' +
+        safeErrorText(r.body) +
+        ' If you already signed up, use Sign in instead.');
+    }
+  } catch (e) { clearPassword(); report('Sign up', 'Sign-up error: ' + e.message); }
+});
+
+document.getElementById('signInBtn').addEventListener('click', async () => {
+  const f = fields();
+  const problem = validate(f, false);
+  if (problem) { report('Sign in', problem); return; }
+  try {
+    logStatus('Sign in: sending…');
+    const r = await authFetch('/sign-in/email', {
+      method: 'POST',
+      body: JSON.stringify({ email: f.email, password: f.password, rememberMe: true })
+    });
+    clearPassword();
+    if (r.ok) {
+      report('Sign in', 'Signed in (HTTP ' + r.status + '). ' +
+        'Now tap "Check my household access".');
+    } else {
+      report('Sign in', 'Sign-in did not work (HTTP ' + r.status + '). ' +
+        safeErrorText(r.body) + ' Check the email and password and try again.');
+    }
+  } catch (e) { clearPassword(); report('Sign in', 'Sign-in error: ' + e.message); }
+});
+
+document.getElementById('whoBtn').addEventListener('click', async () => {
+  try {
+    const r = await authFetch('/get-session', { method: 'GET' });
+    const s = sessionSummary(r.body);
+    report('Who am I?', s || 'Not signed in on this device. Sign in above.');
+  } catch (e) { report('Who am I?', 'Error: ' + e.message); }
+});
+
+document.getElementById('accessBtn').addEventListener('click', async () => {
+  try {
+    logStatus('Household access: checking…');
+    const households = await dataFetch('/households?select=id,name,created_at&order=created_at');
+    if (!households.ok) {
+      report('Household access', 'Could not check households (HTTP ' +
+        households.status + '). ' + safeErrorText(households.body));
+      return;
+    }
+    const members = await dataFetch(
+      '/household_members?select=household_id,role,label,created_at&order=created_at');
+    if (!members.ok) {
+      report('Household access', 'Could not check memberships (HTTP ' +
+        members.status + '). ' + safeErrorText(members.body));
+      return;
+    }
+    const hs = Array.isArray(households.body) ? households.body : [];
+    const ms = Array.isArray(members.body) ? members.body : [];
+    if (hs.length === 0) {
+      report('Household access',
+        'No household found for this sign-in yet. That is expected ' +
+        'before you are linked. If you were just linked, wait a couple ' +
+        'of minutes and tap again.');
+      return;
+    }
+    const lines = hs.map(function (h) {
+      const mine = ms.filter(function (m) { return m.household_id === h.id; });
+      const roles = mine.map(function (m) {
+        return m.role + (m.label ? ' (' + m.label + ')' : '');
+      }).join(', ');
+      return 'Household: ' + h.name + (roles ? '\nYour role: ' + roles : '');
+    });
+    let text = lines.join('\n\n');
+    if (hs.length > 1)
+      text += '\n\nWarning: more than one household is visible. ' +
+              'Stop and report this before going further.';
+    report('Household access', text);
+  } catch (e) { report('Household access', 'Error: ' + e.message); }
+});
+
+document.getElementById('signOutBtn').addEventListener('click', async () => {
+  try {
+    const r = await authFetch('/sign-out', { method: 'POST', body: '{}' });
+    clearPassword();
+    report('Sign out', r.ok
+      ? 'Signed out on this device.'
+      : 'Sign-out returned HTTP ' + r.status + '. ' + safeErrorText(r.body));
+  } catch (e) { report('Sign out', 'Error: ' + e.message); }
+});
+
+/* On load: report any existing session (close-and-reopen check). */
+(async () => {
+  logStatus('Page loaded, build ' + BUILD_ID + '. Checking for an existing sign-in…');
+  try {
+    const r = await authFetch('/get-session', { method: 'GET' });
+    const s = sessionSummary(r.body);
+    if (s) {
+      report('On load', s + '\nTap "Check my household access" next.');
+    } else {
+      report('On load', 'Not signed in yet. Sign up (first time) or sign in above.');
+    }
+  } catch (e) {
+    report('On load', 'Could not check sign-in: ' + e.message);
+  }
+})();
+</script>
+</body>
+</html>
