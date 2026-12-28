@@ -44,6 +44,20 @@ body.layouting .dragHandle,body.layouting .resizeHandle{display:block}.dragHandl
 .card.dragging{opacity:.96;z-index:80;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 34px 70px rgba(0,0,0,.62),0 0 0 2px var(--accent);will-change:transform}.card.dragging .dragHandle{cursor:grabbing;background:var(--mix-accent);color:#fff}.card.settling{transition:transform .2s ease}.dragPlaceholder{border:2px dashed var(--good);border-radius:17px;background:color-mix(in srgb,var(--good) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--good) 35%,transparent);min-height:70px}.dragPlaceholder::after{content:"Drop here";display:grid;place-items:center;height:100%;min-height:66px;color:var(--good);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.card.dropTarget{outline:3px solid var(--good);outline-offset:2px}.card.resizing{outline:3px solid var(--warn)}
 .decisionTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.decisionProgress{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}.decisionBar{height:5px;margin:5px 0 9px}.decisionStack{position:relative;min-height:126px;perspective:700px}.swipeCard{position:absolute;inset:0;padding:11px;border-radius:15px;border:1px solid var(--overlay-line);background:var(--overlay);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 34px rgba(0,0,0,.42);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}.swipeCard:active{cursor:grabbing}.swipeCard.peek{transform:translateY(7px) scale(.965);opacity:.55;pointer-events:none}.swipeCard.top{z-index:2}.swipeCard.snap{transition:transform .2s ease}.swipeCard.fly{transition:transform .24s ease,opacity .24s ease;opacity:0}.swipeCard p{font-size:15px;font-weight:700;margin:12px 0 5px}.swipeHint{font-size:11px;color:var(--muted)}.swipeLabel{position:absolute;top:9px;padding:3px 8px;border:2px solid currentColor;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.06em;opacity:0;pointer-events:none}.swipeYes{left:10px;color:var(--good);transform:rotate(-7deg)}.swipeNo{right:10px;color:var(--bad);transform:rotate(7deg)}.decisionDone{display:grid;place-items:center;min-height:126px;text-align:center;padding:12px;border:1px dashed var(--line);border-radius:15px}.decisionDone b{font-size:16px}
 .menuLabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px 0}.menuSeg{display:flex;gap:4px}.menuSeg button{flex:1;padding:6px 3px}.menuSeg button[aria-pressed="true"]{background:var(--mix-accent);color:#fff;border-color:transparent;font-weight:750}
+/* Settings layout mini-map: scaled draft of each page grid */
+.miniPageSeg{margin:7px 0}.miniGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:58px;grid-auto-flow:dense;gap:6px;padding:8px;border:1px solid var(--line);border-radius:15px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 6px),color-mix(in srgb,var(--bg) 48%,transparent);box-shadow:inset 0 10px 28px rgba(0,0,0,.24)}
+.miniTile{position:relative;min-width:0;min-height:0;padding:7px 8px;text-align:left;border-radius:12px;background:var(--panel);backdrop-filter:blur(var(--blur)) saturate(1.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.miniTile:active{cursor:grabbing}.miniTile.w1{grid-column:span 1}.miniTile.w2{grid-column:span 2}.miniTile.wfull{grid-column:1/-1}.miniTile.htall{grid-row:span 2}
+.miniTile.selected{outline:3px solid var(--accent);outline-offset:-1px}.miniTile.hiddenCard{opacity:.45;border-style:dashed}
+.miniTile b{display:block;font-size:11.5px;line-height:1.15;padding-right:14px}.miniTile small{display:block;margin-top:3px;font-size:10px}
+.miniDrag{color:var(--muted);margin-right:4px}.miniResize{position:absolute;right:5px;bottom:4px;color:var(--muted);font-size:13px;line-height:1;cursor:nwse-resize}
+.miniTile.dragging{opacity:.97;z-index:90;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 28px 58px rgba(0,0,0,.6),0 0 0 2px var(--accent);will-change:transform}
+.miniPlaceholder{border:2px dashed var(--good);border-radius:12px;background:color-mix(in srgb,var(--good) 13%,transparent);min-height:58px}
+.miniPlaceholder.w1{grid-column:span 1}.miniPlaceholder.w2{grid-column:span 2}.miniPlaceholder.wfull{grid-column:1/-1}.miniPlaceholder.htall{grid-row:span 2}
+.miniPlaceholder::after{content:"Drop here";display:grid;place-items:center;height:100%;color:var(--good);font-size:10px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}
+.miniControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.miniControls .menuLabel{padding-left:0}
+.miniActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.miniActions button{flex:1}.miniActions button[aria-pressed="true"]{background:var(--mix-accent);color:#fff;border-color:transparent;font-weight:750}
+@media(max-width:520px){.miniControls{grid-template-columns:1fr}.miniGrid{grid-auto-rows:54px}.miniTile{padding:6px}.miniTile b{font-size:10.5px}}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.span2{grid-column:span 2}.span4{grid-column:span 4}.tiles{grid-template-columns:repeat(6,1fr)}#menuBtn{display:none}}
 @media(max-width:759px){.sidebar{transform:translateX(-105%);transition:transform .22s;width:168px}.sidebar.open{transform:none}.navbtn{display:flex;justify-content:flex-start;gap:10px;font-size:13px;padding:9px}.logo{margin-left:2px}.shell{margin-left:0;padding:8px}.topbar h1,.mock,#themeToggleLabel,#layoutToggleLabel{display:none}.search{min-width:64px}.amount{font-size:24px}}
 
@@ -109,7 +123,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <label>Glass strength <input type="range" id="mixGlass" min="6" max="34" value="16"></label>
 <label>Blur <input type="range" id="mixBlur" min="0" max="30" value="18"></label>
 <p class="note" id="themeStatus" aria-live="polite">Theme: Midnight Aurora</p></div></div>
-<button type="button" id="layoutToggle" aria-pressed="false" aria-controls="layoutBar">▦ <span id="layoutToggleLabel">Layout</span></button><button class="primary" type="button" data-open-modal="holdModal">+ Hold</button>
+<button type="button" id="layoutToggle" aria-controls="layoutMiniMapCard" title="Open layout mini-map in Settings">▦ <span id="layoutToggleLabel">Layout</span></button><button class="primary" type="button" data-open-modal="holdModal">+ Hold</button>
 </header>
 <p class="status" id="appStatus" aria-live="polite">Fictional mockup. Working… please wait is shown on every tap.</p>
 <div class="layoutBar panel" id="layoutBar" role="group" aria-label="Layout controls" hidden><strong>Layout mode</strong><span class="note">Drag the ⠿ handle — the card follows your finger and the gap shows where it will land. Drag the ⤡ corner to resize.</span>
@@ -230,6 +244,21 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 
 <section class="page" id="page-settings" data-page="settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
 <h2 class="pagetitle" id="title-settings" tabindex="-1">Settings</h2><div class="grid">
+<article class="card span2" data-card="Layout mini-map" id="layoutMiniMapCard"><h2 id="layoutMiniMapTitle" tabindex="-1">Layout mini-map</h2>
+<p class="note">A scaled draft of each page. Drag labelled tiles to reorder, resize the selected tile, then Apply — the real page only changes when you apply.</p>
+<div class="seg miniPageSeg" role="group" aria-label="Choose page to lay out">
+<button type="button" data-mini-page="overview" aria-pressed="true">Overview</button><button type="button" data-mini-page="bills" aria-pressed="false">Bills</button><button type="button" data-mini-page="pots" aria-pressed="false">Pots</button><button type="button" data-mini-page="insights" aria-pressed="false">Insights</button><button type="button" data-mini-page="feed" aria-pressed="false">Feed</button><button type="button" data-mini-page="settings" aria-pressed="false">Settings</button></div>
+<div class="miniGrid" id="layoutMiniGrid" aria-label="Scaled miniature layout grid"></div>
+<div class="miniControls">
+<div><div class="menuLabel">Selected tile</div><b id="miniSelectedName">Safe to spend</b>
+<div class="actions"><button type="button" id="miniMoveUp">Move up</button><button type="button" id="miniMoveDown">Move down</button><button type="button" id="miniToggleHidden">Hide card</button></div></div>
+<div><div class="menuLabel">Width</div><div class="menuSeg" role="group" aria-label="Selected tile width"><button type="button" data-mini-width="1" aria-pressed="false">1</button><button type="button" data-mini-width="2" aria-pressed="true">2</button><button type="button" data-mini-width="full" aria-pressed="false">Full</button></div>
+<div class="menuLabel">Height</div><div class="menuSeg" role="group" aria-label="Selected tile height"><button type="button" data-mini-height="compact" aria-pressed="true">Compact</button><button type="button" data-mini-height="tall" aria-pressed="false">Tall</button></div></div></div>
+<div class="miniActions" role="group" aria-label="Layout presets">
+<button type="button" data-mini-preset="compact" aria-pressed="false">Compact</button><button type="button" data-mini-preset="dashboard" aria-pressed="false">Dashboard</button><button type="button" data-mini-preset="focus" aria-pressed="false">Focus</button><button type="button" id="miniReset">Reset page</button></div>
+<div class="miniActions">
+<button type="button" id="miniDiscard">Discard draft</button><button type="button" id="miniApply">Apply</button><button class="primary" type="button" id="miniDone">Done</button></div>
+<p class="note" id="miniLayoutStatus" aria-live="polite">Mini-map draft ready. Nothing on the real pages changes until Apply.</p></article>
 <article class="card span2" data-card="Appearance"><h2>Appearance</h2>
 <p class="note">Use the Theme pop-out in the top bar for 10 themes and Mix &amp; Match sliders.</p>
 <div class="actions"><button id="openThemeFromSettings">Open theme pop-out</button></div></article>
@@ -304,7 +333,9 @@ const status=t=>{$('#appStatus').textContent=t};
 function busy(btn,fn){if(btn){const old=btn.textContent;btn.textContent='Working… please wait';btn.disabled=true;setTimeout(()=>{fn();btn.textContent=old;btn.disabled=false},180)}else fn()}
 /* Sidebar + pages: state preserved, pages hidden never rebuilt */
 const pageSubs={overview:'Overview, in plain English',bills:'Bills, in plain English',pots:'Pots, in plain English',insights:'Insights, in plain English',feed:'Feed, in plain English',settings:'Settings, in plain English'};
-function showPage(key){$$('.page').forEach(pg=>{pg.hidden=pg.dataset.page!==key;pg.classList.remove('pageEnter')});const activePage=$('#page-'+key);if(activePage){void activePage.offsetWidth;activePage.classList.add('pageEnter')};
+let currentPage='overview',lastContentPage='overview';
+function showPage(key){currentPage=key;if(key!=='settings')lastContentPage=key;
+ $$('.page').forEach(pg=>{pg.hidden=pg.dataset.page!==key;pg.classList.remove('pageEnter')});const activePage=$('#page-'+key);if(activePage){void activePage.offsetWidth;activePage.classList.add('pageEnter')};
  $$('.navbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pageTarget===key)));
  $('#pageSub').textContent=pageSubs[key];closeSidebar();closeThemePanel(false);window.scrollTo(0,0);
  const t=$('#title-'+key);if(t)t.focus({preventScroll:true});status(pageSubs[key]+'. Log-spend entries, pot changes, theme kept.')}
@@ -401,11 +432,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('.cardmenu,.menuBtn')
  if(!e.target.closest('.popwrap'))closeThemePanel(false)});
 function toggleLayout(force){layouting=force!==undefined?force:!layouting;reordering=layouting;
  document.body.classList.toggle('layouting',layouting);document.body.classList.toggle('reordering',layouting);
- $('#layoutBar').hidden=!layouting;$('#layoutToggle').setAttribute('aria-pressed',String(layouting));
+ $('#layoutBar').hidden=!layouting;
  const b=$('#reorderToggle');if(b)b.setAttribute('aria-pressed',String(layouting));
  layoutStatus(layouting?'Layout mode on: drag ⠿ to move, drag ⤡ corner to resize, or use Move up / Move down.':'Layout mode off. Layout kept on this page.')}
 function toggleReorder(){toggleLayout()}
-$('#layoutToggle').onclick=()=>toggleLayout();
+$('#layoutToggle').onclick=()=>openSettingsLayout();
 $('#layoutDone').onclick=()=>toggleLayout(false);
 const rt=$('#reorderToggle');if(rt)rt.onclick=()=>toggleLayout();
 function currentGrid(){const pg=$('.page:not([hidden])');return pg?pg.querySelector('.grid'):null}
@@ -418,6 +449,146 @@ function applyPreset(kind){const grid=currentGrid();if(!grid)return;const cards=
 $$('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
 $('#resetLayout').onclick=()=>{initialLayout.forEach(({grid,cards})=>cards.forEach(({c,w,h,hidden})=>{grid.appendChild(c);c.hidden=hidden;setSize(c,w,h,false)}));
  $$('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));layoutStatus('Layout reset to the starting arrangement.')};
+/* Settings layout mini-map: scaled draft grid, Apply reflects on main pages */
+const miniPageNames={overview:'Overview',bills:'Bills',pots:'Pots',insights:'Insights',feed:'Feed',settings:'Settings'};
+let miniPage='overview',miniSelectedCard=null,miniPreset=null;
+const miniDrafts={},miniDirty={};
+const miniStatus=t=>{$('#miniLayoutStatus').textContent=t;status(t)};
+function miniGridFor(key){const pg=$('#page-'+key);return pg?pg.querySelector('.grid'):null}
+function snapshotMiniDraft(key){const grid=miniGridFor(key);if(!grid)return[];
+ return [...grid.children].filter(c=>c.classList.contains('card')).map(c=>({c,w:c.dataset.w||'1',h:c.dataset.h||'compact',hidden:c.hidden}))}
+function ensureMiniDraft(key,force=false,sync=false){if(force||!miniDrafts[key]||(sync&&!miniDirty[key])){miniDrafts[key]=snapshotMiniDraft(key);if(force)miniDirty[key]=false}
+ return miniDrafts[key]}
+function miniSelectedItem(){const draft=ensureMiniDraft(miniPage);
+ return draft.find(item=>item.c===miniSelectedCard)||draft[0]||null}
+function markMiniDirty(message){miniDirty[miniPage]=true;miniPreset=null;renderMiniMap();
+ if(message)miniStatus(message+' Draft only — Apply to update '+miniPageNames[miniPage]+'.')}
+function updateMiniControls(){const item=miniSelectedItem();if(!item)return;miniSelectedCard=item.c;
+ $('#miniSelectedName').textContent=item.c.dataset.card||'Card';
+ $$('[data-mini-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.miniWidth===item.w)));
+ $$('[data-mini-height]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.miniHeight===item.h)));
+ $('#miniToggleHidden').textContent=item.hidden?'Show card':'Hide card';
+ $$('[data-mini-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.miniPreset===miniPreset)));
+ $('#miniDiscard').disabled=!miniDirty[miniPage]}
+function selectMiniItem(item,announce=false){miniSelectedCard=item.c;
+ $$('.miniTile').forEach((tile,i)=>{const selected=ensureMiniDraft(miniPage)[i]===item;
+  tile.classList.toggle('selected',selected);tile.setAttribute('aria-pressed',String(selected))});
+ updateMiniControls();
+ if(announce)miniStatus((item.c.dataset.card||'Card')+' selected. Drag it, or use width and height controls.')}
+function renderMiniMap(){const draft=ensureMiniDraft(miniPage,false,true),grid=$('#layoutMiniGrid');
+ $$('[data-mini-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.miniPage===miniPage)));
+ grid.setAttribute('aria-label','Scaled miniature '+miniPageNames[miniPage]+' layout grid');
+ grid.innerHTML='';
+ if(!draft.some(item=>item.c===miniSelectedCard))miniSelectedCard=draft[0]?draft[0].c:null;
+ draft.forEach((item,index)=>{const name=item.c.dataset.card||'Card';
+  const tile=document.createElement('button');tile.type='button';tile.dataset.index=index;
+  tile.className='miniTile w'+item.w+' h'+item.h+(item.c===miniSelectedCard?' selected':'')+(item.hidden?' hiddenCard':'');
+  tile.setAttribute('aria-pressed',String(item.c===miniSelectedCard));
+  tile.setAttribute('aria-label',name+', width '+(item.w==='full'?'Full':item.w)+', height '+item.h+(item.hidden?', hidden':'')+'. Drag to reorder.');
+  const title=document.createElement('b');const grip=document.createElement('span');grip.className='miniDrag';grip.textContent='⠿';grip.setAttribute('aria-hidden','true');
+  title.append(grip,document.createTextNode(name));
+  const meta=document.createElement('small');meta.textContent='Width '+(item.w==='full'?'Full':item.w)+' · '+item.h+(item.hidden?' · Hidden':'');
+  const resize=document.createElement('span');resize.className='miniResize';resize.textContent='⤡';resize.setAttribute('aria-hidden','true');
+  tile.append(title,meta,resize);grid.appendChild(tile);attachMiniTile(tile,item)});
+ updateMiniControls()}
+function attachMiniTile(tile,item){let ds=null,suppressClick=false;
+ tile.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}selectMiniItem(item,true)});
+ tile.addEventListener('keydown',e=>{const draft=ensureMiniDraft(miniPage),i=draft.indexOf(item);
+  let j=null;if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=i-1;if(e.key==='ArrowRight'||e.key==='ArrowDown')j=i+1;
+  if(j===null||j<0||j>=draft.length)return;e.preventDefault();
+  [draft[i],draft[j]]=[draft[j],draft[i]];miniSelectedCard=item.c;markMiniDirty((item.c.dataset.card||'Card')+' moved in the mini-map.');
+  const next=$$('.miniTile')[j];if(next)next.focus()});
+ tile.addEventListener('pointerdown',e=>{if(e.button>0)return;
+  selectMiniItem(item,false);
+  const resizing=!!e.target.closest('.miniResize');
+  ds={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,resizing,moved:false,
+      startW:item.w,startH:item.h,rect:tile.getBoundingClientRect(),placeholder:null};
+  window.addEventListener('pointermove',miniMove,{passive:false});
+  window.addEventListener('pointerup',miniEnd);window.addEventListener('pointercancel',miniCancel)});
+ function startVisualDrag(){const rect=ds.rect,grid=$('#layoutMiniGrid');
+  const placeholder=document.createElement('div');
+  placeholder.className='miniPlaceholder w'+item.w+' h'+item.h;placeholder.setAttribute('aria-hidden','true');
+  grid.insertBefore(placeholder,tile);
+  Object.assign(tile.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0'});
+  tile.classList.add('dragging');document.body.style.userSelect='none';ds.placeholder=placeholder;
+  miniStatus('Dragging '+(item.c.dataset.card||'Card')+' in the mini-map. The gap shows where it will land.')}
+ function miniMove(e){if(!ds||e.pointerId!==ds.pointerId)return;
+  const dx=e.clientX-ds.startX,dy=e.clientY-ds.startY;
+  if(Math.abs(dx)+Math.abs(dy)>6)ds.moved=true;if(!ds.moved)return;e.preventDefault();
+  if(ds.resizing){const steps=['1','2','full'];let i=steps.indexOf(ds.startW);
+   if(dx>42)i=Math.min(2,i+1);if(dx<-42)i=Math.max(0,i-1);
+   item.w=steps[i];item.h=dy>42?'tall':dy<-42?'compact':ds.startH;
+   tile.className='miniTile w'+item.w+' h'+item.h+' selected'+(item.hidden?' hiddenCard':'');
+   tile.querySelector('small').textContent='Width '+(item.w==='full'?'Full':item.w)+' · '+item.h+(item.hidden?' · Hidden':'');
+   updateMiniControls();return}
+  if(!ds.placeholder)startVisualDrag();
+  tile.style.transform=`translate(${dx}px,${dy}px) scale(1.04) rotate(${Math.max(-1.6,Math.min(1.6,dx/80))}deg)`;
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  const over=under&&under.closest?under.closest('.miniTile'):null;
+  if(!over||over===tile)return;const r=over.getBoundingClientRect();
+  const after=(e.clientY>r.top+r.height/2)||(Math.abs(e.clientY-(r.top+r.height/2))<r.height/2&&e.clientX>r.left+r.width/2);
+  const ref=after?over.nextSibling:over;
+  const alreadyThere=after?over.nextSibling===ds.placeholder:ds.placeholder.nextSibling===over;
+  if(!alreadyThere){$('#layoutMiniGrid').insertBefore(ds.placeholder,ref);
+   const overItem=ensureMiniDraft(miniPage)[Number(over.dataset.index)];
+   miniStatus((item.c.dataset.card||'Card')+' will land '+(after?'after ':'before ')+((overItem&&overItem.c.dataset.card)||'tile')+'.')}}
+ function cleanupMiniDrag(){window.removeEventListener('pointermove',miniMove);
+  window.removeEventListener('pointerup',miniEnd);window.removeEventListener('pointercancel',miniCancel);
+  document.body.style.userSelect=''}
+ function miniEnd(e){if(!ds||e.pointerId!==ds.pointerId)return;const state=ds;ds=null;cleanupMiniDrag();
+  if(!state.moved)return;suppressClick=true;
+  if(state.resizing){miniSelectedCard=item.c;
+   markMiniDirty((item.c.dataset.card||'Card')+' resized in the mini-map: width '+(item.w==='full'?'Full':item.w)+', height '+item.h+'.');return}
+  const draft=ensureMiniDraft(miniPage),children=[...$('#layoutMiniGrid').children].filter(child=>child!==tile);
+  const next=children.map(child=>child===state.placeholder?item:draft[Number(child.dataset.index)]).filter(Boolean);
+  miniDrafts[miniPage]=next;miniSelectedCard=item.c;
+  markMiniDirty((item.c.dataset.card||'Card')+' dropped in the mini-map.')}
+ function miniCancel(e){if(!ds||e.pointerId!==ds.pointerId)return;const state=ds;ds=null;cleanupMiniDrag();
+  if(state.resizing){item.w=state.startW;item.h=state.startH}
+  renderMiniMap();miniStatus('Mini-map drag cancelled. Draft unchanged by that drag.')}}
+function moveMiniSelected(dir){const draft=ensureMiniDraft(miniPage),item=miniSelectedItem();if(!item)return;
+ const i=draft.indexOf(item),j=i+dir;if(j<0||j>=draft.length){miniStatus((item.c.dataset.card||'Card')+' is already at the '+(dir<0?'start':'end')+'.');return}
+ [draft[i],draft[j]]=[draft[j],draft[i]];miniSelectedCard=item.c;
+ markMiniDirty((item.c.dataset.card||'Card')+' moved '+(dir<0?'up':'down')+' in the mini-map.')}
+function applyMiniLayout(){const draft=ensureMiniDraft(miniPage),grid=miniGridFor(miniPage);if(!grid)return;
+ draft.forEach(item=>{grid.appendChild(item.c);item.c.hidden=item.hidden;setSize(item.c,item.w,item.h,false)});
+ miniDirty[miniPage]=false;miniDrafts[miniPage]=snapshotMiniDraft(miniPage);renderMiniMap();
+ miniStatus(miniPageNames[miniPage]+' layout applied. The main page now matches the mini-map.')}
+function openSettingsLayout(){miniPage=currentPage!=='settings'?currentPage:(lastContentPage||'overview');
+ ensureMiniDraft(miniPage,false,true);showPage('settings');renderMiniMap();
+ miniStatus('Layout mini-map for '+miniPageNames[miniPage]+'. Drag tiles at small scale, then Apply.');
+ requestAnimationFrame(()=>{const card=$('#layoutMiniMapCard');if(card)card.scrollIntoView({block:'start'});
+  const title=$('#layoutMiniMapTitle');if(title)title.focus({preventScroll:true})})}
+$$('[data-mini-page]').forEach(b=>b.onclick=()=>{miniPage=b.dataset.miniPage;
+ const draft=ensureMiniDraft(miniPage,false,true);miniSelectedCard=draft[0]?draft[0].c:null;miniPreset=null;renderMiniMap();
+ miniStatus('Mini-map showing '+miniPageNames[miniPage]+(miniDirty[miniPage]?'. Unsaved draft kept.':'. Drag tiles, then Apply.'))});
+$$('[data-mini-width]').forEach(b=>b.onclick=()=>{const item=miniSelectedItem();if(!item)return;item.w=b.dataset.miniWidth;
+ markMiniDirty((item.c.dataset.card||'Card')+' width set to '+(item.w==='full'?'Full':item.w)+'.')});
+$$('[data-mini-height]').forEach(b=>b.onclick=()=>{const item=miniSelectedItem();if(!item)return;item.h=b.dataset.miniHeight;
+ markMiniDirty((item.c.dataset.card||'Card')+' height set to '+item.h+'.')});
+$('#miniMoveUp').onclick=()=>moveMiniSelected(-1);
+$('#miniMoveDown').onclick=()=>moveMiniSelected(1);
+$('#miniToggleHidden').onclick=()=>{const item=miniSelectedItem();if(!item)return;
+ if(item.c.id==='layoutMiniMapCard'){miniStatus('The Layout mini-map stays visible so you can always get back to it.');return}
+ item.hidden=!item.hidden;
+ markMiniDirty((item.c.dataset.card||'Card')+(item.hidden?' hidden in the draft.':' shown in the draft.'))};
+$$('[data-mini-preset]').forEach(b=>b.onclick=()=>{const kind=b.dataset.miniPreset,draft=ensureMiniDraft(miniPage);
+ draft.filter(item=>!item.hidden).forEach((item,i)=>{if(kind==='compact'){item.w='1';item.h='compact'}
+  else if(kind==='dashboard'){item.w=i<2?'2':'1';item.h=i===0?'tall':'compact'}
+  else if(kind==='focus'){item.w=i===0?'full':'1';item.h=i===0?'tall':'compact'}});
+ miniDirty[miniPage]=true;renderMiniMap();miniPreset=kind;updateMiniControls();
+ miniStatus(kind[0].toUpperCase()+kind.slice(1)+' preset in the '+miniPageNames[miniPage]+' mini-map. Draft only — Apply to update the page.')});
+$('#miniReset').onclick=()=>{const grid=miniGridFor(miniPage);
+ const initial=initialLayout.find(entry=>entry.grid===grid);
+ if(initial)miniDrafts[miniPage]=initial.cards.map(({c,w,h,hidden})=>({c,w,h,hidden}));
+ miniDirty[miniPage]=true;miniPreset=null;renderMiniMap();
+ miniStatus(miniPageNames[miniPage]+' mini-map reset to the starting arrangement. Draft only — Apply to update the page.')};
+$('#miniDiscard').onclick=()=>{ensureMiniDraft(miniPage,true);miniPreset=null;renderMiniMap();
+ miniStatus('Mini-map draft discarded. It matches the main '+miniPageNames[miniPage]+' page again.')};
+$('#miniApply').onclick=()=>busy($('#miniApply'),applyMiniLayout);
+$('#miniDone').onclick=()=>busy($('#miniDone'),()=>{applyMiniLayout();showPage(miniPage);
+ status(miniPageNames[miniPage]+' layout applied from the mini-map.')});
+renderMiniMap();
 /* Modals */
 let lastFocus=null;
 function openModal(id){lastFocus=document.activeElement;const m=$('#'+id);m.hidden=false;const f=m.querySelector('input,select,button:not(.closeBtn)');if(f)f.focus()}
