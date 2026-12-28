@@ -50,7 +50,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.3</span></div>
+  <div>Build: <span class="build">treasury-v0.3.1</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +107,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.3';
+const BUILD_ID = 'treasury-v0.3.1';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -414,10 +414,35 @@ function keywordHits(keywords, tx) {
    a transaction that is the sole strong candidate for two
    bills pays neither (both need confirmation). */
 const PAID_EARLY_DAYS = 14;
-function matchPaidBills(committed, transactions, today) {
+function dateKey(d) {
+  const pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' +
+         pad(d.getDate());
+}
+/* Manual paid marks: a bill_instance for this template, expected
+   on this exact due date, status cleared or paid_not_cleared, is
+   a human-confirmed payment. It takes precedence over automatic
+   matching and needs-confirmation, and consumes no transaction
+   (split/early payments a matcher cannot prove still count).
+   Any other status, or a different expected_date, is no override. */
+function manualPaidInstance(bill, dueDate, billInstances) {
+  const key = dateKey(dueDate);
+  const found = (billInstances || []).filter(function (inst) {
+    return inst && inst.template_id === bill.id &&
+      String(inst.expected_date || '').slice(0, 10) === key &&
+      (inst.status === 'cleared' ||
+       inst.status === 'paid_not_cleared');
+  });
+  return found.length ? found[0] : null;
+}
+function matchPaidBills(committed, transactions, today, billInstances) {
   const t = startOfDay(today);
   const entries = (committed || []).map(function (c) {
     const bill = c.bill;
+    const manual = manualPaidInstance(bill, c.dueDate, billInstances);
+    if (manual)
+      return { bill: bill, dueDate: c.dueDate, prevDue: null,
+               candidates: [], paid: null, manual: manual };
     const prevDue = prevDueDate(c.dueDate, bill.due_day);
     const tolerance = bill.amount_tolerance_pence || 0;
     const candidates = [];
@@ -443,7 +468,7 @@ function matchPaidBills(committed, transactions, today) {
                         strong: strong });
     });
     return { bill: bill, dueDate: c.dueDate, prevDue: prevDue,
-             candidates: candidates, paid: null };
+             candidates: candidates, paid: null, manual: null };
   });
   const usedTx = new Set();
   const soleStrong = function (e) {
@@ -472,7 +497,7 @@ function matchPaidBills(committed, transactions, today) {
   });
   const stillCommitted = [], paid = [], needsConfirmation = [];
   entries.forEach(function (e) {
-    if (e.paid) { paid.push(e); return; }
+    if (e.manual || e.paid) { paid.push(e); return; }
     stillCommitted.push(e);
     const live = e.candidates.filter(function (cand) {
       return !usedTx.has(cand.tx.id || cand.tx);
@@ -547,6 +572,10 @@ async function loadToday() {
     'expected_amount_pence,amount_tolerance_pence,due_day,' +
     'due_rule,keywords,active,default_paused,' +
     'pause_reason&order=name');
+  const billInstances = await fetchRows('Bill instances',
+    '/bill_instances?select=household_id,template_id,' +
+    'expected_date,expected_amount_pence,status' +
+    '&order=expected_date');
   const pots = await fetchRows('Pots',
     '/pots?select=id,household_id,name,budget_pence,budget_rule,' +
     'reserve_against_ceiling,active&order=name');
@@ -580,6 +609,7 @@ async function loadToday() {
     accounts: forHousehold(accounts.rows, hid),
     snapshots: forHousehold(snapshots.rows, hid),
     bills: forHousehold(bills.rows, hid),
+    billInstances: forHousehold(billInstances.rows, hid),
     pots: forHousehold(pots.rows, hid),
     buffers: forHousehold(buffers.rows, hid),
     settings: forHousehold(settings.rows, hid)[0] || null,
@@ -598,7 +628,8 @@ function renderToday(data) {
                            data.transactions);
   const split = splitBills(data.bills, now, COMMITTED_WINDOW_DAYS);
   const matching = matchPaidBills(split.committed,
-                                  data.transactions, now);
+                                  data.transactions, now,
+                                  data.billInstances);
   const buffer = bufferPence(cash.totalPence, data.buffers, now);
   const pots = potReserves(data.pots);
   const ceiling = ceilingCalc(cash.totalPence, matching.stillPence,
@@ -665,6 +696,7 @@ function renderToday(data) {
     'by their monthly due day. A bill only leaves this list ' +
     'when one clear payment matches it: right amount, keyword ' +
     'match, right account, dated after last month\'s due date. ' +
+    'A bill you have confirmed paid also leaves this list. ' +
     'Anything less clear stays counted here and is listed ' +
     'under Needs your decision — safe to spend errs on the ' +
     'careful side.'));
@@ -694,6 +726,16 @@ function renderToday(data) {
       fmtPence(matching.paidPence) + '):'));
     const paidList = el('ul');
     matching.paid.forEach(function (e) {
+      if (e.manual) {
+        paidList.appendChild(el('li',
+          e.bill.name + ' — confirmed paid (' + e.manual.status +
+          '), expected ' +
+          fmtPence(e.manual.expected_amount_pence != null
+            ? e.manual.expected_amount_pence
+            : e.bill.expected_amount_pence) +
+          ', due ' + fmtDate(e.dueDate)));
+        return;
+      }
       paidList.appendChild(el('li',
         e.bill.name + ' — paid ' + fmtPence(e.paid.paidPence) +
         ' on ' + fmtDate(e.paid.txDate) + ' (due ' +
