@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="theme-color" content="#12244d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v28 — Household Treasury mockup</title><style>
+<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="theme-color" content="#12244d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v29 — Household Treasury mockup</title><style>
 *{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--overlay:color-mix(in srgb,var(--bg) 94%,var(--text));--overlay-line:color-mix(in srgb,var(--text) 38%,transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
 html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="airy-dawn"]{--bg:#eef6ff;--bg2:#fdf2f8;--text:#17233b;--muted:#5b6b84;--accent:#0284c7;--accent2:#f472b6;--good:#047857;--bad:#be123c;--warn:#92400e}
@@ -237,7 +237,6 @@ body::before,body::after{transform:none!important}
 #decisionYes,#decisionNo,#decisionUndo{min-height:56px;font-size:16px;font-weight:800}
 body.focusMode [data-secondary="true"]{display:none!important}
 #focusToggle[aria-pressed="true"]{background:var(--mix-accent);color:#fff;font-weight:850}
-.showMoreRow{margin-top:10px}.showMoreRow button{width:100%;min-height:52px;font-weight:800}
 @media(max-width:759px){#focusToggleLabel{display:none}.hero{grid-template-columns:96px 1fr}.amount{font-size:30px}}
 
 /* Browser-audit fixes v19 */
@@ -337,7 +336,6 @@ html[data-theme="airy-dawn"] .primary,html[data-theme="airy-dawn"] .pillSpendBtn
 .tilePopout{scroll-margin-top:92px;scroll-margin-bottom:var(--pill-clearance)}
 .page{padding-bottom:calc(var(--pill-clearance) + 24px)}
 .card{scroll-margin-bottom:calc(var(--pill-clearance) + 16px)}
-.showMoreRow{margin-bottom:calc(var(--pill-clearance) + 8px)}
 .undoToast{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));z-index:40}
 .undoToast button{min-height:48px;min-width:64px}
 button:disabled{opacity:.58;cursor:not-allowed}
@@ -713,7 +711,7 @@ function showPage(key,keepSearch=false){if(!pageSubs[key])return;if(key===curren
  window.scrollTo({top:0,behavior:'auto'});
  const title=$('#title-'+key);if(title)title.focus({preventScroll:true});
  status(key==='settings'?'Settings open. Theme is in Appearance; Layout mini-map is below it.':pageSubs[key]+' open. Log-spend entries, pot changes, theme kept.');
- document.title='Premium v28 — '+pageSubs[key]+' · Household Treasury mockup';
+ document.title='Premium v29 — '+pageSubs[key]+' · Household Treasury mockup';
  if(key==='overview'&&typeof syncCheckin==='function')syncCheckin()}
 $$('[data-pill-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.pillPage));
 $('#moreToggle').onclick=e=>{e.stopPropagation();$('#moreSheet').hidden?openMore():closeMore(true)};
@@ -807,9 +805,8 @@ function applyLayoutSnapshot(key,items){const grid=miniGridFor(key);if(!grid)ret
  items.forEach(item=>{grid.appendChild(item.c);item.c.dataset.layoutHidden=String(!!item.hidden);item.c.hidden=!!item.hidden;setSize(item.c,item.w,item.h,false)});applyVisibilityOverrides()}
 const appliedLayouts={portrait:{},landscape:{}};
 function applyVisibilityOverrides(){
- const expanded=$('#showMoreOverview')?.getAttribute('aria-expanded')==='true';
  const focus=document.body.classList.contains('focusMode');
- $$('#overviewGrid [data-secondary="true"]').forEach(c=>{if(c.dataset.layoutHidden!=='true')c.hidden=focus||!expanded});
+ $$('.card[data-secondary="true"]').forEach(c=>{if(c.dataset.layoutHidden!=='true')c.hidden=focus});
  $$('#potCard-fuel,#potCard-groceries').forEach(c=>{if(c.dataset.layoutHidden!=='true')c.hidden=c.dataset.potHidden==='true'})}
 layoutPageKeys.forEach(key=>{appliedLayouts.portrait[key]=defaultLayoutSnapshot(key,'portrait');
  appliedLayouts.landscape[key]=defaultLayoutSnapshot(key,'landscape');
@@ -1567,15 +1564,9 @@ renderMoney();renderBills();showInsight('week');renderFeed();
  const ft=$('#focusToggle');
  ft.onclick=()=>{const on=document.body.classList.toggle('focusMode');ft.setAttribute('aria-pressed',String(on));ft.setAttribute('aria-label',on?'Focus mode on: tap to show all cards':'Focus mode: show only the main cards');
   applyVisibilityOverrides();status(on?'Focus on: only the main cards show (Safe today, check-in, Up Next). Tap Focus again to show all.':'Focus off. All cards shown again.')};
- /* Overview: secondary behind one Show more, shorter first screen */
- const grid=$('#overviewGrid');
- if(grid){const row=document.createElement('div');row.className='showMoreRow';
-  row.innerHTML='<button type="button" id="showMoreOverview" aria-expanded="false" aria-controls="overviewGrid">Show more detail</button>';grid.after(row);
-  const extras=$$('#overviewGrid [data-secondary="true"]');extras.forEach(c=>c.hidden=true);row.querySelector('button').textContent='Show more detail ('+extras.length+' cards)';
-  const inNext=document.querySelector('#page-insights .nextAction span');
-  if(inNext&&$('#insightNext').textContent)inNext.textContent='Last 7 days: +£33.60 net. '+$('#insightNext').textContent;
-  row.querySelector('button').onclick=e=>{const open=e.currentTarget.getAttribute('aria-expanded')!=='true';
-   e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.textContent=open?'Show less detail':'Show more detail ('+extras.length+' cards)';
-   applyVisibilityOverrides()}}
+ /* Default: all cards show. Focus mode is the sole declutter control. */
+ applyVisibilityOverrides();
+ const inNext=document.querySelector('#page-insights .nextAction span');
+ if(inNext&&$('#insightNext').textContent)inNext.textContent='Last 7 days: +£33.60 net. '+$('#insightNext').textContent;
 })();
 </script></body></html>
