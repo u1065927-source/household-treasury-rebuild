@@ -67,7 +67,20 @@ nav button{min-height:52px;border:0;background:transparent;color:var(--muted);pa
 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 .gauge{text-align:center;border-radius:20px;padding:14px 8px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
 .gauge .donut{width:104px;height:104px;margin:6px auto}.gauge .donut i{width:62px;height:62px;font-size:17px}
-@media(max-width:430px){.tiles{grid-template-columns:repeat(2,1fr)}.herogrid{grid-template-columns:143px 1fr;gap:8px}.tile b{font-size:19px}}
+.loggrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.loggrid label{font-weight:800}.loggrid label span{display:block;color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.loggrid input,.loggrid select{width:100%;min-height:56px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 25%,transparent);background:color-mix(in srgb,var(--bg) 62%,transparent);color:var(--text);font:inherit;font-weight:700;padding:12px 14px}
+.logactions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.receiptbtn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:13px 20px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text) 25%,transparent);font-size:17px;font-weight:800;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 9%,transparent)}
+.receiptbtn:focus-within{outline:3px solid var(--focus);outline-offset:3px}.receiptbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.receiptpreview{display:none;margin:12px 0;padding:12px;border-radius:18px;background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+.receiptpreview.show{display:block}.receiptpreview img{display:block;max-width:100%;max-height:240px;border-radius:14px;margin:0 auto 10px;object-fit:contain}
+.pendinglist{list-style:none;margin:12px 0 0;padding:0}.pendinglist li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.pendinglist small{display:block;color:var(--muted)}.pendinglist button{min-height:52px;padding:9px 16px}.logstatus{min-height:1.55em;font-weight:700}
+.potadjust{margin:16px 0 4px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 13%,transparent)}
+.potadjustrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--text) 11%,transparent)}
+.potadjustrow:first-of-type{border-top:0}.potadjustrow strong{min-width:150px}.potadjustrow small{display:block;color:var(--muted);font-weight:600}
+.stepper{display:flex;gap:8px;align-items:center}.stepper button{min-height:52px;padding:9px 15px}.stepper b{min-width:82px;text-align:center}
+.reservebtn[aria-pressed="true"]{color:var(--on-accent);background:linear-gradient(145deg,var(--accent-soft),var(--accent))}
+@media(max-width:430px){.tiles{grid-template-columns:repeat(2,1fr)}.herogrid{grid-template-columns:143px 1fr;gap:8px}.tile b{font-size:19px}.loggrid{grid-template-columns:1fr}}
 footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 </style></head><body><main>
@@ -94,18 +107,36 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <div class="row"><span>Cash</span><strong id="sideCash">£842.10</strong></div>
 <div class="row"><span>Bills committed</span><strong>−£612.40</strong></div>
 <div class="row"><span>Buffer kept back</span><strong>−£84.21</strong></div>
-<div class="row"><span>Groceries pot</span><strong>−£64.00</strong></div>
+<div class="row"><span>Pot reserves kept back</span><strong id="sidePot">−£64.00</strong></div>
+<div class="row"><span>Pending manual spend</span><strong id="sidePending">−£0.00</strong></div>
 <div class="row"><span><strong>Safe to spend</strong></span><strong id="sideSafe">£81.49</strong></div>
 </div></div>
 <button type="button" class="primary" id="toggle">Show a tight month instead</button>
 <div class="tiles" aria-label="Key figures">
-<div class="tile"><span>Cash</span><b id="tileCash">£842.10</b><small>2 accounts</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polygon class="area" points="0,20 20,16 40,18 60,10 80,12 100,6 100,26 0,26"/><polyline points="0,20 20,16 40,18 60,10 80,12 100,6"/></svg></div>
+<div class="tile"><span>Cash after pending</span><b id="tileCash">£842.10</b><small id="tileCashNote">2 accounts · £0.00 pending</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polygon class="area" points="0,20 20,16 40,18 60,10 80,12 100,6 100,26 0,26"/><polyline points="0,20 20,16 40,18 60,10 80,12 100,6"/></svg></div>
 <div class="tile"><span>Committed</span><b>£612.40</b><small>7 bills · 31 days</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,8 20,12 40,9 60,16 80,14 100,20"/></svg></div>
 <div class="tile"><span>Buffer</span><b>£84.21</b><small>10% of cash</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,18 25,15 50,15 75,11 100,9"/></svg></div>
 <div class="tile"><span>Already paid</span><b class="paid">£56.00</b><small>2 bills ✓</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,22 30,18 55,12 80,8 100,5"/></svg></div>
 <div class="tile"><span>Paused</span><b>£30.00</b><small>1 bill held</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,13 100,13"/></svg></div>
 <div class="tile"><span>Next payday</span><b>Friday</b><small>£1,450.00 expected</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,22 40,22 55,8 70,8 100,4"/></svg></div>
 </div>
+</section>
+
+<section class="card" aria-labelledby="logTitle"><h2 id="logTitle">Log spend</h2>
+<p class="note">Log it now and Treasury adjusts straight away, before the bank catches up. When the bank transaction arrives, it reconciles with this pending entry — so it is never counted twice.</p>
+<div class="loggrid">
+<label><span>Amount (£)</span><input id="spendAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g. 24.50"></label>
+<label><span>Category</span><select id="spendCategory"><option>Groceries</option><option>Fuel</option><option>Everything else</option><option>Bills</option></select></label>
+<label><span>Pot</span><select id="spendPot"><option value="groceries">Groceries pot — kept back</option><option value="fuel">Fuel pot — track only</option><option value="none">No pot</option></select></label>
+</div>
+<div class="logactions">
+<button type="button" class="primary" id="logSpend">Log spend</button>
+<label class="receiptbtn">📎 Add receipt<input id="receiptInput" type="file" accept="image/*,.pdf"></label>
+</div>
+<div class="receiptpreview" id="receiptPreview"><img id="receiptImage" alt="Receipt preview"><p class="note" id="receiptName"></p><p class="note">Local preview only in this mockup — nothing is uploaded.</p></div>
+<p class="logstatus" id="logStatus" aria-live="polite">No pending manual spend.</p>
+<ul class="pendinglist" id="pendingList" aria-label="Pending manual spend"></ul>
+<p class="note">If a pot has reserve on, its money is already kept back, so logging spend from it moves money from “pot reserves kept back” to “pending” and safe to spend stays the same — unless you spend past what is left in the pot. Track-only and no-pot spend reduce safe to spend straight away.</p>
 </section>
 
 <section class="card"><h2>Where we stand</h2><p class="note">Balances checked today at 9:00am.</p>
@@ -170,13 +201,24 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 
 <section class="card"><h2>Pots</h2>
 <div class="gauges">
-<div class="gauge"><strong>Fuel gauge</strong><div class="donut" style="background:conic-gradient(var(--accent) 0 60%,color-mix(in srgb,var(--text) 14%,transparent) 60% 100%)" role="img" aria-label="Fuel pot gauge 60 percent spent"><i>60%</i></div><span class="note">£120.00 left</span></div>
-<div class="gauge"><strong>Groceries gauge</strong><div class="donut" style="background:conic-gradient(var(--accent3) 0 85%,color-mix(in srgb,var(--text) 14%,transparent) 85% 100%)" role="img" aria-label="Groceries pot gauge 85 percent spent"><i>85%</i></div><span class="note">£64.00 left</span></div>
+<div class="gauge"><strong>Fuel gauge</strong><div class="donut" id="fuelGauge" style="background:conic-gradient(var(--accent) 0 60%,color-mix(in srgb,var(--text) 14%,transparent) 60% 100%)" role="img" aria-label="Fuel pot gauge 60 percent spent"><i id="fuelGaugePct">60%</i></div><span class="note" id="fuelLeft">£120.00 left</span></div>
+<div class="gauge"><strong>Groceries gauge</strong><div class="donut" id="groceriesGauge" style="background:conic-gradient(var(--accent3) 0 85%,color-mix(in srgb,var(--text) 14%,transparent) 85% 100%)" role="img" aria-label="Groceries pot gauge 85 percent spent"><i id="groceriesGaugePct">85%</i></div><span class="note" id="groceriesLeft">£64.00 left</span></div>
 </div>
-<p><strong>Fuel</strong> — £180.00 spent of £300.00, £120.00 left <span class="tag">track only</span></p>
-<div class="bar" role="img" aria-label="Fuel pot 60 percent spent"><i style="width:60%"></i></div>
-<p><strong>Groceries</strong> — £376.00 spent of £440.00, £64.00 left <span class="tag">kept back</span></p>
-<div class="bar g" role="img" aria-label="Groceries pot 85 percent spent"><i style="width:85%"></i></div></section>
+<p id="fuelText"><strong>Fuel</strong> — £180.00 spent of £300.00, £120.00 left <span class="tag">track only</span></p>
+<div class="bar" id="fuelBar" role="img" aria-label="Fuel pot 60 percent spent"><i id="fuelBarFill" style="width:60%"></i></div>
+<p id="groceriesText"><strong>Groceries</strong> — £376.00 spent of £440.00, £64.00 left <span class="tag">kept back</span></p>
+<div class="bar g" id="groceriesBar" role="img" aria-label="Groceries pot 85 percent spent"><i id="groceriesBarFill" style="width:85%"></i></div>
+<div class="potadjust" aria-labelledby="potAdjustTitle"><h3 id="potAdjustTitle">Adjust pots</h3>
+<p class="note">Change a budget or switch reserve on and off. Safe to spend and the gauges update straight away.</p>
+<div class="potadjustrow"><strong>Fuel budget<small id="fuelAdjustNote">Track only</small></strong>
+<div class="stepper"><button type="button" class="ghost" data-pot="fuel" data-step="-1000" aria-label="Reduce fuel budget by 10 pounds">− £10</button><b id="fuelBudget">£300.00</b><button type="button" class="ghost" data-pot="fuel" data-step="1000" aria-label="Increase fuel budget by 10 pounds">+ £10</button></div>
+<button type="button" class="ghost reservebtn" id="fuelReserve" data-reserve="fuel" aria-pressed="false">Reserve: off</button></div>
+<div class="potadjustrow"><strong>Groceries budget<small id="groceriesAdjustNote">Kept back</small></strong>
+<div class="stepper"><button type="button" class="ghost" data-pot="groceries" data-step="-1000" aria-label="Reduce groceries budget by 10 pounds">− £10</button><b id="groceriesBudget">£440.00</b><button type="button" class="ghost" data-pot="groceries" data-step="1000" aria-label="Increase groceries budget by 10 pounds">+ £10</button></div>
+<button type="button" class="ghost reservebtn" id="groceriesReserve" data-reserve="groceries" aria-pressed="true">Reserve: on</button></div>
+<div class="logactions"><button type="button" class="ghost" id="undoPotAdjust" disabled>Undo pot change</button><button type="button" class="ghost" id="resetPots">Reset pots</button></div>
+<p class="logstatus" id="potStatus" aria-live="polite">Pots are at their starting fictional settings.</p>
+</div></section>
 
 <section class="card decision"><h2>Needs your decision</h2>
 <p>Electricity may already be paid (£86.00 on Monday). It still counts until you confirm. Is it paid?</p>
@@ -186,22 +228,132 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <div class="row"><span>Gym membership</span><span>£30.00 · paused</span></div>
 <p class="note">Paused bills are not counted in committed.</p></section>
 
-<footer>Breakdown: cash − committed £612.40 − buffer £84.21 − pot reserve £64.00 = safe to spend.</footer>
+<footer id="breakdownFooter">Breakdown: cash − committed £612.40 − buffer £84.21 − pot reserve £64.00 − pending £0.00 = safe to spend.</footer>
 </main>
 <nav aria-label="Main"><button class="on" type="button"><b>⌂</b>Today</button><button type="button"><b>▦</b>Bills</button><button type="button"><b>◐</b>Pots</button><button type="button"><b>•••</b>More</button></nav>
 <script>
-var tight=false;
+var tight=false,pendingSpend=[],nextSpendId=1,receiptFileName='',receiptObjectUrl='';
+var potBase={fuel:{budget:30000,spent:18000,label:'Fuel',colour:'var(--accent)',reserve:false},groceries:{budget:44000,spent:37600,label:'Groceries',colour:'var(--accent3)',reserve:true}};
+var potState={fuel:{budget:30000,reserve:false},groceries:{budget:44000,reserve:true}},potHistory=[];
+function pounds(pence){return (pence<0?'−£':'£')+(Math.abs(pence)/100).toFixed(2);}
+function potSpent(key){return potBase[key].spent+pendingSpend.filter(function(x){return x.pot===key;}).reduce(function(s,x){return s+x.amount;},0);}
+function renderPot(key){
+ var spent=potSpent(key),left=potState[key].budget-spent;
+ var pct=Math.min(100,Math.round(spent/potState[key].budget*100));
+ var gauge=document.getElementById(key+'Gauge');
+ gauge.style.background='conic-gradient('+potBase[key].colour+' 0 '+pct+'%,color-mix(in srgb,var(--text) 14%,transparent) '+pct+'% 100%)';
+ gauge.setAttribute('aria-label',potBase[key].label+' pot gauge '+pct+' percent spent');
+ document.getElementById(key+'GaugePct').textContent=pct+'%';
+ document.getElementById(key+'Left').textContent=pounds(left)+' left';
+ var text=document.getElementById(key+'Text');text.textContent='';
+ var strong=document.createElement('strong');strong.textContent=potBase[key].label;
+ var tag=document.createElement('span');tag.className='tag';tag.textContent=potState[key].reserve?'kept back':'track only';
+ text.appendChild(strong);
+ text.appendChild(document.createTextNode(' — '+pounds(spent)+' spent of '+pounds(potState[key].budget)+', '+pounds(left)+' left '));
+ text.appendChild(tag);
+ document.getElementById(key+'Bar').setAttribute('aria-label',potBase[key].label+' pot '+pct+' percent spent');
+ document.getElementById(key+'BarFill').style.width=pct+'%';
+ document.getElementById(key+'Budget').textContent=pounds(potState[key].budget);
+ document.getElementById(key+'AdjustNote').textContent=potState[key].reserve?'Kept back from safe to spend':'Track only';
+ var reserveBtn=document.getElementById(key+'Reserve');
+ reserveBtn.setAttribute('aria-pressed',potState[key].reserve?'true':'false');
+ reserveBtn.textContent='Reserve: '+(potState[key].reserve?'on':'off');
+ return left;
+}
+function renderMoney(){
+ var cash=tight?41210:84210,committed=61240,buffer=8421;
+ var groceriesLeft=renderPot('groceries'),fuelLeft=renderPot('fuel');
+ var potReserve=(potState.groceries.reserve?Math.max(0,groceriesLeft):0)+(potState.fuel.reserve?Math.max(0,fuelLeft):0);
+ document.getElementById('undoPotAdjust').disabled=potHistory.length===0;
+ var pending=pendingSpend.reduce(function(s,x){return s+x.amount;},0);
+ var safe=cash-committed-buffer-potReserve-pending;
+ document.getElementById('safe').textContent=pounds(safe);
+ document.getElementById('cash').textContent=pounds(cash);
+ document.getElementById('sideCash').textContent=pounds(cash);
+ document.getElementById('sidePot').textContent='−'+pounds(potReserve);
+ document.getElementById('sidePending').textContent='−'+pounds(pending);
+ document.getElementById('tileCash').textContent=pounds(cash-pending);
+ document.getElementById('tileCashNote').textContent='2 accounts · '+pounds(pending)+' pending';
+ document.getElementById('sideSafe').textContent=pounds(safe);
+ document.getElementById('safeNote').textContent=tight?'Tight month: bills add up to more than the cash. Income is not counted until it lands.':'After bills, buffer, pots and pending spend.';
+ document.getElementById('breakdownFooter').textContent='Breakdown: cash '+pounds(cash)+' − committed '+pounds(committed)+' − buffer '+pounds(buffer)+' − pot reserve '+pounds(potReserve)+' − pending '+pounds(pending)+' = safe to spend '+pounds(safe)+'.';
+ var list=document.getElementById('pendingList');list.textContent='';
+ pendingSpend.forEach(function(x){
+  var li=document.createElement('li');
+  var left=document.createElement('span');
+  var title=document.createElement('strong');title.textContent=pounds(x.amount)+' · '+x.category;
+  var detail=document.createElement('small');
+  detail.textContent='Pending manual spend · '+(x.pot==='none'?'No pot':potBase[x.pot].label+' pot')+(x.receipt?' · Receipt: '+x.receipt:'')+' · reconciles when the bank transaction arrives, no double count';
+  left.appendChild(title);left.appendChild(detail);
+  var undo=document.createElement('button');undo.type='button';undo.className='ghost';undo.textContent='Undo';
+  undo.setAttribute('aria-label','Undo pending '+x.category+' spend of '+pounds(x.amount));
+  undo.addEventListener('click',function(){
+   pendingSpend=pendingSpend.filter(function(y){return y.id!==x.id;});
+   renderMoney();
+   document.getElementById('logStatus').textContent='Undone ✓ Safe to spend, tiles and pots updated.';
+  });
+  li.appendChild(left);li.appendChild(undo);list.appendChild(li);
+ });
+}
 document.getElementById('toggle').addEventListener('click',function(){
  tight=!tight;
- document.getElementById('safe').textContent=tight?'−£348.51':'£81.49';
- document.getElementById('cash').textContent=tight?'£412.10':'£842.10';
- document.getElementById('sideCash').textContent=tight?'£412.10':'£842.10';
- document.getElementById('tileCash').textContent=tight?'£412.10':'£842.10';
- document.getElementById('sideSafe').textContent=tight?'−£348.51':'£81.49';
- document.getElementById('safeNote').textContent=tight?'Tight month: bills add up to more than the cash. Income is not counted until it lands.':'After bills, buffer and pots.';
  this.textContent=tight?'Show a normal month instead':'Show a tight month instead';
  document.body.classList.toggle('tight',tight);
+ renderMoney();
 });
+document.getElementById('spendCategory').addEventListener('change',function(){
+ document.getElementById('spendPot').value=this.value==='Groceries'?'groceries':(this.value==='Fuel'?'fuel':'none');
+});
+document.getElementById('receiptInput').addEventListener('change',function(){
+ var file=this.files&&this.files[0];
+ if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl='';}
+ receiptFileName=file?file.name:'';
+ var box=document.getElementById('receiptPreview'),img=document.getElementById('receiptImage');
+ if(!file){box.classList.remove('show');img.removeAttribute('src');return;}
+ document.getElementById('receiptName').textContent='Receipt: '+file.name;
+ if(file.type.indexOf('image/')===0){receiptObjectUrl=URL.createObjectURL(file);img.src=receiptObjectUrl;img.style.display='block';}
+ else{img.removeAttribute('src');img.style.display='none';}
+ box.classList.add('show');
+});
+document.getElementById('logSpend').addEventListener('click',function(){
+ var btn=this,amount=Math.round(parseFloat(document.getElementById('spendAmount').value)*100);
+ var status=document.getElementById('logStatus');
+ if(!amount||amount<1){status.textContent='Enter an amount first — for example 24.50.';document.getElementById('spendAmount').focus();return;}
+ btn.textContent='Working… please wait';btn.disabled=true;
+ setTimeout(function(){
+  var entry={id:nextSpendId++,amount:amount,category:document.getElementById('spendCategory').value,pot:document.getElementById('spendPot').value,receipt:receiptFileName};
+  pendingSpend.push(entry);
+  renderMoney();
+  status.textContent='Saved ✓ '+pounds(amount)+' '+entry.category+' is pending. Safe to spend, tiles and pots updated straight away.';
+  document.getElementById('spendAmount').value='';
+  btn.textContent='Log spend';btn.disabled=false;
+ },350);
+});
+function snapshotPots(){return {fuel:{budget:potState.fuel.budget,reserve:potState.fuel.reserve},groceries:{budget:potState.groceries.budget,reserve:potState.groceries.reserve}};}
+function potChanged(message){renderMoney();document.getElementById('potStatus').textContent=message+' Safe to spend and gauges updated straight away.';}
+document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){
+ var key=b.getAttribute('data-pot'),step=parseInt(b.getAttribute('data-step'),10);
+ var next=Math.max(1000,potState[key].budget+step);
+ if(next===potState[key].budget){document.getElementById('potStatus').textContent=potBase[key].label+' budget is already at the £10 minimum in this mockup.';return;}
+ potHistory.push(snapshotPots());potState[key].budget=next;
+ potChanged(potBase[key].label+' budget is now '+pounds(next)+'.');
+});});
+document.querySelectorAll('[data-reserve]').forEach(function(b){b.addEventListener('click',function(){
+ var key=b.getAttribute('data-reserve');
+ potHistory.push(snapshotPots());potState[key].reserve=!potState[key].reserve;
+ potChanged(potBase[key].label+' reserve is now '+(potState[key].reserve?'on — what is left in the pot is kept back.':'off — track only.'));
+});});
+document.getElementById('undoPotAdjust').addEventListener('click',function(){
+ if(!potHistory.length)return;
+ potState=potHistory.pop();
+ potChanged('Undone ✓ Pots are back to the previous settings.');
+});
+document.getElementById('resetPots').addEventListener('click',function(){
+ potHistory.push(snapshotPots());
+ potState={fuel:{budget:potBase.fuel.budget,reserve:potBase.fuel.reserve},groceries:{budget:potBase.groceries.budget,reserve:potBase.groceries.reserve}};
+ potChanged('Reset ✓ Pots are back to their starting fictional settings.');
+});
+renderMoney();
 document.querySelectorAll('.choice').forEach(function(b){b.addEventListener('click',function(){b.textContent='Working… please wait';b.disabled=true;setTimeout(function(){b.textContent='Saved ✓';},600);});});
 var insights={
  week:{period:'Last 7 days',moneyIn:'£320.00',moneyOut:'£286.40',net:'+£33.60',sentence:'You kept £33.60 more than you spent this week. Groceries were the biggest cost.',categories:[['Groceries',118],['Bills',72.40],['Fuel',64],['Everything else',32]],chart:[['Mon',38],['Tue',52],['Wed',24],['Thu',61],['Fri',44],['Sat',72],['Sun',30]]},
