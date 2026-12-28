@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v24 — Household Treasury mockup</title><style>
+<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="theme-color" content="#12244d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v26 — Household Treasury mockup</title><style>
 *{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--overlay:color-mix(in srgb,var(--bg) 94%,var(--text));--overlay-line:color-mix(in srgb,var(--text) 38%,transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
 html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="airy-dawn"]{--bg:#eef6ff;--bg2:#fdf2f8;--text:#17233b;--muted:#5b6b84;--accent:#0284c7;--accent2:#f472b6;--good:#047857;--bad:#be123c;--warn:#92400e}
@@ -349,6 +349,19 @@ button:disabled{opacity:.58;cursor:not-allowed}
 .emergencyNext{font-weight:750}
 @media(max-width:380px){.headerBtn,#themeToggle,#focusToggle,#layoutToggle{min-width:48px;width:48px}.logo{width:32px;height:32px}.topbar{gap:3px;padding:5px}.brand{gap:5px}}
 @media(orientation:landscape) and (max-height:520px){.pillNavBtn{min-height:48px}}
+
+/* Fixes v26: no black band at bottom on fast scroll.
+   v22 themed the canvas var(--bg) (near-black) and shrank the fixed layer to
+   inset:0, so Android toolbar show/hide during fast scroll exposed a black
+   strip below the gradient. Now: canvas is a bg/bg2 blend with its own
+   gradient, and the fixed layers overshoot the viewport by 30lvh top and
+   bottom (160lvh tall) so no edge can ever be exposed. */
+html{height:100%;background-color:color-mix(in srgb,var(--bg) 45%,var(--bg2));background-image:linear-gradient(180deg,var(--bg2),color-mix(in srgb,var(--bg) 45%,var(--bg2)) 55%,var(--bg2));overscroll-behavior:none}
+body{background-color:color-mix(in srgb,var(--bg) 45%,var(--bg2));background-image:none;overscroll-behavior:none;min-height:100vh;min-height:100svh;min-height:100dvh;min-height:100lvh}
+body::before,body::after{inset:auto;left:0;right:0;top:-30vh;height:160vh;top:-30lvh;height:160lvh}
+body::before{background:radial-gradient(700px 420px at 85% 18%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 65%),radial-gradient(620px 520px at -10% 78%,color-mix(in srgb,var(--accent2) 36%,transparent),transparent 65%),repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),repeating-radial-gradient(circle at 20% 30%,rgba(255,255,255,.05) 0 1px,transparent 1px 7px),linear-gradient(150deg,var(--bg) 0%,var(--bg2) 50%,color-mix(in srgb,var(--bg) 45%,var(--bg2)) 82%,var(--bg2) 100%)}
+html[data-theme="airy-dawn"] body::before{background:radial-gradient(720px 460px at 88% 14%,rgba(125,211,252,.55),transparent 66%),radial-gradient(640px 520px at -12% 80%,rgba(249,168,212,.5),transparent 68%),radial-gradient(520px 420px at 55% 92%,rgba(253,224,171,.55),transparent 70%),linear-gradient(155deg,#eef6ff 0%,#fdf2f8 52%,#fff7ed 88%,#fdf2f8 100%)}
+html::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,var(--bg2)),var(--bg2))}
 </style></head><body>
 <a class="skipLink" href="#mainContent">Skip to content</a><div class="shell">
 <header class="topbar panel" id="topbar">
@@ -666,7 +679,7 @@ function showPage(key,keepSearch=false){if(!pageSubs[key])return;if(key===curren
  window.scrollTo({top:0,behavior:'auto'});
  const title=$('#title-'+key);if(title)title.focus({preventScroll:true});
  status(pageSubs[key]+' open. Log-spend entries, pot changes, theme kept.');
- document.title='Premium v24 — '+pageSubs[key]+' · Household Treasury mockup';
+ document.title='Premium v26 — '+pageSubs[key]+' · Household Treasury mockup';
  if(key==='overview'&&typeof syncCheckin==='function')syncCheckin()}
 $$('[data-pill-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.pillPage));
 $('#moreToggle').onclick=e=>{e.stopPropagation();$('#moreSheet').hidden?openMore():closeMore(true)};
