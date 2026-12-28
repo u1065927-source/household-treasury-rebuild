@@ -23,6 +23,15 @@ button:active{transform:scale(.97)}button:disabled{opacity:.65}.primary{color:#0
 .decision{background:linear-gradient(155deg,rgba(245,158,11,.24),rgba(255,255,255,.06));border-color:rgba(252,211,77,.45)}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));display:flex;justify-content:space-around;padding:10px;border-radius:26px;background:rgba(13,20,40,.72);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(22px);z-index:5}
 nav button{min-height:52px;border:0;background:transparent;color:#b9c6dd;padding:6px 12px;border-radius:18px;font-size:14px}nav button.on{color:#07101f;background:linear-gradient(145deg,#bae6fd,#60a5fa)}nav b{display:block;font-size:20px}
+.segmented{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);margin:14px 0}
+.segmented button{min-height:52px;padding:8px 4px;border:0;border-radius:15px;background:transparent;color:#b9c6dd;font-size:15px}
+.segmented button[aria-pressed="true"]{color:#07101f;background:linear-gradient(145deg,#bae6fd,#60a5fa);box-shadow:0 10px 24px rgba(96,165,250,.35)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{border-radius:20px;padding:14px 10px;text-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.stat span{display:block;color:#b9c6dd;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.stat b{display:block;font-size:23px;margin-top:3px}.stat .in{color:#86efac}.stat .out{color:#fca5a5}.stat .net{color:#7dd3fc}
+.insight{font-size:19px;background:rgba(125,211,252,.1);border:1px solid rgba(125,211,252,.28);border-radius:20px;padding:15px 17px}
+.catrow{margin:14px 0}.cathead{display:flex;justify-content:space-between;gap:14px;margin-bottom:6px}.cathead span{color:#b9c6dd}
+.minichart{display:flex;align-items:flex-end;gap:8px;height:132px;padding:16px 6px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.minichart figure{flex:1;margin:0;text-align:center;color:#b9c6dd;font-size:13px}.minichart i{display:block;margin:0 auto 7px;width:min(34px,80%);border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#7dd3fc,#6366f1);box-shadow:0 8px 20px rgba(99,102,241,.45);transition:height .5s ease}
 footer{color:#b9c6dd;padding:6px 4px 20px;text-align:center}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 :focus-visible{outline:3px solid #facc15;outline-offset:3px}
 </style></head><body><main>
@@ -58,6 +67,29 @@ footer{color:#b9c6dd;padding:6px 4px 20px;text-align:center}@media(prefers-reduc
 <div class="row"><span>Payday</span><strong>£1,450.00 · Fri</strong></div>
 <p class="note">Not counted in safe to spend until it lands.</p></section>
 
+<section class="card" aria-labelledby="insightsTitle"><h2 id="insightsTitle">Insights</h2>
+<p class="note">How the money is doing. Pick a time frame — Month is the calendar month, 31 days is a rolling window.</p>
+<div class="segmented" role="group" aria-label="Insight time frame">
+<button type="button" data-frame="week" aria-pressed="true">Week</button>
+<button type="button" data-frame="cycle" aria-pressed="false">Cycle</button>
+<button type="button" data-frame="month" aria-pressed="false">Month</button>
+<button type="button" data-frame="days31" aria-pressed="false">31 days</button>
+</div>
+<div aria-live="polite">
+<p class="label" id="insightPeriod">Last 7 days</p>
+<div class="stats">
+<div class="stat"><span>Money in</span><b class="in" id="insightIn">£320.00</b></div>
+<div class="stat"><span>Money out</span><b class="out" id="insightOut">£286.40</b></div>
+<div class="stat"><span>Net</span><b class="net" id="insightNet">+£33.60</b></div>
+</div>
+<p class="insight" id="insightSentence">You kept £33.60 more than you spent this week. Groceries were the biggest cost.</p>
+</div>
+<h3>Where it went</h3>
+<div id="insightCategories"></div>
+<h3>Spending pattern</h3>
+<div class="minichart" id="insightChart" role="img" aria-label="Spending pattern for the last 7 days"></div>
+<p class="note">Fictional insight figures for this mockup.</p></section>
+
 <section class="card"><h2>Pots</h2>
 <p><strong>Fuel</strong> — £180.00 spent of £300.00, £120.00 left <span class="tag">track only</span></p>
 <div class="bar" role="img" aria-label="Fuel pot 60 percent spent"><i style="width:60%"></i></div>
@@ -86,5 +118,44 @@ document.getElementById('toggle').addEventListener('click',function(){
  document.body.classList.toggle('tight',tight);
 });
 document.querySelectorAll('.choice').forEach(function(b){b.addEventListener('click',function(){b.textContent='Working… please wait';b.disabled=true;setTimeout(function(){b.textContent='Saved ✓';},600);});});
+var insights={
+ week:{period:'Last 7 days',moneyIn:'£320.00',moneyOut:'£286.40',net:'+£33.60',sentence:'You kept £33.60 more than you spent this week. Groceries were the biggest cost.',categories:[['Groceries',118],['Bills',72.40],['Fuel',64],['Everything else',32]],chart:[['Mon',38],['Tue',52],['Wed',24],['Thu',61],['Fri',44],['Sat',72],['Sun',30]]},
+ cycle:{period:'This cycle so far',moneyIn:'£1,450.00',moneyOut:'£1,198.75',net:'+£251.25',sentence:'This cycle is £251.25 ahead so far. Bills took just over half of the money out.',categories:[['Bills',612.40],['Groceries',376],['Fuel',180],['Everything else',30.35]],chart:[['Week 1',86],['Week 2',64],['Week 3',48],['Week 4',36]]},
+ month:{period:'Calendar month so far',moneyIn:'£2,900.00',moneyOut:'£2,634.20',net:'+£265.80',sentence:'This calendar month is £265.80 ahead. Groceries are the largest everyday cost after bills.',categories:[['Bills',1224.80],['Groceries',752],['Fuel',360],['Everything else',297.40]],chart:[['Week 1',78],['Week 2',66],['Week 3',58],['Week 4',72],['Week 5',42]]},
+ days31:{period:'Last 31 days (rolling)',moneyIn:'£2,900.00',moneyOut:'£2,710.55',net:'+£189.45',sentence:'Over the last 31 days you are £189.45 ahead, even though this window catches an extra bill.',categories:[['Bills',1286.40],['Groceries',789],['Fuel',382],['Everything else',253.15]],chart:[['Days 1–7',70],['8–14',62],['15–21',82],['22–31',55]]}
+};
+function money(v){return '£'+v.toFixed(2);}
+function showInsight(key){
+ var d=insights[key],out=parseFloat(d.moneyOut.replace(/[£,]/g,''));
+ document.getElementById('insightPeriod').textContent=d.period;
+ document.getElementById('insightIn').textContent=d.moneyIn;
+ document.getElementById('insightOut').textContent=d.moneyOut;
+ document.getElementById('insightNet').textContent=d.net;
+ document.getElementById('insightSentence').textContent=d.sentence;
+ var cats=document.getElementById('insightCategories');cats.textContent='';
+ d.categories.forEach(function(c){
+  var wrap=document.createElement('div');wrap.className='catrow';
+  var head=document.createElement('div');head.className='cathead';
+  var name=document.createElement('strong');name.textContent=c[0];
+  var val=document.createElement('span');val.textContent=money(c[1])+' · '+Math.round(c[1]/out*100)+'%';
+  head.appendChild(name);head.appendChild(val);
+  var bar=document.createElement('div');bar.className='bar';bar.setAttribute('role','img');
+  bar.setAttribute('aria-label',c[0]+' '+money(c[1]));
+  var fill=document.createElement('i');fill.style.width=Math.max(4,c[1]/out*100)+'%';
+  bar.appendChild(fill);wrap.appendChild(head);wrap.appendChild(bar);cats.appendChild(wrap);
+ });
+ var chart=document.getElementById('insightChart');chart.textContent='';
+ chart.setAttribute('aria-label','Spending pattern: '+d.period);
+ var max=Math.max.apply(null,d.chart.map(function(x){return x[1];}));
+ d.chart.forEach(function(x){
+  var fig=document.createElement('figure');
+  var bar=document.createElement('i');bar.style.height=Math.max(14,x[1]/max*92)+'px';
+  var cap=document.createElement('figcaption');cap.textContent=x[0];
+  fig.appendChild(bar);fig.appendChild(cap);chart.appendChild(fig);
+ });
+ document.querySelectorAll('[data-frame]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-frame')===key?'true':'false');});
+}
+document.querySelectorAll('[data-frame]').forEach(function(b){b.addEventListener('click',function(){showInsight(b.getAttribute('data-frame'));});});
+showInsight('week');
 document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');});});
 </script></body></html>
