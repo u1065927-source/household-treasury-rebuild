@@ -50,7 +50,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.2</span></div>
+  <div>Build: <span class="build">treasury-v0.2.1</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +107,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.2';
+const BUILD_ID = 'treasury-v0.2.1';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -647,7 +647,14 @@ function renderToday(data) {
   };
 }
 
+
+function setBusy(label) {
+  document.querySelectorAll('button').forEach(function(b){ b.disabled = !!label; });
+  if (label) report(label, 'Working… please wait. Do not tap again.');
+}
+
 document.getElementById('todayBtn').addEventListener('click', async () => {
+  setBusy('Today walkthrough');
   try {
     logStatus('Today walkthrough: loading…');
     const data = await loadToday();
@@ -658,13 +665,14 @@ document.getElementById('todayBtn').addEventListener('click', async () => {
       fmtPence(summary.safePence) + '. Full breakdown above.');
   } catch (e) {
     report('Today walkthrough', 'Error: ' + e.message);
-  }
+  } finally { setBusy(null); }
 });
 
 document.getElementById('signUpBtn').addEventListener('click', async () => {
+  setBusy('Sign up');
   const f = fields();
   const problem = validate(f, true);
-  if (problem) { report('Sign up', problem); return; }
+  if (problem) { setBusy(null); report('Sign up', problem); return; }
   try {
     logStatus('Sign up: sending…');
     const r = await authFetch('/sign-up/email', {
@@ -680,13 +688,14 @@ document.getElementById('signUpBtn').addEventListener('click', async () => {
         safeErrorText(r.body) +
         ' If you already signed up, use Sign in instead.');
     }
-  } catch (e) { clearPassword(); report('Sign up', 'Sign-up error: ' + e.message); }
+  } catch (e) { clearPassword(); report('Sign up', 'Sign-up error: ' + e.message); } finally { setBusy(null); }
 });
 
 document.getElementById('signInBtn').addEventListener('click', async () => {
+  setBusy('Sign in');
   const f = fields();
   const problem = validate(f, false);
-  if (problem) { report('Sign in', problem); return; }
+  if (problem) { setBusy(null); report('Sign in', problem); return; }
   try {
     logStatus('Sign in: sending…');
     const r = await authFetch('/sign-in/email', {
@@ -701,18 +710,20 @@ document.getElementById('signInBtn').addEventListener('click', async () => {
       report('Sign in', 'Sign-in did not work (HTTP ' + r.status + '). ' +
         safeErrorText(r.body) + ' Check the email and password and try again.');
     }
-  } catch (e) { clearPassword(); report('Sign in', 'Sign-in error: ' + e.message); }
+  } catch (e) { clearPassword(); report('Sign in', 'Sign-in error: ' + e.message); } finally { setBusy(null); }
 });
 
 document.getElementById('whoBtn').addEventListener('click', async () => {
+  setBusy('Who am I?');
   try {
     const r = await authFetch('/get-session', { method: 'GET' });
     const s = sessionSummary(r.body);
     report('Who am I?', s || 'Not signed in on this device. Sign in above.');
-  } catch (e) { report('Who am I?', 'Error: ' + e.message); }
+  } catch (e) { report('Who am I?', 'Error: ' + e.message); } finally { setBusy(null); }
 });
 
 document.getElementById('accessBtn').addEventListener('click', async () => {
+  setBusy('Household access');
   try {
     logStatus('Household access: checking…');
     const households = await dataFetch('/households?select=id,name,created_at&order=created_at');
@@ -749,10 +760,11 @@ document.getElementById('accessBtn').addEventListener('click', async () => {
       text += '\n\nWarning: more than one household is visible. ' +
               'Stop and report this before going further.';
     report('Household access', text);
-  } catch (e) { report('Household access', 'Error: ' + e.message); }
+  } catch (e) { report('Household access', 'Error: ' + e.message); } finally { setBusy(null); }
 });
 
 document.getElementById('signOutBtn').addEventListener('click', async () => {
+  setBusy('Sign out');
   try {
     const r = await authFetch('/sign-out', { method: 'POST', body: '{}' });
     clearPassword();
@@ -760,7 +772,7 @@ document.getElementById('signOutBtn').addEventListener('click', async () => {
     report('Sign out', r.ok
       ? 'Signed out on this device.'
       : 'Sign-out returned HTTP ' + r.status + '. ' + safeErrorText(r.body));
-  } catch (e) { report('Sign out', 'Error: ' + e.message); }
+  } catch (e) { report('Sign out', 'Error: ' + e.message); } finally { setBusy(null); }
 });
 
 /* On load: report any existing session (close-and-reopen check). */
