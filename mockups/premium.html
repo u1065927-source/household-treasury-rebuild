@@ -290,7 +290,7 @@ body.focusMode [data-secondary="true"]{display:none!important}
 @media(max-width:380px){.brandText h1{max-width:none}}
 /* Fixes v21 */
 @media(orientation:portrait){#page-emergency .grid>.card{grid-column:1/-1!important}}
-.undoToast{top:calc(86px + env(safe-area-inset-top));bottom:auto;z-index:65}
+.undoToast{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));z-index:40}
 #page-feed{padding-bottom:calc(var(--pill-clearance) + 40px)}
 #page-feed .card{scroll-margin-bottom:calc(var(--pill-clearance) + 40px)}
 #essentialsLayers:not([hidden]){display:grid!important}
@@ -338,7 +338,7 @@ html[data-theme="airy-dawn"] .primary,html[data-theme="airy-dawn"] .pillSpendBtn
 .page{padding-bottom:calc(var(--pill-clearance) + 24px)}
 .card{scroll-margin-bottom:calc(var(--pill-clearance) + 16px)}
 .showMoreRow{margin-bottom:calc(var(--pill-clearance) + 8px)}
-.undoToast{top:calc(86px + env(safe-area-inset-top));bottom:auto;z-index:65}
+.undoToast{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));z-index:40}
 .undoToast button{min-height:48px;min-width:64px}
 button:disabled{opacity:.58;cursor:not-allowed}
 .topbar.search-open .searchWrap{inset:4px}
@@ -828,6 +828,14 @@ function renderMiniMap(){const draft=ensureMiniDraft(miniPage,false,true),grid=$
   const resize=document.createElement('span');resize.className='miniResize';resize.textContent='⤡';resize.setAttribute('aria-hidden','true');
   tile.append(title,meta,resize);grid.appendChild(tile);attachMiniTile(tile,item)});
  updateMiniControls()}
+/* Deterministic drop index: pure function of frozen tile rects (captured at
+   drag start, before the placeholder reflows anything) and the dragged
+   tile's centre (not the finger, so grab point does not matter). Same final
+   centre always gives the same index, whichever direction you came from. */
+function miniDropIndex(rects,cx,cy){for(let i=0;i<rects.length;i++){const r=rects[i];
+  if(cy<r.top){if(cx>=r.right)continue;return i}
+  if(cy<=r.bottom&&cx<r.left+r.width/2)return i}
+ return rects.length}
 function attachMiniTile(tile,item){let ds=null,suppressClick=false;
  tile.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}selectMiniItem(item,true);openTilePopout()});
  tile.addEventListener('keydown',e=>{const draft=ensureMiniDraft(miniPage),i=draft.indexOf(item);
@@ -840,7 +848,8 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
   selectMiniItem(item,false);
   const resizing=!!e.target.closest('.miniResize');
   ds={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,resizing,moved:false,vx:0,vy:0,lastX:e.clientX,lastY:e.clientY,lastT:performance.now(),raf:0,pendingEvent:null,
-      startW:item.w,startH:item.h,rect:tile.getBoundingClientRect(),placeholder:null};
+      startW:item.w,startH:item.h,rect:tile.getBoundingClientRect(),placeholder:null,dropIndex:null,
+      frozen:[...$('#layoutMiniGrid').querySelectorAll('.miniTile')].filter(el=>el!==tile).map(el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}})};
   tile.addEventListener('pointermove',miniMove,{passive:false});
   window.addEventListener('pointerup',miniEnd);window.addEventListener('pointercancel',miniCancel)});
  function startVisualDrag(){const rect=ds.rect,grid=$('#layoutMiniGrid');
@@ -869,16 +878,15 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
   tile.style.transform=`translate3d(${dx}px,${dy}px,0) scale(1.04) rotate(${Math.max(-2.4,Math.min(2.4,ds.vx/420))}deg)`;
   placeMiniPlaceholder(e.clientX,e.clientY)})}
  function placeMiniPlaceholder(x,y){if(!ds||!ds.placeholder)return;
-  const grid=$('#layoutMiniGrid'),tiles=[...grid.querySelectorAll('.miniTile')].filter(el=>el!==tile);
-  let ref=null;
-  for(const el of tiles){const r=el.getBoundingClientRect(),cy=r.top+r.height/2,cx=r.left+r.width/2;
-   const sameRow=Math.abs(y-cy)<=r.height/2;
-   if(y<cy-r.height/2||(sameRow&&x<cx)){ref=el;break}}
+  const grid=$('#layoutMiniGrid');
+  const cx=ds.rect.left+ds.rect.width/2+(x-ds.startX),cy=ds.rect.top+ds.rect.height/2+(y-ds.startY);
+  const idx=miniDropIndex(ds.frozen,cx,cy);ds.dropIndex=idx;
+  const others=[...grid.children].filter(child=>child!==tile&&child!==ds.placeholder);
+  const ref=others[idx]||null;
   if(ref){if(ds.placeholder.nextSibling!==ref)grid.insertBefore(ds.placeholder,ref)}
   else if(grid.lastElementChild!==ds.placeholder)grid.appendChild(ds.placeholder);
-  const draft=ensureMiniDraft(miniPage),children=[...grid.children].filter(child=>child!==tile);
-  const pos=children.indexOf(ds.placeholder)+1;
-  miniStatus((item.c.dataset.card||'Card')+' will land at position '+pos+' of '+draft.length+'.')}
+  const draft=ensureMiniDraft(miniPage);
+  miniStatus((item.c.dataset.card||'Card')+' will land at position '+(idx+1)+' of '+draft.length+'.')}
  function cleanupMiniDrag(){tile.removeEventListener('pointermove',miniMove);
   window.removeEventListener('pointerup',miniEnd);window.removeEventListener('pointercancel',miniCancel);
   document.body.style.userSelect=''}
@@ -890,8 +898,9 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
   if(!state.moved)return;suppressClick=true;
   if(state.resizing){miniSelectedCard=item.c;
    markMiniDirty((item.c.dataset.card||'Card')+' resized in the mini-map: width '+(item.w==='full'?'Full':item.w)+', height '+item.h+'.');return}
-  const draft=ensureMiniDraft(miniPage),children=[...$('#layoutMiniGrid').children].filter(child=>child!==tile);
-  const next=children.map(child=>child===state.placeholder?item:draft[Number(child.dataset.index)]).filter(Boolean);
+  const draft=ensureMiniDraft(miniPage);
+  const idx=state.dropIndex===null?draft.indexOf(item):Math.max(0,Math.min(draft.length-1,state.dropIndex));
+  const next=draft.filter(it=>it!==item);next.splice(idx,0,item);
   if(next.length===draft.length)miniDrafts[miniDraftKey()]=next;
   miniSelectedCard=item.c;
   markMiniDirty((item.c.dataset.card||'Card')+' dropped in the mini-map. Tap Save layout.')}
