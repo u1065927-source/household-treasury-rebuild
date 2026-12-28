@@ -17,11 +17,11 @@ main{max-width:560px;margin:auto}a{color:var(--link)}.mock{margin:16px 0 0;text-
 .card{position:relative;overflow:hidden;background:linear-gradient(155deg,color-mix(in srgb,var(--text) 13%,transparent),color-mix(in srgb,var(--text) 6%,transparent) 45%,color-mix(in srgb,var(--text) 3%,transparent));border:1px solid color-mix(in srgb,var(--text) 16%,transparent);border-radius:28px;padding:22px;margin:16px 0;box-shadow:0 24px 60px var(--shadow),inset 0 1px 0 color-mix(in srgb,var(--text) 22%,transparent);backdrop-filter:blur(18px)}
 .card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--text) 7%,transparent) 48%,transparent 62%);pointer-events:none}
 h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px}.label{text-transform:uppercase;letter-spacing:.16em;font-size:13px;font-weight:800;color:var(--muted)}.note{color:var(--muted)}
-.hero{text-align:center;padding:28px 22px 24px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent2) 42%,transparent),color-mix(in srgb,var(--accent) 28%,transparent) 52%,color-mix(in srgb,var(--accent3) 20%,transparent));border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.ringwrap{position:relative;width:238px;height:238px;margin:10px auto 2px}.ringwrap svg{transform:rotate(-90deg);filter:drop-shadow(0 14px 28px color-mix(in srgb,var(--accent2) 45%,transparent))}
+.hero{text-align:center;padding:18px 18px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent2) 42%,transparent),color-mix(in srgb,var(--accent) 28%,transparent) 52%,color-mix(in srgb,var(--accent3) 20%,transparent));border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.ringwrap{position:relative;width:143px;height:143px;margin:4px auto 2px}.ringwrap svg{transform:rotate(-90deg);filter:drop-shadow(0 14px 28px color-mix(in srgb,var(--accent2) 45%,transparent))}
 .ringbg{fill:none;stroke:color-mix(in srgb,var(--text) 14%,transparent);stroke-width:15}.ringfg{fill:none;stroke:url(#grad);stroke-width:15;stroke-linecap:round;stroke-dasharray:603;stroke-dashoffset:470;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
-body.tight .ringfg{stroke-dashoffset:585}.centre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px}
-.amount{font-size:52px;line-height:1;font-weight:900;letter-spacing:-.04em;margin:6px 0;background:linear-gradient(180deg,var(--text),var(--accent-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+body.tight .ringfg{stroke-dashoffset:585}.centre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px}
+.amount{font-size:34px;line-height:1;font-weight:900;letter-spacing:-.04em;margin:6px 0;background:linear-gradient(180deg,var(--text),var(--accent-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
 body.tight .amount{background:linear-gradient(180deg,var(--text),var(--danger-soft));-webkit-background-clip:text;background-clip:text}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}.chip{flex:0 0 auto;min-width:168px;text-align:left;color:var(--text);background:linear-gradient(150deg,color-mix(in srgb,var(--text) 14%,transparent),color-mix(in srgb,var(--text) 5%,transparent));border:1px solid color-mix(in srgb,var(--text) 18%,transparent);border-radius:20px;padding:14px 16px;box-shadow:0 14px 34px var(--shadow)}.chip b{font-size:24px;display:block}.chip span{color:var(--muted);font-size:15px}
 .row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)}.row:last-child{border-bottom:0}.total{font-size:20px}.paid{color:var(--paid)}
@@ -44,6 +44,30 @@ nav button{min-height:52px;border:0;background:transparent;color:var(--muted);pa
 .catrow{margin:14px 0}.cathead{display:flex;justify-content:space-between;gap:14px;margin-bottom:6px}.cathead span{color:var(--muted)}
 .minichart{display:flex;align-items:flex-end;gap:8px;height:132px;padding:16px 6px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 18%,transparent)}
 .minichart figure{flex:1;margin:0;text-align:center;color:var(--muted);font-size:13px}.minichart i{display:block;margin:0 auto 7px;width:min(34px,80%);border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--accent-soft),var(--accent2));box-shadow:0 8px 20px color-mix(in srgb,var(--accent2) 45%,transparent);transition:height .5s ease}
+
+.herogrid{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;text-align:left}
+.heroside .row{padding:7px 0;font-size:16px}.heroside .row strong{white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.tile{border-radius:18px;padding:12px 12px 8px;background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);text-align:left;min-height:104px}
+.tile span{display:block;color:var(--muted);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.tile b{display:block;font-size:21px;line-height:1.25;margin:2px 0}.tile small{color:var(--muted);font-size:13px}
+.spark{width:100%;height:26px;display:block;margin-top:4px}.spark polyline{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.spark .area{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:none}
+.acct{margin:12px 0}.accthead{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px}.accthead span{color:var(--muted);font-size:15px}
+.week7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 6px;text-align:center}
+.day{border-radius:14px;padding:9px 2px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 11%,transparent);font-size:13px;color:var(--muted)}
+.day i{display:block;width:12px;height:12px;border-radius:50%;margin:5px auto;background:color-mix(in srgb,var(--text) 22%,transparent)}
+.day.due{color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}.day.due i{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.day b{display:block;font-size:14px}
+.donutwrap{display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center;margin:12px 0}
+.donut{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;box-shadow:0 14px 34px var(--shadow)}
+.donut i{width:74px;height:74px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px;text-align:center;padding:6px}
+.legend{list-style:none;margin:0;padding:0;font-size:16px}.legend li{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.gauge{text-align:center;border-radius:20px;padding:14px 8px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.gauge .donut{width:104px;height:104px;margin:6px auto}.gauge .donut i{width:62px;height:62px;font-size:17px}
+@media(max-width:430px){.tiles{grid-template-columns:repeat(2,1fr)}.herogrid{grid-template-columns:143px 1fr;gap:8px}.tile b{font-size:19px}}
 footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 </style></head><body><main>
@@ -63,16 +87,43 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <p class="note" id="themeStatus" aria-live="polite">Theme: Midnight</p></section>
 
 <section class="card hero" aria-live="polite">
-<p class="label">Safe to spend</p>
-<div class="ringwrap"><svg width="238" height="238" viewBox="0 0 238 238" role="img" aria-label="Safe to spend ring"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop class="stop1" offset="0"/><stop class="stop2" offset=".55"/><stop class="stop3" offset="1"/></linearGradient></defs><circle class="ringbg" cx="119" cy="119" r="96"/><circle class="ringfg" cx="119" cy="119" r="96"/></svg>
+<p class="label">Safe to spend · dashboard</p>
+<div class="herogrid"><div class="ringwrap"><svg width="143" height="143" viewBox="0 0 238 238" role="img" aria-label="Safe to spend ring"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop class="stop1" offset="0"/><stop class="stop2" offset=".55"/><stop class="stop3" offset="1"/></linearGradient></defs><circle class="ringbg" cx="119" cy="119" r="96"/><circle class="ringfg" cx="119" cy="119" r="96"/></svg>
 <div class="centre"><span class="label">Next 31 days</span><p class="amount" id="safe">£81.49</p><span class="note" id="safeNote">After bills, buffer and pots.</span></div></div>
+<div class="heroside" aria-label="Safe to spend breakdown">
+<div class="row"><span>Cash</span><strong id="sideCash">£842.10</strong></div>
+<div class="row"><span>Bills committed</span><strong>−£612.40</strong></div>
+<div class="row"><span>Buffer kept back</span><strong>−£84.21</strong></div>
+<div class="row"><span>Groceries pot</span><strong>−£64.00</strong></div>
+<div class="row"><span><strong>Safe to spend</strong></span><strong id="sideSafe">£81.49</strong></div>
+</div></div>
 <button type="button" class="primary" id="toggle">Show a tight month instead</button>
+<div class="tiles" aria-label="Key figures">
+<div class="tile"><span>Cash</span><b id="tileCash">£842.10</b><small>2 accounts</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polygon class="area" points="0,20 20,16 40,18 60,10 80,12 100,6 100,26 0,26"/><polyline points="0,20 20,16 40,18 60,10 80,12 100,6"/></svg></div>
+<div class="tile"><span>Committed</span><b>£612.40</b><small>7 bills · 31 days</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,8 20,12 40,9 60,16 80,14 100,20"/></svg></div>
+<div class="tile"><span>Buffer</span><b>£84.21</b><small>10% of cash</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,18 25,15 50,15 75,11 100,9"/></svg></div>
+<div class="tile"><span>Already paid</span><b class="paid">£56.00</b><small>2 bills ✓</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,22 30,18 55,12 80,8 100,5"/></svg></div>
+<div class="tile"><span>Paused</span><b>£30.00</b><small>1 bill held</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,13 100,13"/></svg></div>
+<div class="tile"><span>Next payday</span><b>Friday</b><small>£1,450.00 expected</small><svg class="spark" viewBox="0 0 100 26" aria-hidden="true"><polyline points="0,22 40,22 55,8 70,8 100,4"/></svg></div>
+</div>
 </section>
 
 <section class="card"><h2>Where we stand</h2><p class="note">Balances checked today at 9:00am.</p>
-<div class="chips"><div class="chip"><span>Main account</span><b>£612.40</b><span>Checked today</span></div><div class="chip"><span>Savings account</span><b>£229.70</b><span>Checked today</span></div><div class="chip"><span>Total cash</span><b id="cash">£842.10</b><span>All accounts</span></div></div></section>
+<div class="chips"><div class="chip"><span>Main account</span><b>£612.40</b><span>Checked today</span></div><div class="chip"><span>Savings account</span><b>£229.70</b><span>Checked today</span></div><div class="chip"><span>Total cash</span><b id="cash">£842.10</b><span>All accounts</span></div></div>
+<div class="acct"><div class="accthead"><strong>Main account</strong><span>£612.40 · 73% of cash</span></div><div class="bar" role="img" aria-label="Main account 73 percent of cash"><i style="width:73%"></i></div></div>
+<div class="acct"><div class="accthead"><strong>Savings account</strong><span>£229.70 · 27% of cash</span></div><div class="bar g" role="img" aria-label="Savings account 27 percent of cash"><i style="width:27%"></i></div></div>
+<p class="note">Cash trend, last 7 days: up £33.60.</p>
+<svg class="spark" viewBox="0 0 100 26" role="img" aria-label="Cash trend sparkline, rising over 7 days" style="height:38px"><polygon class="area" points="0,21 17,18 34,19 50,13 67,15 84,9 100,6 100,26 0,26"/><polyline points="0,21 17,18 34,19 50,13 67,15 84,9 100,6"/></svg>
+</section>
 
 <section class="card"><h2>What's committed</h2><p class="note">Bills due in the next 31 days: <strong>£612.40</strong></p>
+<h3>Bills in the next 7 days</h3>
+<div class="week7" role="img" aria-label="Next 7 days: rent 250 pounds Friday, council tax 145 pounds on the 1st, mobile 22 pounds on the 2nd">
+<div class="day"><b>Today</b><i></i>—</div><div class="day"><b>Thu</b><i></i>—</div>
+<div class="day due"><b>Fri</b><i></i>Rent £250</div><div class="day"><b>Sat</b><i></i>—</div>
+<div class="day"><b>Sun</b><i></i>—</div><div class="day due"><b>1st</b><i></i>Tax £145</div>
+<div class="day due"><b>2nd</b><i></i>Mobile £22</div></div>
+<p class="note">£417.00 of the £612.40 committed is due within 7 days.</p>
 <div class="timeline">
 <div class="tl"><span class="when">Friday</span><div class="row"><span>Home rent</span><strong>£250.00</strong></div></div>
 <div class="tl"><span class="when">1st</span><div class="row"><span>Council tax</span><strong>£145.00</strong></div></div>
@@ -107,6 +158,10 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 </div>
 <p class="insight" id="insightSentence">You kept £33.60 more than you spent this week. Groceries were the biggest cost.</p>
 </div>
+<div class="donutwrap">
+<div class="donut" id="insightDonut" role="img" aria-label="Category donut chart"><i id="donutCentre">Out<br>£286.40</i></div>
+<ul class="legend" id="insightLegend" aria-label="Category shares"></ul>
+</div>
 <h3>Where it went</h3>
 <div id="insightCategories"></div>
 <h3>Spending pattern</h3>
@@ -114,6 +169,10 @@ footer{color:var(--muted);padding:6px 4px 20px;text-align:center}@media(prefers-
 <p class="note">Fictional insight figures for this mockup.</p></section>
 
 <section class="card"><h2>Pots</h2>
+<div class="gauges">
+<div class="gauge"><strong>Fuel gauge</strong><div class="donut" style="background:conic-gradient(var(--accent) 0 60%,color-mix(in srgb,var(--text) 14%,transparent) 60% 100%)" role="img" aria-label="Fuel pot gauge 60 percent spent"><i>60%</i></div><span class="note">£120.00 left</span></div>
+<div class="gauge"><strong>Groceries gauge</strong><div class="donut" style="background:conic-gradient(var(--accent3) 0 85%,color-mix(in srgb,var(--text) 14%,transparent) 85% 100%)" role="img" aria-label="Groceries pot gauge 85 percent spent"><i>85%</i></div><span class="note">£64.00 left</span></div>
+</div>
 <p><strong>Fuel</strong> — £180.00 spent of £300.00, £120.00 left <span class="tag">track only</span></p>
 <div class="bar" role="img" aria-label="Fuel pot 60 percent spent"><i style="width:60%"></i></div>
 <p><strong>Groceries</strong> — £376.00 spent of £440.00, £64.00 left <span class="tag">kept back</span></p>
@@ -136,6 +195,9 @@ document.getElementById('toggle').addEventListener('click',function(){
  tight=!tight;
  document.getElementById('safe').textContent=tight?'−£348.51':'£81.49';
  document.getElementById('cash').textContent=tight?'£412.10':'£842.10';
+ document.getElementById('sideCash').textContent=tight?'£412.10':'£842.10';
+ document.getElementById('tileCash').textContent=tight?'£412.10':'£842.10';
+ document.getElementById('sideSafe').textContent=tight?'−£348.51':'£81.49';
  document.getElementById('safeNote').textContent=tight?'Tight month: bills add up to more than the cash. Income is not counted until it lands.':'After bills, buffer and pots.';
  this.textContent=tight?'Show a normal month instead':'Show a tight month instead';
  document.body.classList.toggle('tight',tight);
@@ -155,6 +217,21 @@ function showInsight(key){
  document.getElementById('insightOut').textContent=d.moneyOut;
  document.getElementById('insightNet').textContent=d.net;
  document.getElementById('insightSentence').textContent=d.sentence;
+ var cols=['var(--accent)','var(--accent2)','var(--accent3)','var(--primary2)'],acc=0,segs=[];
+ d.categories.forEach(function(c,i){var from=acc/out*100;acc+=c[1];segs.push(cols[i]+' '+from+'% '+(acc/out*100)+'%');});
+ var donut=document.getElementById('insightDonut');
+ donut.style.background='conic-gradient('+segs.join(',')+')';
+ donut.setAttribute('aria-label','Category donut: '+d.categories.map(function(c){return c[0]+' '+Math.round(c[1]/out*100)+'%';}).join(', '));
+ document.getElementById('donutCentre').textContent='Out '+d.moneyOut;
+ var legend=document.getElementById('insightLegend');legend.textContent='';
+ d.categories.forEach(function(c,i){
+  var li=document.createElement('li');
+  var left=document.createElement('span');
+  var dot=document.createElement('span');dot.className='dot';dot.style.background=cols[i];dot.setAttribute('aria-hidden','true');
+  left.appendChild(dot);left.appendChild(document.createTextNode(c[0]));
+  var right=document.createElement('strong');right.textContent=Math.round(c[1]/out*100)+'%';
+  li.appendChild(left);li.appendChild(right);legend.appendChild(li);
+ });
  var cats=document.getElementById('insightCategories');cats.textContent='';
  d.categories.forEach(function(c){
   var wrap=document.createElement('div');wrap.className='catrow';
