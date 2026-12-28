@@ -37,8 +37,14 @@ input,select{min-height:40px;width:100%;border:1px solid var(--line);border-radi
 input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex;align-items:center;gap:7px}.stepper b{flex:1;text-align:center}.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 11%,transparent)}
 .gauge{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center}.gauge .donut{width:72px;height:72px}.gauge .donut i{width:46px;height:46px;font-size:11px}
 .status{min-height:18px;font-size:12px;color:var(--muted);margin:7px 2px}.reordering .card{outline:2px dashed var(--accent)}.moveBtns{display:none;gap:5px;margin-top:7px}.reordering .moveBtns{display:flex}.moveBtns button{flex:1}
+.grid{grid-auto-flow:dense}.card.w1{grid-column:span 1}.card.w2{grid-column:span 2}.card.wfull{grid-column:1/-1}.card.hcompact{min-height:0}.card.htall{min-height:270px}
+.layoutBar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;border-radius:15px;margin-top:8px}.layoutBar[hidden]{display:none}.layoutBar .note{flex:1;min-width:150px}.layoutBar button[aria-pressed="true"]{background:var(--mix-accent);color:#fff;border-color:transparent;font-weight:750}
+body.layouting .card{outline:2px dashed var(--accent);outline-offset:-2px}body.layouting .card h2{margin-left:42px}.dragHandle,.resizeHandle{display:none;position:absolute;z-index:15;width:40px;height:40px;padding:0;touch-action:none;background:var(--overlay);border-color:var(--overlay-line);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+body.layouting .dragHandle,body.layouting .resizeHandle{display:block}.dragHandle{top:6px;left:6px;cursor:grab;font-size:18px}.dragHandle:active{cursor:grabbing}.resizeHandle{right:6px;bottom:6px;cursor:nwse-resize;font-size:17px}
+.card.dragging{opacity:.55;transform:scale(.98);z-index:25}.card.dropTarget{outline:3px solid var(--good);outline-offset:2px}.card.resizing{outline:3px solid var(--warn)}
+.menuLabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px 0}.menuSeg{display:flex;gap:4px}.menuSeg button{flex:1;padding:6px 3px}.menuSeg button[aria-pressed="true"]{background:var(--mix-accent);color:#fff;border-color:transparent;font-weight:750}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.span2{grid-column:span 2}.span4{grid-column:span 4}.tiles{grid-template-columns:repeat(6,1fr)}#menuBtn{display:none}}
-@media(max-width:759px){.sidebar{transform:translateX(-105%);transition:transform .22s;width:168px}.sidebar.open{transform:none}.navbtn{display:flex;justify-content:flex-start;gap:10px;font-size:13px;padding:9px}.logo{margin-left:2px}.shell{margin-left:0;padding:8px}.topbar h1,.mock,#themeToggleLabel{display:none}.search{min-width:64px}.amount{font-size:24px}}
+@media(max-width:759px){.sidebar{transform:translateX(-105%);transition:transform .22s;width:168px}.sidebar.open{transform:none}.navbtn{display:flex;justify-content:flex-start;gap:10px;font-size:13px;padding:9px}.logo{margin-left:2px}.shell{margin-left:0;padding:8px}.topbar h1,.mock,#themeToggleLabel,#layoutToggleLabel{display:none}.search{min-width:64px}.amount{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div class="scrim" id="scrim" hidden></div>
@@ -64,9 +70,13 @@ input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex
 <label>Glass strength <input type="range" id="mixGlass" min="6" max="34" value="16"></label>
 <label>Blur <input type="range" id="mixBlur" min="0" max="30" value="18"></label>
 <p class="note" id="themeStatus" aria-live="polite">Theme: Midnight Aurora</p></div></div>
-<button class="primary" type="button" data-open-modal="holdModal">+ Hold</button>
+<button type="button" id="layoutToggle" aria-pressed="false" aria-controls="layoutBar">▦ <span id="layoutToggleLabel">Layout</span></button><button class="primary" type="button" data-open-modal="holdModal">+ Hold</button>
 </header>
 <p class="status" id="appStatus" aria-live="polite">Fictional mockup. Working… please wait is shown on every tap.</p>
+<div class="layoutBar panel" id="layoutBar" role="group" aria-label="Layout controls" hidden><strong>Layout mode</strong><span class="note">Drag the ⠿ handle to move a card. Drag the ⤡ corner to resize. Or use each card ⋯ menu.</span>
+<button type="button" data-preset="compact" aria-pressed="false">Compact</button><button type="button" data-preset="dashboard" aria-pressed="false">Dashboard</button><button type="button" data-preset="focus" aria-pressed="false">Focus</button>
+<button type="button" id="resetLayout">Reset layout</button><button class="primary" type="button" id="layoutDone">Done</button>
+<p class="note" id="layoutStatus" aria-live="polite" style="flex-basis:100%;margin:0">Layout changes stay on this page only in the mockup.</p></div>
 <main>
 <section class="page" id="page-overview" data-page="overview" role="tabpanel" aria-labelledby="nav-overview">
 <h2 class="pagetitle" id="title-overview" tabindex="-1">Overview</h2>
@@ -262,27 +272,87 @@ $$('[data-goto]').forEach(b=>b.onclick=()=>{closeModals();showPage(b.dataset.got
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
 $('#menuBtn').onclick=()=>{const open=$('#sidebar').classList.toggle('open');$('#scrim').hidden=!open;$('#menuBtn').setAttribute('aria-expanded',String(open))};
 $('#scrim').onclick=closeSidebar;
-/* Card pop-out menus + reorder */
+/* Layout mode: drag-and-drop, resize, presets. State in-page only. */
+let layouting=false,reordering=false;
+const layoutStatus=t=>{$('#layoutStatus').textContent=t;status(t);const r=$('#reorderStatus');if(r)r.textContent=t};
+function applySize(card){card.classList.remove('span2','span4','w1','w2','wfull','hcompact','htall');
+ card.classList.add(card.dataset.w==='full'?'wfull':'w'+card.dataset.w,card.dataset.h==='tall'?'htall':'hcompact');
+ const menu=card.querySelector('.cardmenu');if(menu){menu.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===card.dataset.w)));
+ menu.querySelectorAll('[data-height]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.height===card.dataset.h)))}}
+function setSize(card,w,h,announce=true){card.dataset.w=w;card.dataset.h=h;applySize(card);
+ if(announce)layoutStatus((card.dataset.card||'Card')+' resized: width '+(w==='full'?'Full':w)+', height '+h+'. Grid reflowed.')}
+$$('.card').forEach(card=>{card.dataset.w=card.classList.contains('span2')?'2':'1';card.dataset.h='compact'});
+const initialLayout=$$('.grid').map(grid=>({grid,cards:[...grid.children].filter(c=>c.classList.contains('card')).map(c=>({c,w:c.dataset.w,h:c.dataset.h,hidden:c.hidden}))}));
 $$('.card').forEach(card=>{const name=card.dataset.card||'Card';
  const btn=document.createElement('button');btn.className='menuBtn';btn.type='button';btn.textContent='⋯';btn.setAttribute('aria-label',name+' menu');btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
  const menu=document.createElement('div');menu.className='cardmenu';menu.hidden=true;menu.setAttribute('role','menu');
- menu.innerHTML='<button type="button" data-menu="reorder">Reorder cards</button><button type="button" data-menu="hide">Hide card</button><button type="button" data-menu="show">Show all cards</button>';
+ menu.innerHTML='<button type="button" data-menu="layout">Layout mode</button><div class="menuLabel">Width</div><div class="menuSeg"><button type="button" data-width="1" aria-pressed="false">1</button><button type="button" data-width="2" aria-pressed="false">2</button><button type="button" data-width="full" aria-pressed="false">Full</button></div><div class="menuLabel">Height</div><div class="menuSeg"><button type="button" data-height="compact" aria-pressed="true">Compact</button><button type="button" data-height="tall" aria-pressed="false">Tall</button></div><button type="button" data-menu="up">Move up</button><button type="button" data-menu="down">Move down</button><button type="button" data-menu="hide">Hide card</button><button type="button" data-menu="show">Show all cards</button>';
  const moves=document.createElement('div');moves.className='moveBtns';moves.innerHTML='<button type="button">Move up</button><button type="button">Move down</button>';
- card.append(btn,menu,moves);
- btn.onclick=e=>{e.stopPropagation();const open=menu.hidden;$$('.cardmenu').forEach(m=>m.hidden=true);menu.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
- menu.onclick=e=>{const a=e.target.dataset.menu;menu.hidden=true;btn.setAttribute('aria-expanded','false');
-  if(a==='hide'){card.hidden=true;status(name+' hidden. Use another card menu to show all.')}
-  if(a==='show'){$$('.card').forEach(c=>c.hidden=false);status('All cards shown.')}
-  if(a==='reorder')toggleReorder()};
- moves.children[0].onclick=()=>{card.parentElement.insertBefore(card,card.previousElementSibling);status(name+' moved up.')};
- moves.children[1].onclick=()=>{const n=card.nextElementSibling;if(n)card.parentElement.insertBefore(n,card);status(name+' moved down.')}});
+ const drag=document.createElement('button');drag.className='dragHandle';drag.type='button';drag.textContent='⠿';drag.setAttribute('aria-label','Drag '+name+' to reorder');
+ const resize=document.createElement('button');resize.className='resizeHandle';resize.type='button';resize.textContent='⤡';resize.setAttribute('aria-label','Resize '+name+': drag corner, or tap to cycle width');
+ card.append(btn,menu,moves,drag,resize);applySize(card);
+ btn.onclick=e=>{e.stopPropagation();const open=menu.hidden;$$('.cardmenu').forEach(m=>m.hidden=true);menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));applySize(card)};
+ menu.onclick=e=>{const w=e.target.dataset.width,h=e.target.dataset.height,a=e.target.dataset.menu;
+  if(w){setSize(card,w,card.dataset.h);return} if(h){setSize(card,card.dataset.w,h);return}
+  if(!a)return;menu.hidden=true;btn.setAttribute('aria-expanded','false');
+  if(a==='hide'){card.hidden=true;layoutStatus(name+' hidden. Use another card menu to show all.')}
+  if(a==='show'){$$('.card').forEach(c=>c.hidden=false);layoutStatus('All cards shown.')}
+  if(a==='layout')toggleLayout();
+  if(a==='up')moveCard(card,-1); if(a==='down')moveCard(card,1)};
+ moves.children[0].onclick=()=>moveCard(card,-1);
+ moves.children[1].onclick=()=>moveCard(card,1);
+ /* Pointer/touch drag-and-drop reorder */
+ let dragState=null;
+ drag.addEventListener('pointerdown',e=>{if(!layouting)return;e.preventDefault();drag.setPointerCapture(e.pointerId);
+  dragState={target:null,after:false};card.classList.add('dragging');layoutStatus('Dragging '+name+'. Drop it where you want it.')});
+ drag.addEventListener('pointermove',e=>{if(!dragState)return;const under=document.elementFromPoint(e.clientX,e.clientY);
+  const over=under&&under.closest?under.closest('.card'):null;
+  $$('.card.dropTarget').forEach(c=>c.classList.remove('dropTarget'));
+  if(over&&over!==card&&over.parentElement===card.parentElement){const r=over.getBoundingClientRect();
+   dragState.target=over;dragState.after=(e.clientY>r.top+r.height/2)||(e.clientX>r.left+r.width/2&&e.clientY>r.top);
+   over.classList.add('dropTarget')}else dragState.target=null});
+ const endDrag=()=>{if(!dragState)return;const {target,after}=dragState;dragState=null;card.classList.remove('dragging');
+  $$('.card.dropTarget').forEach(c=>c.classList.remove('dropTarget'));
+  if(target){target.parentElement.insertBefore(card,after?target.nextSibling:target);layoutStatus(name+' moved '+(after?'after ':'before ')+(target.dataset.card||'card')+'.')}
+  else layoutStatus(name+' stayed put.')};
+ drag.addEventListener('pointerup',endDrag);drag.addEventListener('pointercancel',endDrag);
+ /* Drag corner handle to resize; tap cycles width */
+ let rs=null;
+ resize.addEventListener('pointerdown',e=>{if(!layouting)return;e.preventDefault();resize.setPointerCapture(e.pointerId);
+  rs={x:e.clientX,y:e.clientY,w:card.dataset.w,h:card.dataset.h,moved:false};card.classList.add('resizing')});
+ resize.addEventListener('pointermove',e=>{if(!rs)return;const dx=e.clientX-rs.x,dy=e.clientY-rs.y;
+  if(Math.abs(dx)>24||Math.abs(dy)>24)rs.moved=true;const steps=['1','2','full'];let i=steps.indexOf(rs.w);
+  if(dx>60)i=Math.min(2,i+1);if(dx<-60)i=Math.max(0,i-1);
+  setSize(card,steps[i],dy>60?'tall':dy<-60?'compact':rs.h,false)});
+ resize.addEventListener('pointerup',()=>{if(!rs)return;const moved=rs.moved;rs=null;card.classList.remove('resizing');
+  if(!moved){const steps=['1','2','full'];setSize(card,steps[(steps.indexOf(card.dataset.w)+1)%3],card.dataset.h)}
+  else setSize(card,card.dataset.w,card.dataset.h)});
+ resize.addEventListener('pointercancel',()=>{rs=null;card.classList.remove('resizing')})});
+function moveCard(card,dir){const name=card.dataset.card||'Card';
+ if(dir<0&&card.previousElementSibling)card.parentElement.insertBefore(card,card.previousElementSibling);
+ if(dir>0&&card.nextElementSibling)card.parentElement.insertBefore(card.nextElementSibling,card);
+ layoutStatus(name+' moved '+(dir<0?'up':'down')+'.')}
 document.addEventListener('click',e=>{if(!e.target.closest('.cardmenu,.menuBtn'))$$('.cardmenu').forEach(m=>m.hidden=true);
  if(!e.target.closest('.popwrap'))closeThemePanel(false)});
-let reordering=false;
-function toggleReorder(){reordering=!reordering;document.body.classList.toggle('reordering',reordering);
- const b=$('#reorderToggle');if(b)b.setAttribute('aria-pressed',String(reordering));
- $('#reorderStatus').textContent=reordering?'Reordering: use Move up / Move down on each card.':'Reorder off. Cards saved in place.'}
-const rt=$('#reorderToggle');if(rt)rt.onclick=()=>toggleReorder();
+function toggleLayout(force){layouting=force!==undefined?force:!layouting;reordering=layouting;
+ document.body.classList.toggle('layouting',layouting);document.body.classList.toggle('reordering',layouting);
+ $('#layoutBar').hidden=!layouting;$('#layoutToggle').setAttribute('aria-pressed',String(layouting));
+ const b=$('#reorderToggle');if(b)b.setAttribute('aria-pressed',String(layouting));
+ layoutStatus(layouting?'Layout mode on: drag ⠿ to move, drag ⤡ corner to resize, or use Move up / Move down.':'Layout mode off. Layout kept on this page.')}
+function toggleReorder(){toggleLayout()}
+$('#layoutToggle').onclick=()=>toggleLayout();
+$('#layoutDone').onclick=()=>toggleLayout(false);
+const rt=$('#reorderToggle');if(rt)rt.onclick=()=>toggleLayout();
+function currentGrid(){const pg=$('.page:not([hidden])');return pg?pg.querySelector('.grid'):null}
+function applyPreset(kind){const grid=currentGrid();if(!grid)return;const cards=[...grid.children].filter(c=>c.classList.contains('card')&&!c.hidden);
+ cards.forEach((c,i)=>{if(kind==='compact')setSize(c,'1','compact',false);
+  else if(kind==='dashboard')setSize(c,i<2?'2':'1',i===0?'tall':'compact',false);
+  else if(kind==='focus')setSize(c,i===0?'full':'1',i===0?'tall':'compact',false)});
+ $$('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===kind)));
+ layoutStatus(kind[0].toUpperCase()+kind.slice(1)+' preset applied to this page. Drag or resize any card to tweak it.')}
+$$('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+$('#resetLayout').onclick=()=>{initialLayout.forEach(({grid,cards})=>cards.forEach(({c,w,h,hidden})=>{grid.appendChild(c);c.hidden=hidden;setSize(c,w,h,false)}));
+ $$('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));layoutStatus('Layout reset to the starting arrangement.')};
 /* Modals */
 let lastFocus=null;
 function openModal(id){lastFocus=document.activeElement;const m=$('#'+id);m.hidden=false;const f=m.querySelector('input,select,button:not(.closeBtn)');if(f)f.focus()}
