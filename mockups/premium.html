@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="theme-color" content="#12244d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v26 — Household Treasury mockup</title><style>
+<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="theme-color" content="#12244d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v27 — Household Treasury mockup</title><style>
 *{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--overlay:color-mix(in srgb,var(--bg) 94%,var(--text));--overlay-line:color-mix(in srgb,var(--text) 38%,transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
 html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="airy-dawn"]{--bg:#eef6ff;--bg2:#fdf2f8;--text:#17233b;--muted:#5b6b84;--accent:#0284c7;--accent2:#f472b6;--good:#047857;--bad:#be123c;--warn:#92400e}
@@ -59,7 +59,7 @@ input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex
 .miniPlaceholder::after{content:"Drop here";display:grid;place-items:center;height:100%;color:var(--good);font-size:10px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}
 @media(max-width:520px){.miniGrid{grid-auto-rows:54px}.miniTile{padding:6px}.miniTile b{font-size:10.5px}}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.span2{grid-column:span 2}.span4{grid-column:span 4}.tiles{grid-template-columns:repeat(6,1fr)}}
-@media(max-width:759px){.shell{padding:8px 8px var(--pill-clearance)}.mock,#themeToggleLabel,#layoutToggleLabel{display:none}.amount{font-size:24px}}
+@media(max-width:759px){.shell{padding:8px 8px var(--pill-clearance)}.mock,{display:none}.amount{font-size:24px}}
 /* Main grids follow the same orientation rules as the mini-map. */
 @media(orientation:portrait){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(orientation:landscape){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -164,7 +164,7 @@ html{--pill-clearance:calc(132px + env(safe-area-inset-bottom));scroll-padding-b
 .searchWrap{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
 .searchWrap .search{flex:1;min-width:0}
 #searchToggle{display:none;flex:none}
-.topbar .iconbtn,.topbar #themeToggle,.topbar #layoutToggle{flex:none}
+.topbar .iconbtn{flex:none}
 .cardHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cardHead h2{margin-right:0}
 .moreSheet{position:fixed;right:max(10px,calc(50vw - 310px));bottom:calc(104px + env(safe-area-inset-bottom));z-index:45;width:min(230px,calc(100vw - 20px));padding:8px;border-radius:24px;display:grid;gap:5px}
@@ -201,7 +201,7 @@ html{--pill-clearance:calc(132px + env(safe-area-inset-bottom));scroll-padding-b
  .searchWrap .search{display:none}
  .topbar.search-open .searchWrap{position:absolute;inset:6px;z-index:5;padding:4px;border-radius:20px;background:var(--overlay);border:1px solid var(--overlay-line);box-shadow:0 18px 44px rgba(0,0,0,.45)}
  .topbar.search-open .searchWrap .search{display:block;flex:1}
- .topbar #themeToggle,.topbar #layoutToggle{width:42px;height:42px;padding:0}
+ 
  .moreSheet{right:8px}
 }
 @media(orientation:landscape) and (max-height:520px){html{--pill-clearance:calc(118px + env(safe-area-inset-bottom))}.moreSheet,.undoToast{bottom:calc(94px + env(safe-area-inset-bottom))}}
@@ -221,7 +221,7 @@ body.essentialsOn{--accent:#7dd3a8;--accent2:#93c5fd}
 /* ADHD calm layer: no ghosting, no accidental text selection, one next action. */
 body{font-size:16px;line-height:1.45;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-button,input,select{min-height:48px}.iconbtn,#themeToggle,#layoutToggle,#focusToggle{min-width:48px;min-height:48px}
+button,input,select{min-height:48px}.iconbtn,#focusToggle{min-width:48px;min-height:48px}
 .card h2{font-size:17px}.note,small{font-size:13px}.tile span{font-size:12px}.tile b{font-size:18px}.amount{font-size:34px}
 .page,.panel,.card,.tile,button,.modal .modalbox,.popout,.moreSheet,.tilePopout{transition:opacity .18s ease!important}
 .pageEnter .card,.listSwap,.logo{animation:none!important}.card.tilting{transform:none!important}.card::before{display:none}
@@ -238,14 +238,14 @@ body::before,body::after{transform:none!important}
 body.focusMode [data-secondary="true"]{display:none!important}
 #focusToggle[aria-pressed="true"]{background:var(--mix-accent);color:#fff;font-weight:850}
 .showMoreRow{margin-top:10px}.showMoreRow button{width:100%;min-height:52px;font-weight:800}
-@media(max-width:759px){#focusToggleLabel,#layoutToggleLabel{display:none}.hero{grid-template-columns:96px 1fr}.amount{font-size:30px}}
+@media(max-width:759px){#focusToggleLabel{display:none}.hero{grid-template-columns:96px 1fr}.amount{font-size:30px}}
 
 /* Browser-audit fixes v19 */
 .headerBtn{display:grid;place-items:center;gap:0;line-height:1.05;padding:5px 7px;min-width:52px}
 .headerBtnLabel{font-size:10px;font-weight:800}
-#themeToggleLabel,#focusToggleLabel,#layoutToggleLabel{display:block;font-size:10px;font-weight:800;white-space:nowrap}
+#themeToggleLabel,#focusToggleLabel{display:block;font-size:10px;font-weight:800;white-space:nowrap}
 .brandText h1{max-width:190px}
-#themePanel{position:fixed;right:10px;left:auto;top:78px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 96px)}
+#themePanel{position:absolute;right:0;left:auto;top:calc(100% + 8px);width:min(330px,calc(100vw - 40px));max-height:calc(100dvh - 96px)}
 .popout{max-width:calc(100vw - 20px)}
 .page{padding-bottom:28px}
 .grid{gap:14px}
@@ -263,13 +263,13 @@ body.focusMode [data-secondary="true"]{display:none!important}
 @media(max-width:759px){
  .brandText .sub{display:none}.brandText h1{max-width:104px;font-size:13px}
  .logo{width:36px;height:36px}
- .headerBtn,#themeToggle,#focusToggle,#layoutToggle{min-width:48px;width:48px;height:52px;padding:4px 2px}
- #themeToggleLabel,#focusToggleLabel,#layoutToggleLabel{display:block!important;font-size:9px}
+ .headerBtn,#focusToggle{min-width:48px;width:48px;height:52px;padding:4px 2px}
+ #themeToggleLabel,#focusToggleLabel{display:block!important;font-size:9px}
  .topbar{gap:4px;padding:6px}
  .hero{grid-template-columns:88px 1fr;gap:10px}
  .decisionStack{min-height:190px}
 }
-@media(max-width:380px){.brandText h1{max-width:78px}.headerBtn,#themeToggle,#focusToggle,#layoutToggle{min-width:45px;width:45px}}
+@media(max-width:380px){.brandText h1{max-width:78px}.headerBtn,#focusToggle{min-width:45px;width:45px}}
 
 /* Remaining-bug fixes v20 */
 .brandText h1{max-width:none}
@@ -320,7 +320,7 @@ button:disabled{opacity:.45;filter:saturate(.35);cursor:not-allowed}
 @media(forced-colors:active){.card,.tile,.panel,.modalbox,.popout,.moreSheet{border:1px solid CanvasText;background:Canvas;color:CanvasText}button{border:1px solid ButtonText}}
 
 /* Triple-check pass 1+3 v24: ADHD sizing, contrast, clearance, scroll. */
-.sub,.brandText .sub,.mock,.headerBtnLabel,#themeToggleLabel,#focusToggleLabel,#layoutToggleLabel,.menuLabel,.tag,.decisionProgress,.swipeHint,.swipeLabel,.miniTile b,.miniTile small,.miniPlaceholder::after,.calDay small,.pillNavBtn,.pillSpendBtn,.gauge .donut i,label{font-size:12px}
+.sub,.brandText .sub,.mock,.headerBtnLabel,#focusToggleLabel,.menuLabel,.tag,.decisionProgress,.swipeHint,.swipeLabel,.miniTile b,.miniTile small,.miniPlaceholder::after,.calDay small,.pillNavBtn,.pillSpendBtn,.gauge .donut i,label{font-size:12px}
 button,input,select,.receiptBtn{min-height:48px}
 .iconbtn,.closeBtn,#searchClear{min-width:48px;width:48px;min-height:48px}
 .headerBtn{min-width:48px;min-height:52px}
@@ -329,7 +329,7 @@ button,input,select,.receiptBtn{min-height:48px}
 .checkList input{width:28px;height:28px}
 input[type=range]{min-height:48px}
 html[data-theme="airy-dawn"] .primary,html[data-theme="airy-dawn"] .pillSpendBtn{background:linear-gradient(135deg,#0369a1,#7c3aed 55%,#be185d);color:#fff}
-#themePanel{top:calc(78px + env(safe-area-inset-top));max-height:calc(100dvh - 78px - var(--pill-clearance));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding:12px}
+#themePanel{max-height:calc(100dvh - var(--pill-clearance) - 92px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding:12px}
 #themeList{display:grid;gap:2px}.themebtn{min-height:52px}
 .popout{max-height:calc(100dvh - var(--pill-clearance) - 92px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .modal{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
@@ -347,7 +347,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
 #searchClear{flex:none}
 .checkProgress{height:10px;margin:8px 0}
 .emergencyNext{font-weight:750}
-@media(max-width:380px){.headerBtn,#themeToggle,#focusToggle,#layoutToggle{min-width:48px;width:48px}.logo{width:32px;height:32px}.topbar{gap:3px;padding:5px}.brand{gap:5px}}
+@media(max-width:380px){.headerBtn,#focusToggle{min-width:48px;width:48px}.logo{width:32px;height:32px}.topbar{gap:3px;padding:5px}.brand{gap:5px}}
 @media(orientation:landscape) and (max-height:520px){.pillNavBtn{min-height:48px}}
 
 /* Fixes v26: no black band at bottom on fast scroll.
@@ -368,15 +368,7 @@ html::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,va
 <div class="brand"><div class="logo" aria-hidden="true">£</div><div class="brandText"><h1>Treasury</h1><p class="sub" id="pageSub">Overview</p></div></div>
 <div class="searchWrap" id="searchWrap"><button class="iconbtn headerBtn" id="searchToggle" type="button" aria-label="Search bills and feed" aria-expanded="false" aria-controls="globalSearch"><span aria-hidden="true">⌕</span><span class="headerBtnLabel">Search</span></button><input class="search" id="globalSearch" type="search" placeholder="Search bills, feed…" aria-label="Search bills and feed" autocomplete="off"><button class="iconbtn" id="searchClear" type="button" aria-label="Clear search" hidden>✕</button></div>
 <span class="mock">MOCKUP — fictional figures only</span>
-<div class="popwrap"><button type="button" id="themeToggle" class="headerBtn" aria-label="Theme: Midnight Aurora" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">🎨</span> <span id="themeToggleLabel">Theme</span></button>
-<div class="popout" id="themePanel" role="group" aria-labelledby="themeTitle" hidden><h2 id="themeTitle" style="font-size:15px;margin:0 0 6px">Theme</h2><div id="themeList"></div>
-<h3>Mix &amp; Match</h3>
-<label>Accent <input type="range" id="mixAccent" min="0" max="360" value="199"></label>
-<label>Glass strength <input type="range" id="mixGlass" min="6" max="34" value="16"></label>
-<label>Blur <input type="range" id="mixBlur" min="0" max="30" value="18"></label>
-<p class="note" id="themeStatus" aria-live="polite">Theme: Midnight Aurora</p></div></div>
 <button type="button" id="focusToggle" class="headerBtn" aria-pressed="false" aria-label="Focus mode: show only the main cards" title="Focus hides extra cards so only the main ones show"><span aria-hidden="true">◉</span> <span id="focusToggleLabel">Focus</span></button>
-<button type="button" id="layoutToggle" class="headerBtn" aria-label="Layout" aria-controls="layoutMiniMapCard" title="Open layout mini-map in Settings"><span aria-hidden="true">▦</span> <span id="layoutToggleLabel">Layout</span></button>
 </header>
 <p class="status" id="appStatus" aria-live="polite">Fictional mockup. Working… please wait is shown on every tap.</p>
 <main id="mainContent" tabindex="-1">
@@ -505,6 +497,13 @@ html::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,va
 
 <section class="page" id="page-settings" data-page="settings" role="region" aria-labelledby="title-settings" hidden>
 <h2 class="pagetitle" id="title-settings" tabindex="-1">Settings</h2><div class="grid">
+<article class="card span2" data-card="Appearance" id="appearanceCard"><div class="cardHead"><h2>Appearance</h2><div class="popwrap"><button type="button" id="themeToggle" class="primary" aria-label="Theme: Midnight Aurora" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">🎨</span> <span id="themeToggleLabel">Theme</span></button>
+<div class="popout" id="themePanel" role="group" aria-labelledby="themeTitle" hidden><h2 id="themeTitle" style="font-size:15px;margin:0 0 6px">Theme</h2><div id="themeList"></div>
+<h3>Mix &amp; Match</h3>
+<label>Accent <input type="range" id="mixAccent" min="0" max="360" value="199"></label>
+<label>Glass strength <input type="range" id="mixGlass" min="6" max="34" value="16"></label>
+<label>Blur <input type="range" id="mixBlur" min="0" max="30" value="18"></label>
+<p class="note" id="themeStatus" aria-live="polite">Theme: Midnight Aurora</p></div></div></div><p class="note">Theme and Mix &amp; Match live here in Settings. Tap Theme to change how Treasury looks.</p></article>
 <article class="card span2" data-card="Layout mini-map" id="layoutMiniMapCard">
 <div class="cardHead"><h2 id="layoutMiniMapTitle" tabindex="-1">Layout mini-map</h2><div class="popwrap"><button class="iconbtn" type="button" id="layoutOptionsToggle" aria-label="Layout options" aria-haspopup="menu" aria-expanded="false" aria-controls="layoutOptions">⋯</button>
 <div class="popout layoutOptions" id="layoutOptions" role="menu" aria-label="Layout options menu" hidden><h3>Layout options</h3>
@@ -678,8 +677,8 @@ function showPage(key,keepSearch=false){if(!pageSubs[key])return;if(key===curren
  $('#pageSub').textContent=pageSubs[key];closeMore();closeThemePanel(false);closeSearch(false,!keepSearch);
  window.scrollTo({top:0,behavior:'auto'});
  const title=$('#title-'+key);if(title)title.focus({preventScroll:true});
- status(pageSubs[key]+' open. Log-spend entries, pot changes, theme kept.');
- document.title='Premium v26 — '+pageSubs[key]+' · Household Treasury mockup';
+ status(key==='settings'?'Settings open. Theme is in Appearance; Layout mini-map is below it.':pageSubs[key]+' open. Log-spend entries, pot changes, theme kept.');
+ document.title='Premium v27 — '+pageSubs[key]+' · Household Treasury mockup';
  if(key==='overview'&&typeof syncCheckin==='function')syncCheckin()}
 $$('[data-pill-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.pillPage));
 $('#moreToggle').onclick=e=>{e.stopPropagation();$('#moreSheet').hidden?openMore():closeMore(true)};
@@ -755,8 +754,8 @@ const defaultLayoutSpecs={
   portrait:[['Essentials Mode','full','compact'],['Runway','full','compact'],['What-if','full','compact'],['Priority bills','full','compact'],['First week checklist','full','compact']],
   landscape:[['Essentials Mode','2','compact'],['Runway','1','compact'],['What-if','1','compact'],['Priority bills','1','compact'],['First week checklist','1','compact']]},
  settings:{
-  portrait:[['Layout mini-map','full','compact'],['Settings','full','compact']],
-  landscape:[['Layout mini-map','full','compact'],['Settings','2','compact']]}
+  portrait:[['Appearance','full','compact'],['Layout mini-map','full','compact'],['Settings','full','compact']],
+  landscape:[['Appearance','2','compact'],['Layout mini-map','full','compact'],['Settings','2','compact']]}
 };
 let deviceOrientation=matchMedia('(orientation: portrait)').matches?'portrait':'landscape';
 document.body.dataset.orientation=deviceOrientation;
@@ -780,7 +779,6 @@ function applyVisibilityOverrides(){
 layoutPageKeys.forEach(key=>{appliedLayouts.portrait[key]=defaultLayoutSnapshot(key,'portrait');
  appliedLayouts.landscape[key]=defaultLayoutSnapshot(key,'landscape');
  applyLayoutSnapshot(key,appliedLayouts[deviceOrientation][key])});
-$('#layoutToggle').onclick=()=>openSettingsLayout();
 /* Settings layout mini-map: scaled draft grid per page AND per orientation.
    Portrait drafts use 2 columns, landscape drafts use 4 columns. Applying a
    preview of the other orientation saves it for when the phone rotates. */
@@ -929,12 +927,6 @@ function applyMiniLayout(){const orientation=effectiveMiniOrientation(),draft=en
  else{renderMiniMap();
   miniStatus(miniPageNames[miniPage]+' '+orientation+' layout saved. Rotate the phone to '+orientation+' and it will be used automatically.')}
  return orientation}
-function openSettingsLayout(){miniPage=currentPage!=='settings'?currentPage:(lastContentPage||'overview');
- ensureMiniDraft(miniPage,false,true);showPage('settings');renderMiniMap();
- miniStatus('Layout mini-map for '+miniPageNames[miniPage]+' in '+effectiveMiniOrientation()+
-  ' ('+miniColumnCount()+' columns). Drag tiles, tap one to resize or hide it, then Save layout.');
- requestAnimationFrame(()=>{const card=$('#layoutMiniMapCard');if(card)card.scrollIntoView({block:'start',behavior:reducedMotion.matches?'auto':'smooth'});
-  const title=$('#layoutMiniMapTitle');if(title)title.focus({preventScroll:true})})}
 $$('[data-mini-orientation]').forEach(b=>b.onclick=()=>{closeLayoutOptions();miniOrientationPreview=b.dataset.miniOrientation;
  const draft=ensureMiniDraft(miniPage,false,true);
  if(!draft.some(item=>item.c===miniSelectedCard))miniSelectedCard=draft[0]?draft[0].c:null;
@@ -1060,7 +1052,7 @@ $$('.themebtn').forEach(b=>b.onclick=()=>{document.documentElement.setAttribute(
  const themeHues={'midnight-aurora':199,'airy-dawn':199,'arctic-aurora':199,'obsidian-gold':43,'ivory-gold':43,'emerald-vault':160,'mint-ledger':160,'rose-velvet':330,'blush-quartz':330,'sunset-ember':24,'apricot-day':24};
  $('#mixAccent').value=themeHues[b.dataset.theme]??199;$('#mixGlass').value=16;$('#mixBlur').value=18;
  const name=b.textContent.replace('✓','').trim();$('#themeToggleLabel').textContent='Theme';$('#themeToggle').setAttribute('aria-label','Theme: '+name);
- $('#themeStatus').textContent='Theme: '+name+' ✓ Mix & Match reset to this theme.';status('Theme: '+name);closeThemePanel(true)});
+ $('#themeStatus').textContent='Theme: '+name+' ✓ Mix & Match reset to this theme.';status('Theme: '+name+' — changed in Settings Appearance.');closeThemePanel(true)});
 function mixChanged(){const h=$('#mixAccent').value,g=$('#mixGlass').value,bl=$('#mixBlur').value;
  document.documentElement.style.setProperty('--mix-accent',`hsl(${h} 85% 55%)`);
  document.documentElement.style.setProperty('--glass',g+'%');document.documentElement.style.setProperty('--blur',bl+'px');
@@ -1532,7 +1524,7 @@ renderMoney();renderBills();showInsight('week');renderFeed();
 (function(){
  const secondary=['Key figures','Cash Flow and Runway','Velocity and Top Merchants','Vault Accounts','Where it went','Spending pattern','Receipts','Priority bills','First week checklist'];
  $$('.card').forEach(c=>{if(secondary.includes(c.dataset.card))c.dataset.secondary='true'});
- const next={overview:['Start here','Answer the 3 check-in questions below.'],bills:['Next','Tap one bill to see its actions.'],pots:['Next','Tap one pot to adjust it.'],insights:['Next','Pick Week, Cycle or Month.'],feed:['Next','Search, or tap All / Debits / Credits.'],emergency:['Next','Preview Essentials Mode. Nothing changes yet.'],settings:['Next','Drag tiles, then Save layout.']};
+ const next={overview:['Start here','Answer the 3 check-in questions below.'],bills:['Next','Tap one bill to see its actions.'],pots:['Next','Tap one pot to adjust it.'],insights:['Next','Pick Week, Cycle or Month.'],feed:['Next','Search, or tap All / Debits / Credits.'],emergency:['Next','Preview Essentials Mode. Nothing changes yet.'],settings:['Next','Pick a theme in Appearance, or drag Layout tiles then Save layout.']};
  Object.entries(next).forEach(([key,[a,b]])=>{const page=$('#page-'+key);if(!page||page.querySelector('.nextAction'))return;
   const d=document.createElement('div');d.className='nextAction';d.innerHTML='<b></b><span></span>';
   d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;
