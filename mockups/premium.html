@@ -1,15 +1,15 @@
-<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v22 — Household Treasury mockup</title><style>
+<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Premium v24 — Household Treasury mockup</title><style>
 *{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--overlay:color-mix(in srgb,var(--bg) 94%,var(--text));--overlay-line:color-mix(in srgb,var(--text) 38%,transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
-html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8}
-html[data-theme="airy-dawn"]{--bg:#eef6ff;--bg2:#fdf2f8;--text:#17233b;--muted:#5b6b84;--accent:#0284c7;--accent2:#f472b6;--good:#059669;--bad:#e11d48;--warn:#d97706}
+html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8;--good:#047857;--bad:#be123c;--warn:#92400e}
+html[data-theme="airy-dawn"]{--bg:#eef6ff;--bg2:#fdf2f8;--text:#17233b;--muted:#5b6b84;--accent:#0284c7;--accent2:#f472b6;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="obsidian-gold"]{--bg:#0c0a07;--bg2:#2a2110;--text:#fff7df;--muted:#d8c79a;--accent:#d4af37;--accent2:#f59e0b}
-html[data-theme="ivory-gold"]{--bg:#fff8e7;--bg2:#f3e2b8;--text:#3a2c10;--muted:#6d5a33;--accent:#9a7414;--accent2:#d4af37}
+html[data-theme="ivory-gold"]{--bg:#fff8e7;--bg2:#f3e2b8;--text:#3a2c10;--muted:#6d5a33;--accent:#9a7414;--accent2:#d4af37;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="emerald-vault"]{--bg:#04150f;--bg2:#0b3b2a;--text:#ecfdf5;--muted:#a7d8c2;--accent:#34d399;--accent2:#10b981}
-html[data-theme="mint-ledger"]{--bg:#ecfdf5;--bg2:#bbf7d0;--text:#123528;--muted:#40685a;--accent:#047857;--accent2:#34d399}
+html[data-theme="mint-ledger"]{--bg:#ecfdf5;--bg2:#bbf7d0;--text:#123528;--muted:#40685a;--accent:#047857;--accent2:#34d399;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="rose-velvet"]{--bg:#1d0714;--bg2:#4a1230;--text:#fff1f7;--muted:#e3b3cb;--accent:#f472b6;--accent2:#e11d48}
-html[data-theme="blush-quartz"]{--bg:#fdf2f5;--bg2:#fbcfe8;--text:#43192c;--muted:#7a4a61;--accent:#be185d;--accent2:#f472b6}
+html[data-theme="blush-quartz"]{--bg:#fdf2f5;--bg2:#fbcfe8;--text:#43192c;--muted:#7a4a61;--accent:#be185d;--accent2:#f472b6;--good:#047857;--bad:#be123c;--warn:#92400e}
 html[data-theme="sunset-ember"]{--bg:#1c0b12;--bg2:#571f2b;--text:#fff4ec;--muted:#e8c0ae;--accent:#fb923c;--accent2:#f43f5e}
-html[data-theme="apricot-day"]{--bg:#fff7ed;--bg2:#fed7aa;--text:#422407;--muted:#7c5636;--accent:#c2410c;--accent2:#fb923c}
+html[data-theme="apricot-day"]{--bg:#fff7ed;--bg2:#fed7aa;--text:#422407;--muted:#7c5636;--accent:#c2410c;--accent2:#fb923c;--good:#047857;--bad:#be123c;--warn:#92400e}
 body{margin:0;font:14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);background:radial-gradient(700px 420px at 85% -5%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 65%),radial-gradient(620px 520px at -10% 90%,color-mix(in srgb,var(--accent2) 36%,transparent),transparent 65%),repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),repeating-radial-gradient(circle at 20% 30%,rgba(255,255,255,.05) 0 1px,transparent 1px 7px),linear-gradient(150deg,var(--bg),var(--bg2) 58%,var(--bg));background-attachment:fixed;min-height:100vh}
 /* Airy Dawn: inspired light-gradient option; dark themes remain available. */
 html[data-theme="airy-dawn"] body{background:radial-gradient(720px 460px at 88% -8%,rgba(125,211,252,.55),transparent 66%),radial-gradient(640px 520px at -12% 92%,rgba(249,168,212,.5),transparent 68%),radial-gradient(520px 420px at 55% 110%,rgba(253,224,171,.55),transparent 70%),linear-gradient(155deg,#eef6ff 0%,#fdf2f8 52%,#fff7ed 100%);background-attachment:fixed}
@@ -27,7 +27,7 @@ input,select{min-height:40px;width:100%;border:1px solid var(--line);border-radi
 .modalbox input,.modalbox select,.popout input{background:color-mix(in srgb,var(--bg) 82%,var(--text))}
 .receiptBtn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid var(--overlay-line);border-radius:11px;background:color-mix(in srgb,var(--accent) 22%,var(--overlay));color:var(--text);font-size:14px;font-weight:750;cursor:pointer;text-align:center}.receiptBtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.receiptBtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .topbar h1{font-size:16px;margin:0;white-space:nowrap}.sub{font-size:11px;color:var(--muted);margin:0}.search{flex:1;min-width:80px}.iconbtn{width:42px;padding:0;font-size:18px}.mock{font-size:10px;font-weight:800;color:var(--warn);white-space:nowrap}
-.page{padding-top:10px}.page[hidden]{display:none}.pagetitle{font-size:19px;margin:2px 2px 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.span2{grid-column:span 2}.card{border-radius:24px;padding:12px;position:relative;min-width:0}.card h2{font-size:14px;margin:0 34px 7px 0}.card h3{font-size:12px;margin:8px 0 4px}.note,small{color:var(--muted);font-size:11.5px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0}.menuBtn{position:absolute;top:6px;right:6px;width:40px;padding:0;background:transparent;border-color:transparent;font-size:18px}
+.page{padding-top:10px}.page[hidden]{display:none}.pagetitle{font-size:19px;margin:2px 2px 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.span2{grid-column:span 2}.card{border-radius:24px;padding:12px;position:relative;min-width:0}.card h2{font-size:14px;margin:0 34px 7px 0}.card h3{font-size:12px;margin:8px 0 4px}.note,small{color:var(--muted);font-size:11.5px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{border-radius:18px;padding:9px;min-width:0}.tile span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.tile b{font-size:16px}.tile small{display:block}.spark{width:100%;height:22px}.spark polyline{fill:none;stroke:var(--mix-accent);stroke-width:2}
 .hero{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center}.ringwrap{position:relative;width:104px;height:104px}.ringwrap svg{transform:rotate(-90deg)}.ringbg{fill:none;stroke:color-mix(in srgb,var(--text) 16%,transparent);stroke-width:10}.ringfg{fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:74}.amount{font-size:27px;font-weight:850}.neg{color:var(--bad)}.pos{color:var(--good)}
 .bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mix-accent),var(--accent2))}
@@ -41,11 +41,11 @@ input[type=range]{padding:0;accent-color:var(--mix-accent)}.stepper{display:flex
 .gauge{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center}.gauge .donut{width:72px;height:72px}.gauge .donut i{width:46px;height:46px;font-size:11px}
 .status{min-height:18px;font-size:12px;color:var(--muted);margin:7px 2px}
 .grid{grid-auto-flow:dense}.card.w1{grid-column:span 1}.card.w2{grid-column:span 2}.card.wfull{grid-column:1/-1}.card.hcompact{min-height:0}.card.htall{min-height:270px}
-.decisionTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.decisionProgress{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}.decisionBar{height:5px;margin:5px 0 9px}.decisionStack{position:relative;min-height:126px;perspective:700px}.swipeCard{position:absolute;inset:0;padding:11px;border-radius:15px;border:1px solid var(--overlay-line);background:var(--overlay);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 34px rgba(0,0,0,.42);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}.swipeCard:active{cursor:grabbing}.swipeCard.peek{transform:translateY(7px) scale(.965);opacity:.55;pointer-events:none}.swipeCard.top{z-index:2}.swipeCard.snap{transition:transform .2s ease}.swipeCard.fly{transition:transform .24s ease,opacity .24s ease;opacity:0}.swipeCard p{font-size:15px;font-weight:700;margin:12px 0 5px}.swipeHint{font-size:11px;color:var(--muted)}.swipeLabel{position:absolute;top:9px;padding:3px 8px;border:2px solid currentColor;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.06em;opacity:0;pointer-events:none}.swipeYes{left:10px;color:var(--good);transform:rotate(-7deg)}.swipeNo{right:10px;color:var(--bad);transform:rotate(7deg)}.decisionDone{display:grid;place-items:center;min-height:126px;text-align:center;padding:12px;border:1px dashed var(--line);border-radius:15px}.decisionDone b{font-size:16px}
+.decisionTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.decisionProgress{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}.decisionBar{height:5px;margin:5px 0 9px}.decisionStack{position:relative;min-height:126px;perspective:700px}.swipeCard{position:absolute;inset:0;padding:11px;border-radius:15px;border:1px solid var(--overlay-line);background:var(--overlay);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 34px rgba(0,0,0,.42);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}.swipeCard:active{cursor:grabbing}.swipeCard.top{z-index:2}.swipeCard.snap{transition:transform .2s ease}.swipeCard.fly{transition:transform .24s ease,opacity .24s ease;opacity:0}.swipeCard p{font-size:15px;font-weight:700;margin:12px 0 5px}.swipeHint{font-size:11px;color:var(--muted)}.swipeLabel{position:absolute;top:9px;padding:3px 8px;border:2px solid currentColor;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.06em;opacity:0;pointer-events:none}.swipeYes{left:10px;color:var(--good);transform:rotate(-7deg)}.swipeNo{right:10px;color:var(--bad);transform:rotate(7deg)}.decisionDone{display:grid;place-items:center;min-height:126px;text-align:center;padding:12px;border:1px dashed var(--line);border-radius:15px}.decisionDone b{font-size:16px}
 .menuLabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px 0}.menuSeg{display:flex;gap:4px}.menuSeg button{flex:1;padding:6px 3px}.menuSeg button[aria-pressed="true"]{background:var(--mix-accent);color:#fff;border-color:transparent;font-weight:750}
 /* Settings layout mini-map: scaled draft matching device orientation.
    Portrait is a 2-column grid; landscape is a 4-column grid. */
-.miniPageSeg{margin:7px 0}.miniOrientationSeg{margin:7px 0}.miniGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:58px;grid-auto-flow:dense;gap:6px;padding:8px;border:1px solid var(--line);border-radius:15px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 6px),color-mix(in srgb,var(--bg) 48%,transparent);box-shadow:inset 0 10px 28px rgba(0,0,0,.24);transition:none}
+.miniPageSeg{margin:7px 0}.miniGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:58px;grid-auto-flow:dense;gap:6px;padding:8px;border:1px solid var(--line);border-radius:15px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 6px),color-mix(in srgb,var(--bg) 48%,transparent);box-shadow:inset 0 10px 28px rgba(0,0,0,.24);transition:none}
 .miniGrid.orientation-portrait{grid-template-columns:repeat(2,minmax(0,1fr))}
 .miniGrid.orientation-landscape{grid-template-columns:repeat(4,minmax(0,1fr))}
 .miniTile{position:relative;min-width:0;min-height:0;padding:7px 8px;text-align:left;border-radius:12px;background:var(--panel);backdrop-filter:blur(var(--blur)) saturate(1.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -136,8 +136,6 @@ input,select{transition:opacity .16s var(--ease-out)}
 @keyframes shimmer{from{transform:translateX(-120%) skewX(-14deg)}to{transform:translateX(240%) skewX(-14deg)}}
 .busyShimmer{overflow:hidden}
 .busyShimmer::after{content:"";position:absolute;inset:0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer .8s var(--ease-out) infinite}
-.skeleton{position:relative;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--text) 10%,transparent);min-height:44px}
-.skeleton::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 1s var(--ease-out) infinite}
 .page{transition:opacity .22s var(--ease-out),transform .34s var(--spring-soft)}
 .page.pageExit{opacity:0;transform:translateY(8px) scale(.995);pointer-events:none}
 .pageEnter .card{animation:riseIn .52s var(--spring-soft) both;animation-delay:calc(var(--i,0)*38ms)}
@@ -157,7 +155,7 @@ input,select{transition:opacity .16s var(--ease-out)}
 .miniTile{transition:transform .34s var(--spring-soft),opacity .24s var(--ease-out)}
 .decisionBar i,.bar i{will-change:transform}
 .amount,.tile b,.donut i{font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shell{scroll-snap-type:none}.card.tilting{transform:none}.ripple,.busyShimmer::after,.skeleton::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shell{scroll-snap-type:none}.card.tilting{transform:none}.ripple,.busyShimmer::after{animation:none!important}}
 
 /* Phone-first dedupe: pill is the only navigation; header stays one row. */
 html{--pill-clearance:calc(132px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--pill-clearance)}
@@ -235,7 +233,7 @@ body::before,body::after{transform:none!important}
 .checkListSteps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:8px 0;padding:0}
 .checkListSteps li{padding:7px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}
 .checkListSteps li.done{background:color-mix(in srgb,var(--good) 24%,transparent);font-weight:750}
-.decisionStack{min-height:150px}.swipeCard{padding:16px}.swipeCard p{font-size:19px;line-height:1.35}.swipeCard.peek{display:none}
+.decisionStack{min-height:150px}.swipeCard{padding:16px}.swipeCard p{font-size:19px;line-height:1.35}
 #decisionYes,#decisionNo,#decisionUndo{min-height:56px;font-size:16px;font-weight:800}
 body.focusMode [data-secondary="true"]{display:none!important}
 #focusToggle[aria-pressed="true"]{background:var(--mix-accent);color:#fff;font-weight:850}
@@ -311,65 +309,105 @@ html[data-theme="airy-dawn"] body::before{background:radial-gradient(720px 460px
 body::after{inset:0}
 /* Safe-area bottom fill: themed strip behind/around the pill nav home-indicator area */
 html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 2px);background:linear-gradient(180deg,var(--bg2),var(--bg));z-index:1;pointer-events:none}
+/* Pass 2 contrast: primary/pressed white text sits on darkened accent */
+.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--mix-accent) 52%,#000),color-mix(in srgb,var(--accent2) 52%,#000));color:#fff}
+.seg button[aria-pressed="true"],.chipbtn[aria-pressed="true"],.menuSeg button[aria-pressed="true"],.menuList button[aria-pressed="true"],.scenarioBtns button[aria-pressed="true"],#focusToggle[aria-pressed="true"]{background:color-mix(in srgb,var(--mix-accent) 55%,#000);color:#fff}
+.pillSpendBtn{background:linear-gradient(145deg,color-mix(in srgb,var(--mix-accent) 52%,#000),color-mix(in srgb,var(--accent2) 52%,#000))}
+button:disabled{opacity:.45;filter:saturate(.35);cursor:not-allowed}
+.skipLink{position:absolute;left:-999px;top:0;z-index:99;padding:10px 14px;background:var(--overlay);color:var(--text);border-radius:0 0 14px 0}
+.skipLink:focus{left:0}
+.pillNavBtn.currentPage{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+@media(forced-colors:active){.card,.tile,.panel,.modalbox,.popout,.moreSheet{border:1px solid CanvasText;background:Canvas;color:CanvasText}button{border:1px solid ButtonText}}
+
+/* Triple-check pass 1+3 v24: ADHD sizing, contrast, clearance, scroll. */
+.sub,.brandText .sub,.mock,.headerBtnLabel,#themeToggleLabel,#focusToggleLabel,#layoutToggleLabel,.menuLabel,.tag,.decisionProgress,.swipeHint,.swipeLabel,.miniTile b,.miniTile small,.miniPlaceholder::after,.calDay small,.pillNavBtn,.pillSpendBtn,.gauge .donut i,label{font-size:12px}
+button,input,select,.receiptBtn{min-height:48px}
+.iconbtn,.closeBtn,#searchClear{min-width:48px;width:48px;min-height:48px}
+.headerBtn{min-width:48px;min-height:52px}
+.pillNavBtn{min-height:48px}
+.checkList label{min-height:48px}
+.checkList input{width:28px;height:28px}
+input[type=range]{min-height:48px}
+html[data-theme="airy-dawn"] .primary,html[data-theme="airy-dawn"] .pillSpendBtn{background:linear-gradient(135deg,#0369a1,#7c3aed 55%,#be185d);color:#fff}
+#themePanel{top:calc(78px + env(safe-area-inset-top));max-height:calc(100dvh - 78px - var(--pill-clearance));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding:12px}
+#themeList{display:grid;gap:2px}.themebtn{min-height:52px}
+.popout{max-height:calc(100dvh - var(--pill-clearance) - 92px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.modal{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.modalbox{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));scroll-padding-bottom:24px}
+.tilePopout{scroll-margin-top:92px;scroll-margin-bottom:var(--pill-clearance)}
+.page{padding-bottom:calc(var(--pill-clearance) + 24px)}
+.card{scroll-margin-bottom:calc(var(--pill-clearance) + 16px)}
+.showMoreRow{margin-bottom:calc(var(--pill-clearance) + 8px)}
+.undoToast{top:calc(86px + env(safe-area-inset-top));bottom:auto;z-index:65}
+.undoToast button{min-height:48px;min-width:64px}
+button:disabled{opacity:.58;cursor:not-allowed}
+.topbar.search-open .searchWrap{inset:4px}
+.topbar.search-open .searchWrap .search{min-width:0;min-height:48px}
+.topbar.search-active:not(.search-open) #searchClear{display:grid;place-items:center}
+#searchClear{flex:none}
+.checkProgress{height:10px;margin:8px 0}
+.emergencyNext{font-weight:750}
+@media(max-width:380px){.headerBtn,#themeToggle,#focusToggle,#layoutToggle{min-width:48px;width:48px}.logo{width:32px;height:32px}.topbar{gap:3px;padding:5px}.brand{gap:5px}}
+@media(orientation:landscape) and (max-height:520px){.pillNavBtn{min-height:48px}}
 </style></head><body>
-<div class="shell">
+<a class="skipLink" href="#mainContent">Skip to content</a><div class="shell">
 <header class="topbar panel" id="topbar">
 <div class="brand"><div class="logo" aria-hidden="true">£</div><div class="brandText"><h1>Treasury</h1><p class="sub" id="pageSub">Overview</p></div></div>
 <div class="searchWrap" id="searchWrap"><button class="iconbtn headerBtn" id="searchToggle" type="button" aria-label="Search bills and feed" aria-expanded="false" aria-controls="globalSearch"><span aria-hidden="true">⌕</span><span class="headerBtnLabel">Search</span></button><input class="search" id="globalSearch" type="search" placeholder="Search bills, feed…" aria-label="Search bills and feed" autocomplete="off"><button class="iconbtn" id="searchClear" type="button" aria-label="Clear search" hidden>✕</button></div>
 <span class="mock">MOCKUP — fictional figures only</span>
-<div class="popwrap"><button type="button" id="themeToggle" class="headerBtn" aria-label="Theme: Midnight Aurora" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">🎨</span> <span id="themeToggleLabel">Theme</span></button>
+<div class="popwrap"><button type="button" id="themeToggle" class="headerBtn" aria-label="Theme: Midnight Aurora" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">🎨</span> <span id="themeToggleLabel">Theme</span></button>
 <div class="popout" id="themePanel" role="group" aria-labelledby="themeTitle" hidden><h2 id="themeTitle" style="font-size:15px;margin:0 0 6px">Theme</h2><div id="themeList"></div>
 <h3>Mix &amp; Match</h3>
 <label>Accent <input type="range" id="mixAccent" min="0" max="360" value="199"></label>
 <label>Glass strength <input type="range" id="mixGlass" min="6" max="34" value="16"></label>
 <label>Blur <input type="range" id="mixBlur" min="0" max="30" value="18"></label>
 <p class="note" id="themeStatus" aria-live="polite">Theme: Midnight Aurora</p></div></div>
-<button type="button" id="focusToggle" class="headerBtn" aria-pressed="false" aria-label="Focus mode: hide extra cards"><span aria-hidden="true">◉</span> <span id="focusToggleLabel">Focus</span></button>
+<button type="button" id="focusToggle" class="headerBtn" aria-pressed="false" aria-label="Focus mode: show only the main cards" title="Focus hides extra cards so only the main ones show"><span aria-hidden="true">◉</span> <span id="focusToggleLabel">Focus</span></button>
 <button type="button" id="layoutToggle" class="headerBtn" aria-label="Layout" aria-controls="layoutMiniMapCard" title="Open layout mini-map in Settings"><span aria-hidden="true">▦</span> <span id="layoutToggleLabel">Layout</span></button>
 </header>
 <p class="status" id="appStatus" aria-live="polite">Fictional mockup. Working… please wait is shown on every tap.</p>
-<main>
+<main id="mainContent" tabindex="-1">
 <section class="page" id="page-overview" data-page="overview" role="region" aria-labelledby="title-overview">
 <h2 class="pagetitle" id="title-overview" tabindex="-1">Overview</h2>
 <div class="grid" id="overviewGrid">
-<article class="card span2 tappable" id="safeCard" data-card="Safe today" tabindex="0" role="button" aria-label="Safe today. Tap for how we worked it out"><h2>Safe today</h2><div class="hero">
-<div class="ringwrap"><svg width="104" height="104" viewBox="0 0 104 104" aria-label="Safe today ring"><defs><linearGradient id="ringGrad"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle class="ringbg" cx="52" cy="52" r="46"/><circle class="ringfg" id="ringFg" cx="52" cy="52" r="46"/></svg></div>
+<article class="card span2 tappable" id="safeCard" data-card="Safe today"><h2>Safe today</h2><div class="hero">
+<div class="ringwrap"><svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="Cycle progress ring, 19 of 31 days"><defs><linearGradient id="ringGrad"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle class="ringbg" cx="52" cy="52" r="46"/><circle class="ringfg" id="ringFg" cx="52" cy="52" r="46"/></svg></div>
 <div><div class="amount" id="safeAmount">£81.49</div><p class="note" id="safeSubline">£81.49 left this cycle · 12 days to payday · bills covered ✓</p><p class="note">Tap for how we worked it out · Bank updated 9:00am</p>
 <div class="row"><span>Cash</span><b id="sideCash">£842.10</b></div><div class="row"><span>Committed</span><b id="sideCommitted">−£612.40</b></div>
-<div class="row"><span>Buffer</span><b>−£84.21</b></div><div class="row"><span>Pot reserves kept back</span><b id="sideReserve">−£64.00</b></div>
+<div class="row"><span>Buffer</span><b id="sideBuffer">−£84.21</b></div><div class="row"><span>Pot reserves kept back</span><b id="sideReserve">−£64.00</b></div>
 <div class="row"><span>Pending manual spend</span><b id="sidePending">£0.00</b></div></div></div>
-<div class="actions"><button id="toggle" type="button">What if it is a tight month?</button></div></article>
+<div class="actions"><button type="button" id="waterfallBtn">How we worked it out</button><button id="toggle" type="button">What if it is a tight month?</button></div></article>
 
-<article class="card span2 tappable" data-card="Key figures" data-card-link="insights" tabindex="0" role="button" aria-label="Key figures. Tap for Insights"><h2>Key figures</h2><div class="tiles">
-<div class="tile" id="tileCash"><span>Cash</span><b id="tileCashValue">£842.10</b><small id="tileCashNote">73% of cash main</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,17 16,14 32,15 48,9 64,10 80,5"/></svg></div>
-<div class="tile"><span>Committed</span><b id="tileCommitted">£612.40</b><small>Next 31 days</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,8 20,10 40,7 60,12 80,9"/></svg></div>
-<div class="tile"><span>Buffer</span><b>£84.21</b><small>10% of cash</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,15 20,13 40,13 60,11 80,10"/></svg></div>
-<div class="tile"><span>Already paid</span><b id="tileAlreadyPaid">£56.00</b><small>Paid</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,18 20,15 40,11 60,8 80,6"/></svg></div>
-<div class="tile"><span>Paused</span><b>£30.00</b><small>Held back</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,11 80,11"/></svg></div>
-<div class="tile"><span>Next payday</span><b>Friday</b><small>£1,450.00 fictional</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,19 30,18 55,8 80,4"/></svg></div>
-</div><p class="note">Cash trend up £33.60 · Savings 27% of cash · Tap card for Insights</p></article>
+<article class="card span2 tappable" data-card="Key figures"><h2>Key figures</h2><div class="tiles">
+<div class="tile" id="tileCash"><span>Cash</span><b id="tileCashValue">£842.10</b><small id="tileCashNote">76% of cash in Main</small><svg class="spark" aria-hidden="true" viewBox="0 0 80 22"><polyline points="0,17 16,14 32,15 48,9 64,10 80,5"/></svg></div>
+<div class="tile"><span>Committed</span><b id="tileCommitted">£612.40</b><small>Next 31 days</small><svg class="spark" aria-hidden="true" viewBox="0 0 80 22"><polyline points="0,8 20,10 40,7 60,12 80,9"/></svg></div>
+<div class="tile"><span>Buffer</span><b id="tileBuffer">£84.21</b><small id="tileBufferNote">10% of cash</small><svg class="spark" aria-hidden="true" viewBox="0 0 80 22"><polyline points="0,15 20,13 40,13 60,11 80,10"/></svg></div>
+<div class="tile"><span>Already paid</span><b id="tileAlreadyPaid">£56.00</b><small>Paid</small><svg class="spark" aria-hidden="true" viewBox="0 0 80 22"><polyline points="0,18 20,15 40,11 60,8 80,6"/></svg></div>
+<div class="tile"><span>Paused</span><b id="tilePaused">£30.00</b><small>Held back</small><svg class="spark" aria-hidden="true" viewBox="0 0 80 22"><polyline points="0,11 80,11"/></svg></div>
+<div class="tile"><span>Next payday</span><b>In 12 days</b><small>£1,450.00 fictional</small><svg class="spark" aria-hidden="true" viewBox="0 0 80 22"><polyline points="0,19 30,18 55,8 80,4"/></svg></div>
+</div><p class="note">Week net +£33.60 · Savings 24% of cash · </p><div class="actions"><button type="button" data-card-link="insights">Open Insights</button></div></article>
 
-<article class="card" data-card="Cash Flow and Runway"><h2>Cash Flow &amp; Runway</h2>
+<article class="card" data-card="Cash Flow and Runway"><h2>Cash Flow &amp; Runway (forecast)</h2>
 <div class="row"><span>In</span><b class="pos">+£1,450.00</b></div><div class="row"><span>Out</span><b class="neg">−£1,198.75</b></div><div class="row"><span>Net</span><b>+£251.25</b></div>
-<p class="note">Runway <b>18 days</b> at current spend</p><div class="bar"><i style="width:58%"></i></div>
+<p class="note">Runway <b>22 days</b> at essentials spend (£1,180 a month)</p><div class="bar"><i style="transform:scaleX(.71)"></i></div>
 </article>
 
 <article class="card" data-card="Velocity and Top Merchants"><h2>Velocity &amp; Top Merchants</h2>
-<svg class="linechart" viewBox="0 0 220 62" width="100%" height="62" aria-label="Spending velocity line chart"><polyline points="0,48 35,38 70,43 105,25 140,30 175,16 220,20" fill="none" stroke="var(--mix-accent)" stroke-width="3"/></svg>
-<h3>Top merchants (fictional)</h3><div class="row"><span>Supermarket</span><b>£118.00</b></div><div class="row"><span>Fuel station</span><b>£64.00</b></div><div class="row"><span>Cafe</span><b>£32.00</b></div></article>
+<svg class="linechart" viewBox="0 0 220 62" width="100%" height="62" role="img" aria-label="Spending velocity line chart"><polyline points="0,48 35,38 70,43 105,25 140,30 175,16 220,20" fill="none" stroke="var(--mix-accent)" stroke-width="3"/></svg>
+<h3>Top merchants (fictional)</h3><div class="row"><span>Supermarket</span><b>£118.00</b></div><div class="row"><span>Fuel station</span><b>£64.00</b></div><div class="row"><span>Market</span><b>£42.00</b></div><div class="row"><span>Cafe</span><b>£32.00</b></div><p class="note">Cycle totals; Feed shows recent items.</p></article>
 
-<article class="card tappable" data-card="Up Next" data-card-link="bills" tabindex="0" role="button" aria-label="Up Next. Tap for Bills"><h2>Up Next</h2><div class="list" id="upNextList"></div>
-<p class="note" id="upNextNote">Bills in the next 7 days · Tap card for Bills</p></article>
+<article class="card tappable" data-card="Up Next"><h2>Up Next</h2><div class="list" id="upNextList"></div>
+<p class="note" id="upNextNote">Bills in the next 7 days</p><div class="actions"><button type="button" data-card-link="bills">Open Bills</button></div></article>
 
 <article class="card span2" data-card="Needs your decision"><div class="decisionTop"><h2>Daily check-in · 60 seconds</h2><span class="decisionProgress" id="decisionProgress">1 of 3</span></div>
 <div class="bar decisionBar" aria-hidden="true"><i id="decisionBarFill" style="width:0%"></i></div><div class="checkinMeta"><p class="note" id="checkinMetaText"><b>Next:</b> answer 3 quick questions. Next bill: Rent £250 Friday.</p></div><ol class="checkListSteps" id="checkinSteps"><li class="done" id="stepSafe">✓ Safe today checked</li><li id="stepDecisions">2. Answer decisions (0 of 3)</li><li id="stepDone">3. Done — nothing else needed</li></ol>
-<div class="decisionStack" id="decisionStack" tabindex="0" aria-label="Swipeable decisions. Swipe right to mark paid, left for Not yet, or use the buttons below."></div>
-<div class="actions"><button class="primary" id="decisionYes" type="button">Mark paid →</button><button id="decisionNo" type="button">← Not yet</button><button id="decisionUndo" type="button" hidden>Undo</button></div>
-<p class="note" id="decisionStatus" aria-live="polite">Tap a button, or swipe. Undo is always there.</p></article>
+<div class="decisionStack" id="decisionStack" tabindex="0" role="group" aria-label="Swipeable decisions. Swipe right or ArrowRight to mark paid, left or ArrowLeft for Not yet, or use the buttons below."></div>
+<div class="actions"><button class="primary" id="decisionYes" type="button">Mark paid →</button><button id="decisionNo" type="button">← Not yet</button><button id="decisionUndo" type="button" hidden aria-label="Undo last decision" title="Undo the last check-in answer">Undo</button></div>
+<p class="note" id="decisionStatus" aria-live="polite">Tap a button, or swipe. Undo appears after you answer.</p></article>
 
 <article class="card" data-card="Vault Accounts"><h2>Vault Accounts</h2><p class="note">Where we stand, account by account.</p>
-<div class="row"><span>Main account</span><b>£612.40</b></div><div class="bar"><i style="width:73%"></i></div>
-<div class="row"><span>Savings account</span><b>£229.70</b></div><div class="bar"><i style="width:27%"></i></div>
+<div class="row"><span>Main account</span><b id="vaultMain">£640.00</b></div><div class="bar"><i id="vaultMainBar" style="width:76%"></i></div>
+<div class="row"><span>Savings account</span><b id="vaultSavings">£202.10</b></div><div class="bar"><i id="vaultSavingsBar" style="width:24%"></i></div>
 <p class="note">Balances checked today at 9:00am.</p></article>
 
 </div>
@@ -378,48 +416,48 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(sa
 
 <section class="page" id="page-bills" data-page="bills" role="region" aria-labelledby="title-bills" hidden>
 <h2 class="pagetitle" id="title-bills" tabindex="-1">Bills</h2><div class="grid">
-<article class="card span2" data-card="Bills calendar"><h2>Bills calendar · this cycle</h2><p class="note">Payday to payday. Amber is due, green is paid. Tap a bill below for actions.</p><div class="calStrip" id="calStrip" aria-label="Seven day bills calendar"></div><p class="note" id="calNote"></p></article>
+<article class="card span2" data-card="Bills calendar"><h2>Bills calendar · this cycle</h2><p class="note">Payday to payday. Amber is due, green is paid. Tap a bill below for actions.</p><div class="calStrip" id="calStrip" role="group" aria-label="Seven day bills calendar"></div><p class="note" id="calNote"></p></article>
 <article class="card span2" data-card="Filter bills"><h2>Filter bills</h2><div class="form2">
 <label>Cycle <select id="billCycleFilter"><option value="all">All cycles</option><option value="a">Cycle A</option><option value="b">Cycle B</option></select></label>
 <label>Account <select id="billAccountFilter"><option value="all">All accounts</option><option value="main">Main account</option><option value="savings">Savings account</option></select></label></div>
 <p class="note" id="billFilterNote" aria-live="polite">Showing all bills.</p><div class="tiles" style="margin-top:8px"><div class="tile"><span>Pending shown</span><b id="billsPendingTotal">£612.40</b></div>
 <div class="tile"><span>Paid shown</span><b id="billsClearedTotal">£56.00</b></div><div class="tile"><span>Pending + paid + paused</span><b id="billsGrandTotal">£698.40</b></div></div><p class="note" id="billsTotalNote">£612.40 pending + £56.00 paid + £30.00 paused = £698.40 total shown.</p></article>
-<article class="card span2" data-card="What's committed"><div class="cardHead"><h2>What's committed</h2><button class="primary" type="button" data-open-modal="addBillModal">+ Bill</button></div><p class="note">Bills due in the next 31 days: <strong id="committedTotal">£612.40</strong> · tap a bill for details and actions</p><div class="list" id="billList"></div></article>
-<article class="card" data-card="Already paid"><h2>Already paid</h2><div class="row"><span>Phone top-up</span><b>£41.00</b></div><div class="row"><span>Streaming</span><b>£15.00</b></div><p class="note">Paid £56.00, not counted again.</p></article>
-<article class="card" data-card="Coming in"><h2>Coming in</h2><div class="row"><span>Payday Friday</span><b class="pos">£1,450.00</b></div><p class="note">Not counted until it lands.</p></article>
+<article class="card span2" data-card="What's committed"><div class="cardHead"><h2>What's committed</h2><button class="primary" type="button" data-open-modal="addBillModal">Add bill</button></div><p class="note">Bills due in the next 31 days: <strong id="committedTotal">£612.40</strong> · tap a bill for details and actions</p><div class="list" id="billList"></div></article>
+<article class="card" data-card="Already paid"><h2>Already paid</h2><div id="alreadyPaidList"></div><p class="note" id="alreadyPaidNote">Paid £56.00, not counted again.</p></article>
+<article class="card" data-card="Coming in"><h2>Coming in</h2><div class="row"><span>Payday in 12 days</span><b class="pos">£1,450.00</b></div><p class="note">Not counted until it lands.</p></article>
 <article class="card span2" data-card="Paused"><h2>Paused</h2><div class="list" id="pausedList"></div></article>
 </div></section>
 
 <section class="page" id="page-pots" data-page="pots" role="region" aria-labelledby="title-pots" hidden>
 <h2 class="pagetitle" id="title-pots" tabindex="-1">Pots</h2><div class="grid">
-<article class="card span2 tappable" data-card="Fuel pot" id="potCard-fuel" data-pot-card="fuel" tabindex="0" role="button" aria-label="Fuel pot. Tap for details"><h2>Fuel pot — track only</h2><div class="gauge">
+<article class="card span2 tappable" data-card="Fuel pot" id="potCard-fuel"><h2>Fuel pot — track only</h2><div class="gauge">
 <div class="donut" id="fuelGauge" role="img" aria-label="Fuel gauge 60%"><i>60%</i></div>
 <div><div class="row"><span>Budget</span><b id="fuelBudget">£300.00</b></div><div class="row"><span>Spent</span><b id="fuelSpent">£180.00</b></div><div class="row"><span>Left</span><b id="fuelLeft">£120.00</b></div><div class="bar"><i id="fuelBar" style="width:60%"></i></div></div></div>
-<p class="note">Emma category: Transport · subcategory: Fuel. New matching transactions pull in automatically. Tap card for details.</p></article>
-<article class="card span2 tappable" data-card="Groceries pot" id="potCard-groceries" data-pot-card="groceries" tabindex="0" role="button" aria-label="Groceries pot. Tap for details"><h2>Groceries pot — kept back</h2><div class="gauge">
+<p class="note">Emma category: Transport · subcategory: Fuel. New matching transactions pull in automatically. </p><div class="actions"><button type="button" data-pot-card="fuel" aria-expanded="false" aria-controls="popout-fuel">Fuel pot details</button></div></article>
+<article class="card span2 tappable" data-card="Groceries pot" id="potCard-groceries"><h2>Groceries pot — kept back</h2><div class="gauge">
 <div class="donut" id="groceriesGauge" role="img" aria-label="Groceries gauge 85%"><i>85%</i></div>
 <div><div class="row"><span>Budget</span><b id="groceriesBudget">£440.00</b></div><div class="row"><span>Spent</span><b id="groceriesSpent">£376.00</b></div><div class="row"><span>Left</span><b id="groceriesLeft">£64.00</b></div><div class="bar"><i id="groceriesBar" style="width:85%"></i></div></div></div>
-<p class="note">Emma category: Groceries · subcategory: Supermarket. Keywords only back up anything Emma miscategorises. Tap card for details.</p></article>
-<article class="card span2" data-card="Pot tools"><div class="potToolsHead"><h2>Pot tools</h2><div class="popwrap"><button class="iconbtn" type="button" id="potToolsToggle" aria-label="Pot tools menu" aria-haspopup="true" aria-expanded="false" aria-controls="potToolsMenu">⋯</button>
-<div class="popout layoutOptions" id="potToolsMenu" hidden><h3>Pot tools</h3><div class="menuList">
-<button type="button" id="undoPotAdjust" disabled>Undo pot change</button><button type="button" id="resetPots">Reset pots</button><button type="button" id="showHiddenPots" hidden>Show hidden pots</button>
+<p class="note">Emma category: Groceries · subcategory: Supermarket. Keywords only back up anything Emma miscategorises. </p><div class="actions"><button type="button" data-pot-card="groceries" aria-expanded="false" aria-controls="popout-groceries">Groceries pot details</button></div></article>
+<article class="card span2" data-card="Pot tools"><div class="potToolsHead"><h2>Pot tools</h2><div class="popwrap"><button class="iconbtn" type="button" id="potToolsToggle" aria-label="Pot tools menu" aria-haspopup="menu" aria-expanded="false" aria-controls="potToolsMenu">⋯</button>
+<div class="popout layoutOptions" id="potToolsMenu" role="menu" aria-label="Pot tools menu" hidden><h3>Pot tools</h3><div class="menuList">
+<button type="button" id="undoPotAdjust" disabled title="Nothing to undo yet — adjust a pot first">Undo pot change</button><button type="button" id="resetPots">Reset pots</button><button type="button" id="showHiddenPots" hidden>Show hidden pots</button>
 </div></div></div></div><p class="note" id="potStatus" aria-live="polite">Tap a pot card to adjust it. Safe today updates straight away.</p>
-<div class="actions"><button class="primary" data-open-modal="addPotModal">+ Pot</button></div>
-<p class="note" id="potPopStatus" aria-live="polite"></p><div id="customPots" class="list"></div></article>
+<div class="actions"><button type="button" class="primary" data-open-modal="addPotModal">Add pot</button></div>
+<p class="note" id="potPopStatus" aria-live="polite"></p></article>
 </div>
-<div class="popout" id="popout-fuel" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Fuel pot</h3><p class="note">Fictional transactions: Fuel station £64.00 · Fuel station £52.00</p><div class="actions"><button class="primary" data-adjust-pot="fuel">Adjust Fuel pot</button><button data-pot-hide="fuel">Hide pot</button><button data-pot-close="fuel">Close</button></div></div>
-<div class="popout" id="popout-groceries" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Groceries pot</h3><p class="note">Fictional transactions: Supermarket £118.00 · Market £42.00</p><div class="actions"><button class="primary" data-adjust-pot="groceries">Adjust Groceries pot</button><button data-pot-hide="groceries">Hide pot</button><button data-pot-close="groceries">Close</button></div></div>
+<div class="popout" id="popout-fuel" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Fuel pot</h3><p class="note">Recent examples: Fuel station £64.00 · Fuel station £52.00 (£116.00 of £180.00 spent)</p><div class="actions"><button type="button" class="primary" data-adjust-pot="fuel">Adjust Fuel pot</button><button type="button" data-pot-hide="fuel" aria-label="Hide Fuel pot">Hide Fuel pot</button><button type="button" data-pot-close="fuel" aria-label="Close Fuel pot details">Close</button></div></div>
+<div class="popout" id="popout-groceries" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Groceries pot</h3><p class="note">Recent examples: Supermarket £118.00 · Market £42.00 (£160.00 of £376.00 spent)</p><div class="actions"><button type="button" class="primary" data-adjust-pot="groceries">Adjust Groceries pot</button><button type="button" data-pot-hide="groceries" aria-label="Hide Groceries pot">Hide Groceries pot</button><button type="button" data-pot-close="groceries" aria-label="Close Groceries pot details">Close</button></div></div>
 </section>
 <section class="page" id="page-insights" data-page="insights" role="region" aria-labelledby="title-insights" hidden>
 <h2 class="pagetitle" id="title-insights" tabindex="-1">Insights</h2><div class="grid">
-<article class="card span2" data-card="Insights"><h2>Money in and out</h2>
+<article class="card span2" data-card="Money in and out"><h2>Money in and out</h2>
 <div class="seg" role="group" aria-label="Insight timeframe">
-<button data-frame="week" aria-pressed="true">Week</button><button data-frame="cycle" aria-pressed="false">Cycle</button>
-<button data-frame="month" aria-pressed="false">Month</button><button data-frame="days31" aria-pressed="false">31 days</button></div>
+<button type="button" data-frame="week" aria-pressed="true">Week</button><button type="button" data-frame="cycle" aria-pressed="false">Cycle</button>
+<button type="button" data-frame="month" aria-pressed="false">Month</button><button type="button" data-frame="days31" aria-pressed="false">31 days</button></div>
 <p class="note" id="insightLabel">Last 7 days</p>
 <div class="tiles"><div class="tile"><span>Money in</span><b id="insightIn">£320.00</b></div>
 <div class="tile"><span>Money out</span><b id="insightOut">£286.40</b></div><div class="tile"><span>Net</span><b id="insightNet">+£33.60</b></div></div>
-<p id="insightSentence" aria-live="polite">You kept £33.60 more than you spent this week.</p><p class="note" id="insightEvidence">Evidence: £320.00 in, £286.40 out. Next step: keep groceries pace and Friday rent stays covered.</p></article>
+<p id="insightSentence" aria-live="polite">You kept £33.60 more than you spent this week.</p><p class="note" id="insightNext"></p><p class="note" id="insightEvidence">Evidence: £320.00 in, £286.40 out. Next step: keep groceries pace and Friday rent stays covered.</p></article>
 <article class="card" data-card="Where it went"><h2>Where it went</h2>
 <div class="donut" id="insightDonut" role="img" aria-label="Category donut"><i id="donutCentre">£286</i></div>
 <div id="insightLegend" class="list"></div></article>
@@ -427,14 +465,14 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(sa
 <svg class="waveChart" id="insightWave" viewBox="0 0 320 100" preserveAspectRatio="none" role="img" aria-label="Wave insight chart">
 <defs><linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#f472b6" stop-opacity=".12"/></linearGradient></defs>
 <path class="waveArea" id="waveArea" d=""/><path class="waveLine" id="waveLine" d=""/><circle class="waveDot" id="waveDot" r="5" cx="320" cy="40"/></svg>
-<div class="chart" id="insightChart" aria-label="Spending pattern chart"></div>
+<div class="chart" id="insightChart" role="img" aria-label="Spending pattern bar chart"></div>
 <p class="note">Calendar month so far differs from Last 31 days (rolling).</p></article>
 </div></section>
 
 <section class="page" id="page-feed" data-page="feed" role="region" aria-labelledby="title-feed" hidden>
 <h2 class="pagetitle" id="title-feed" tabindex="-1">Feed</h2><div class="grid">
-<article class="card span2" data-card="Feed"><h2>Transactions</h2>
-<div class="seg" style="margin:8px 0"><button data-feed-filter="all" aria-pressed="true">All</button><button data-feed-filter="debit" aria-pressed="false">Debits</button><button data-feed-filter="credit" aria-pressed="false">Credits</button></div>
+<article class="card span2" data-card="Transactions"><h2>Transactions</h2>
+<div class="seg" style="margin:8px 0"><button type="button" data-feed-filter="all" aria-pressed="true">All</button><button type="button" data-feed-filter="debit" aria-pressed="false">Debits</button><button type="button" data-feed-filter="credit" aria-pressed="false">Credits</button></div>
 <div class="list" id="feedList"></div><p class="note" id="feedStatus" aria-live="polite"></p></article>
 <article class="card span2" data-card="Receipts"><h2>Receipts</h2>
 <div class="row"><span>Supermarket receipt</span><span class="tag">fictional</span></div>
@@ -446,19 +484,19 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(sa
 <section class="page" id="page-emergency" data-page="emergency" role="region" aria-labelledby="title-emergency" hidden>
 <h2 class="pagetitle" id="title-emergency" tabindex="-1">Emergency plan</h2><div class="grid">
 <article class="card span2" data-card="Essentials Mode"><h2>Essentials Mode</h2><p class="note">Prepared calmly, ready in one tap. Preview first — nothing changes until you confirm, and every pause can be undone.</p><div class="actions"><button class="primary" type="button" id="essentialsToggle" aria-pressed="false" aria-controls="essentialsLayers">Preview Essentials Mode</button></div><p class="note" id="essentialsStatus" aria-live="polite">You have time: next priority bill is Friday.</p><div id="essentialsLayers" hidden><div class="layer"><h3>Keep Lights On</h3><p class="note">Rent, council tax, energy and food stay protected first.</p></div><div class="layer"><h3>Keep Life Running</h3><p class="note">Phone, transport and insurance trimmed to essentials.</p></div><div class="layer"><h3>Pause Without Regret</h3><p class="note">Streaming and subscriptions pause reversibly, in reverse order when income returns.</p></div></div></article>
-<article class="card" data-card="Runway"><h2>Runway</h2><div class="amount" id="runwayMonths">2.4 months</div><p class="note">Emergency fund covers 2.4 months of essentials. Starter goal £1,000, then 1, 3 and 6 months.</p><div class="bar"><i style="transform:scaleX(.4)"></i></div><p class="note">Break-even essentials: £1,180 a month, fictional.</p></article>
-<article class="card" data-card="What-if"><h2>What if…?</h2><div class="scenarioBtns" role="group" aria-label="Emergency what-if scenarios"><button type="button" data-scenario="one" aria-pressed="true">One income stops</button><button type="button" data-scenario="both" aria-pressed="false">Both stop</button><button type="button" data-scenario="hours" aria-pressed="false">Hours −20%</button><button type="button" data-scenario="surprise" aria-pressed="false">£1,000 surprise</button></div><p id="scenarioResult" aria-live="polite">One income stops: runway 2.4 months, essentials gap £420 a month. Estimate only — live money does not change.</p></article>
+<article class="card" data-card="Runway"><h2>Runway</h2><div class="amount" id="runwayMonths">2.4 months</div><p class="note">Emergency fund £2,832.00 fictional, separate from everyday cash, covers 2.4 months of essentials. Starter goal £1,000, then 1, 3 and 6 months.</p><div class="bar"><i style="transform:scaleX(.4)"></i></div><p class="note">Bar: 2.4 of 6 months goal.</p><p class="note">Break-even essentials: £1,180 a month, fictional.</p></article>
+<article class="card" data-card="What-if"><h2>What if…?</h2><div class="scenarioBtns" role="group" aria-label="Emergency what-if scenarios"><button type="button" data-scenario="one" aria-pressed="true">One income stops</button><button type="button" data-scenario="both" aria-pressed="false">Both stop</button><button type="button" data-scenario="hours" aria-pressed="false">Income halves</button><button type="button" data-scenario="surprise" aria-pressed="false">£1,000 surprise</button></div><p id="scenarioResult" aria-live="polite">One income stops: £420 a month shortfall, £2,832 fund lasts 6.7 months. Estimate only — live money does not change.</p></article>
 <article class="card" data-card="Priority bills"><h2>Priority bills first</h2><div class="list"><div class="item"><span>Rent</span><span class="tag">priority</span></div><div class="item"><span>Council tax</span><span class="tag">priority</span></div><div class="item"><span>Energy</span><span class="tag">priority</span></div><div class="item"><span>Cards and loans</span><span class="tag">contact early</span></div></div><p class="note">Payment holidays are considered by lenders, not automatic. Contact providers before missing a payment; interest and credit-file effects are explained before any agreement.</p></article>
-<article class="card" data-card="First week checklist"><h2>First-week checklist</h2><div class="checkList"><label><input type="checkbox"> Confirm final pay and holiday owed</label><label><input type="checkbox"> Check benefits and insurance</label><label><input type="checkbox"> List bills for the next 8 weeks</label><label><input type="checkbox"> Contact priority providers early</label><label><input type="checkbox"> Agree who calls whom, together</label></div><p class="note">Free help: StepChange, National Debtline, Citizens Advice and MoneyHelper. Breathing Space in England and Wales is arranged through a debt adviser.</p></article>
+<article class="card" data-card="First week checklist"><h2>First-week checklist</h2><div class="checkList"><label><input type="checkbox"> Confirm final pay and holiday owed</label><label><input type="checkbox"> Check benefits and insurance</label><label><input type="checkbox"> List bills for the next 8 weeks</label><label><input type="checkbox"> Contact priority providers early</label><label><input type="checkbox"> Agree who calls whom, together</label></div><div class="bar checkProgress" aria-hidden="true"><i id="emergencyCheckBar" style="transform:scaleX(0)"></i></div><p class="note" id="emergencyCheckStatus" aria-live="polite">0 of 5 done. Next: Confirm final pay and holiday owed.</p><p class="note">Free help: StepChange, National Debtline, Citizens Advice and MoneyHelper. Breathing Space in England and Wales is arranged through a debt adviser.</p></article>
 </div></section>
 
 <section class="page" id="page-settings" data-page="settings" role="region" aria-labelledby="title-settings" hidden>
 <h2 class="pagetitle" id="title-settings" tabindex="-1">Settings</h2><div class="grid">
 <article class="card span2" data-card="Layout mini-map" id="layoutMiniMapCard">
-<div class="cardHead"><h2 id="layoutMiniMapTitle" tabindex="-1">Layout</h2><div class="popwrap"><button class="iconbtn" type="button" id="layoutOptionsToggle" aria-label="Layout options" aria-haspopup="true" aria-expanded="false" aria-controls="layoutOptions">⋯</button>
-<div class="popout layoutOptions" id="layoutOptions" hidden><h3>Layout options</h3>
+<div class="cardHead"><h2 id="layoutMiniMapTitle" tabindex="-1">Layout mini-map</h2><div class="popwrap"><button class="iconbtn" type="button" id="layoutOptionsToggle" aria-label="Layout options" aria-haspopup="menu" aria-expanded="false" aria-controls="layoutOptions">⋯</button>
+<div class="popout layoutOptions" id="layoutOptions" role="menu" aria-label="Layout options menu" hidden><h3>Layout options</h3>
 <p class="menuLabel">Preset</p><div class="menuList">
-<button type="button" data-mini-preset="compact" aria-pressed="false">Compact</button><button type="button" data-mini-preset="dashboard" aria-pressed="false">Dashboard</button><button type="button" data-mini-preset="focus" aria-pressed="false">Focus</button><button type="button" id="miniReset">Reset page</button></div>
+<button type="button" data-mini-preset="compact" aria-pressed="false">Compact cards</button><button type="button" data-mini-preset="dashboard" aria-pressed="false">Dashboard</button><button type="button" data-mini-preset="focus" aria-pressed="false">Hero first</button><button type="button" id="miniReset">Reset page</button></div>
 <p class="menuLabel">Orientation</p><div class="menuList">
 <button type="button" data-mini-orientation="auto" aria-pressed="true">Auto (device)</button><button type="button" data-mini-orientation="portrait" aria-pressed="false">Portrait · 2 columns</button><button type="button" data-mini-orientation="landscape" aria-pressed="false">Landscape · 4 columns</button></div>
 <p class="note" id="miniOrientationNote" aria-live="polite">Device orientation: portrait · mini-map showing portrait, 2 columns.</p></div></div></div>
@@ -469,17 +507,17 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(sa
 <div class="popout tilePopout" id="tilePopout" role="dialog" aria-label="Tile options" hidden>
 <div class="cardHead"><b id="miniSelectedName">Safe today</b><button class="iconbtn" type="button" id="tilePopClose" aria-label="Close tile options">✕</button></div>
 <p class="menuLabel">Width</p><div class="menuSeg" role="group" aria-label="Selected tile width"><button type="button" data-mini-width="1" aria-pressed="false">1</button><button type="button" data-mini-width="2" aria-pressed="true">2</button><button type="button" data-mini-width="full" aria-pressed="false">Full</button></div>
-<p class="menuLabel">Height</p><div class="menuSeg" role="group" aria-label="Selected tile height"><button type="button" data-mini-height="compact" aria-pressed="true">Compact</button><button type="button" data-mini-height="tall" aria-pressed="false">Tall</button></div>
+<p class="menuLabel">Height</p><div class="menuSeg" role="group" aria-label="Selected tile height"><button type="button" data-mini-height="compact" aria-pressed="true">Short</button><button type="button" data-mini-height="tall" aria-pressed="false">Tall</button></div>
 <div class="actions"><button type="button" id="miniToggleHidden">Hide card</button></div>
 <p class="note">Drag the tile itself to move it.</p></div>
 <div class="layoutSaveRow"><button class="ghost" type="button" id="layoutBack">← Back</button><button class="primary" type="button" id="miniSave">Save layout</button></div>
 <p class="note" id="miniLayoutStatus" aria-live="polite">Drag tiles, then Save layout. Back discards unsaved changes.</p></article>
 <article class="card span2" data-card="Settings"><h2>Preferences</h2>
-<div class="toggle"><span><b>Bill reminders</b><br><small>Remind before a bill is due</small></span><button data-setting="Bill reminders" aria-pressed="true" aria-label="Bill reminders: on">Bill reminders: On</button></div>
-<div class="toggle"><span><b>Stale balance warning</b><br><small>Warn if balances are over half a day old</small></span><button data-setting="Stale balance warning" aria-pressed="true" aria-label="Stale balance warning: on">Stale balance warning: On</button></div>
-<div class="toggle"><span><b>Instant feedback</b><br><small>Show Working… please wait on every tap</small></span><button data-setting="Instant feedback" aria-pressed="true" aria-label="Instant feedback: on">Instant feedback: On</button></div>
-<label style="margin-top:9px">Buffer <span id="bufferLabel">10%</span><input type="range" id="bufferRange" min="0" max="30" value="10"></label>
-<label>Stale after (hours) <input type="number" id="staleHours" min="1" max="72" value="12"></label>
+<div class="toggle"><span><b>Bill reminders</b><br><small>Remind before a bill is due</small></span><button type="button" data-setting="Bill reminders" aria-pressed="true" aria-label="Bill reminders: on">Bill reminders: On</button></div>
+<div class="toggle"><span><b>Stale balance warning</b><br><small>Warn if balances are over half a day old</small></span><button type="button" data-setting="Stale balance warning" aria-pressed="true" aria-label="Stale balance warning: on">Stale balance warning: On</button></div>
+<div class="toggle"><span><b>Instant feedback</b><br><small>Show Working… please wait on every tap</small></span><button type="button" data-setting="Instant feedback" aria-pressed="true" aria-label="Instant feedback: on">Instant feedback: On</button></div>
+<label style="margin-top:9px">Buffer kept back <span id="bufferLabel">10% of cash</span><input type="range" id="bufferRange" min="0" max="30" step="1" value="10" aria-describedby="settingsStatus"></label>
+<label>Stale balance warning after (hours) <input type="number" id="staleHours" min="1" max="72" step="1" inputmode="numeric" value="12" aria-describedby="settingsStatus"></label>
 <p class="note" id="settingsStatus" aria-live="polite">Fictional settings, in-page only.</p></article>
 </div></section>
 </main></div>
@@ -499,51 +537,51 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(sa
 <div class="undoToast" id="undoToast" role="status" hidden><span id="undoToastText"></span><button type="button" id="undoToastBtn">Undo</button></div>
 
 <div class="modal" id="waterfallModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="waterfallTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="waterfallTitle">How we got Safe today</h2>
-<div class="waterfall"><div class="row"><span>Cash in bank now</span><b id="wfCash">£842.10</b></div><div class="row"><span>Bills committed this cycle</span><b id="wfCommitted">−£612.40</b></div><div class="row"><span>Buffer kept back</span><b>−£84.21</b></div><div class="row"><span>Pot reserves kept back</span><b id="wfReserve">−£64.00</b></div><div class="row"><span>Pending manual spend</span><b id="wfPending">£0.00</b></div><div class="row total"><span>Safe today</span><b id="wfSafe">£81.49</b></div></div>
+<button type="button" class="closeBtn" data-close-modal aria-label="Close Safe today explanation">✕</button><h2 id="waterfallTitle">How we got Safe today</h2>
+<div class="waterfall"><div class="row"><span>Cash in bank now</span><b id="wfCash">£842.10</b></div><div class="row"><span>Bills committed this cycle</span><b id="wfCommitted">−£612.40</b></div><div class="row"><span>Buffer kept back</span><b id="wfBuffer">−£84.21</b></div><div class="row"><span>Pot reserves kept back</span><b id="wfReserve">−£64.00</b></div><div class="row"><span>Pending manual spend</span><b id="wfPending">£0.00</b></div><div class="row total"><span>Safe today</span><b id="wfSafe">£81.49</b></div></div>
 <p class="note">Bank updated 9:00am. Expected payday money is not counted until it lands. Estimates are labelled, never hidden inside the number.</p></div></div>
 
 <div class="modal" id="logModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="logTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="logTitle">Log spend</h2>
+<button type="button" class="closeBtn" data-close-modal aria-label="Close Log spend">✕</button><h2 id="logTitle">Log spend</h2>
 <div class="form"><p class="note">One flow: logged spend sits as a <b>pending hold</b> until the bank transaction arrives, then reconciles — never counted twice. Receipt optional.</p><label>Merchant<input id="spendMerchant" placeholder="Fictional merchant"></label><div class="form2"><label>Amount (£)<input id="spendAmount" type="number" min="0" step="0.01" placeholder="20.00"></label>
 <label>Category<select id="spendCategory"><option>Groceries</option><option>Fuel</option><option>Everything else</option><option>Bills</option></select></label></div>
 <label>Pot<select id="spendPot"><option value="groceries">Groceries pot — kept back</option><option value="fuel">Fuel pot — track only</option><option value="none">No pot</option></select></label>
 <label class="receiptBtn">📎 Receipt upload<input id="receiptInput" type="file" accept="image/*,.pdf" aria-label="Upload receipt from camera or files"></label>
-<p class="note"><span id="receiptFileName">No receipt chosen.</span> Local preview only — nothing is uploaded.</p><div class="actions"><button type="button" id="receiptRemove" hidden>Remove receipt</button></div>
+<p class="note"><span id="receiptFileName">No receipt chosen.</span> Image or PDF, up to 10 MB. Local preview only — nothing is uploaded.</p><div class="actions"><button type="button" id="receiptRemove" hidden>Remove receipt</button></div>
 <img id="receiptPreview" alt="Receipt preview" hidden style="max-width:100%;border-radius:12px">
-<button class="primary" id="logSpend">Log spend</button>
+<button type="button" class="primary" id="logSpend">Log spend</button>
 <p class="note">Pending manual spend reconciles when the bank transaction arrives — never counted twice, no double count.</p>
 <div class="list" id="pendingList"></div><p class="note" id="logStatus" aria-live="polite"></p></div></div></div>
 
 
 <div class="modal" id="addPotModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="addPotTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="addPotTitle">+ Pot</h2>
-<div class="form"><label>Pot name<input id="newPotName" placeholder="Home repairs"></label>
+<button type="button" class="closeBtn" data-close-modal aria-label="Close Add pot">✕</button><h2 id="addPotTitle">Add pot</h2>
+<div class="form"><label>Pot name<input id="newPotName" placeholder="Home repairs" maxlength="40" required aria-describedby="addPotStatus"></label>
 <label>Emma category<select id="newPotEmmaCategory"><option>Groceries</option><option>Transport</option><option selected>Home</option><option>Fun</option><option>Health</option><option>Other</option></select></label><label>Emma subcategory (optional)<input id="newPotEmmaSubcategory" placeholder="Repairs"></label><p class="note" id="potPullPreview">Preview: Emma Home transactions will pull in automatically. Each transaction counts in one pot only.</p><div><p class="note">Categories</p><div class="chips">
-<button class="chipbtn" data-pot-cat="Groceries" aria-pressed="false">Groceries</button><button class="chipbtn" data-pot-cat="Fuel" aria-pressed="false">Fuel</button>
-<button class="chipbtn" data-pot-cat="Home" aria-pressed="true">Home</button><button class="chipbtn" data-pot-cat="Fun" aria-pressed="false">Fun</button>
-<button class="chipbtn" data-pot-cat="Travel" aria-pressed="false">Travel</button><button class="chipbtn" data-pot-cat="Other" aria-pressed="false">Other</button></div></div>
-<label>Cap (£)<input id="newPotCap" type="number" min="0" step="1" value="100"></label>
-<button class="primary" id="addPot">+ Pot</button><p class="note" id="addPotStatus" aria-live="polite"></p></div></div></div>
+<button type="button" class="chipbtn" data-pot-cat="Groceries" aria-pressed="false">Groceries</button><button type="button" class="chipbtn" data-pot-cat="Fuel" aria-pressed="false">Fuel</button>
+<button type="button" class="chipbtn" data-pot-cat="Home" aria-pressed="true">Home</button><button type="button" class="chipbtn" data-pot-cat="Fun" aria-pressed="false">Fun</button>
+<button type="button" class="chipbtn" data-pot-cat="Travel" aria-pressed="false">Travel</button><button type="button" class="chipbtn" data-pot-cat="Other" aria-pressed="false">Other</button></div></div>
+<label>Cap (£)<input id="newPotCap" type="number" min="1" max="100000" step="1" inputmode="decimal" value="100" required aria-describedby="addPotStatus"></label>
+<button type="button" class="primary" id="addPot">Add pot</button><p class="note" id="addPotStatus" aria-live="polite"></p></div></div></div>
 
 <div class="modal" id="adjustPotModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="adjustPotTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="adjustPotTitle">Adjust pot</h2>
+<button type="button" class="closeBtn" data-close-modal aria-label="Close Adjust pot">✕</button><h2 id="adjustPotTitle">Adjust pot</h2>
 <div class="form"><p class="note">Only this pot changes here; Safe today updates straight away.</p>
 <div class="toggle"><span><b id="adjustBudgetLabel">Budget</b></span><span class="stepper"><button type="button" data-adjust-step="-1000" aria-label="Reduce budget by 10 pounds">− £10</button><b id="adjustBudgetValue">£300.00</b><button type="button" data-adjust-step="1000" aria-label="Increase budget by 10 pounds">+ £10</button></span></div>
 <div class="toggle"><span id="adjustReserveLabel">Reserve</span><button type="button" id="adjustReserve" aria-pressed="false">Reserve: off</button></div>
 <p class="note" id="adjustStatus" aria-live="polite"></p></div></div></div>
 
 <div class="modal" id="addBillModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="addBillTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="addBillTitle">Add bill</h2>
-<div class="form"><label>Bill name<input id="newBillName" placeholder="Water"></label>
-<div class="form2"><label>Amount (£)<input id="newBillAmount" type="number" min="0" step="0.01" placeholder="45.00"></label>
-<label>Due<input id="newBillWhen" placeholder="15th"></label></div>
+<button type="button" class="closeBtn" data-close-modal aria-label="Close Add bill">✕</button><h2 id="addBillTitle">Add bill</h2>
+<div class="form"><label>Bill name<input id="newBillName" placeholder="Water" maxlength="40" required aria-describedby="addBillHelp"></label>
+<div class="form2"><label>Amount (£)<input id="newBillAmount" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal" placeholder="45.00" required aria-describedby="addBillHelp"></label>
+<label>Due<input id="newBillWhen" placeholder="Friday or 15th" maxlength="20" required aria-describedby="addBillHelp"></label></div>
 <div class="form2"><label>Cycle<select id="newBillCycle"><option value="a">Cycle A</option><option value="b">Cycle B</option></select></label>
 <label>Account<select id="newBillAccount"><option value="main">Main account</option><option value="savings">Savings account</option></select></label></div>
-<button class="primary" type="button" id="addBill">Add bill</button><p class="note" id="addBillStatus" aria-live="polite"></p></div></div></div>
+<p class="note" id="addBillHelp">Name, amount and due day needed. Due can be a weekday, a date like 15th, or Monthly.</p><button class="primary" type="button" id="addBill">Add bill</button><p class="note" id="addBillStatus" aria-live="polite"></p></div></div></div>
 
 <div class="modal" id="billModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="billDetailTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="billDetailTitle">Bill detail</h2>
+<button type="button" class="closeBtn" data-close-modal aria-label="Close bill detail">✕</button><h2 id="billDetailTitle">Bill detail</h2>
 <div id="billDetailBody" class="list"></div>
 <div class="actions"><button type="button" id="billDetailPause">Pause</button><button class="primary" type="button" id="billDetailPaid">Mark paid</button></div>
 <p class="note" id="billDetailStatus" aria-live="polite"></p></div></div>
@@ -563,19 +601,18 @@ function springValue(from,to,onUpdate,{stiffness=210,damping=26,mass=1,velocity=
   if(Math.abs(x-to)<.01&&Math.abs(v)<.01){onUpdate(to,0);return}
   onUpdate(x,v);raf=requestAnimationFrame(step)};
  raf=requestAnimationFrame(step);return()=>{done=true;cancelAnimationFrame(raf)}}
-const moneyState=new WeakMap();
 function animateMoney(el,pence,prefix=''){if(!el)return;
- moneyState.set(el,pence);el.textContent=prefix+money(pence)}
+ el.textContent=(pence<0?'':prefix)+money(pence)}
 function animateBar(el,fraction){if(el)el.style.transform=`scaleX(${Math.max(0,Math.min(1,fraction))})`}
 /* Instant feedback: shimmer + Working label immediately, work next frame,
    never an artificial wait before the action happens. */
+let instantFeedback=true;
 function busy(btn,fn){if(!btn){fn();return}
  if(btn.dataset.busy==='true')return;btn.dataset.busy='true';
- const old=btn.innerHTML;btn.classList.add('busyShimmer');btn.setAttribute('aria-busy','true');
- btn.textContent='Working… please wait';btn.disabled=true;
- requestAnimationFrame(()=>{try{fn(btn)}finally{requestAnimationFrame(()=>{
+ const old=btn.innerHTML,wasFocused=document.activeElement===btn;if(instantFeedback){btn.classList.add('busyShimmer');btn.textContent='Working… please wait'}btn.setAttribute('aria-busy','true');btn.disabled=true;
+ requestAnimationFrame(()=>{try{fn(btn)}catch(err){status('Something went wrong — check before retrying.')}finally{requestAnimationFrame(()=>{
   if(btn.textContent==='Working… please wait')btn.innerHTML=old;
-  btn.disabled=false;btn.dataset.busy='false';btn.classList.remove('busyShimmer');btn.removeAttribute('aria-busy')})}})}
+  btn.disabled=false;if(wasFocused&&document.activeElement===document.body)btn.focus({preventScroll:true});btn.dataset.busy='false';btn.classList.remove('busyShimmer');btn.removeAttribute('aria-busy')})}})}
 /* Ripple + press on every button, delegated once for the whole app. */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||reducedMotion.matches)return;
  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,span=document.createElement('span');
@@ -603,21 +640,22 @@ let moreCloseTimer=0;function closeMore(refocus=false){const sheet=$('#moreSheet
  if(reducedMotion.matches)sheet.hidden=true;
  else{sheet.classList.add('closing');clearTimeout(moreCloseTimer);moreCloseTimer=setTimeout(()=>{sheet.hidden=true;sheet.classList.remove('closing')},240)}
  if(refocus)$('#moreToggle').focus()}
-function openMore(){const sheet=$('#moreSheet');clearTimeout(moreCloseTimer);sheet.classList.remove('closing');sheet.hidden=false;
+function closeAllPopovers(except){if(except!=='more')closeMore();if(except!=='theme')closeThemePanel(false);if(except!=='layout')closeLayoutOptions();if(except!=='pot')closePotToolsMenu()}
+function openMore(){closeAllPopovers('more');const sheet=$('#moreSheet');clearTimeout(moreCloseTimer);sheet.classList.remove('closing');sheet.hidden=false;
  $('#moreToggle').setAttribute('aria-expanded','true');
- const cur=sheet.querySelector('[aria-current="page"]')||sheet.querySelector('button');if(cur)cur.focus()}
+ const cur=sheet.querySelector('[aria-current="page"]')||sheet.querySelector('button');if(cur){cur.focus({preventScroll:true});cur.scrollIntoView({block:'nearest'})}}
 function updatePillNav(key){const morePages=['insights','feed','emergency','settings'];
  $$('.pillBottomNav [data-pill-page]').forEach(b=>{
   if(b.dataset.pillPage===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $$('#moreSheet [data-pill-page]').forEach(b=>{
   if(b.dataset.pillPage===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const more=$('#moreToggle');
- if(morePages.includes(key))more.setAttribute('aria-current','page');else more.removeAttribute('aria-current')}
-function showPage(key,keepSearch=false){if(key===currentPage&&!$('#page-'+key).hidden){closeMore();window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});return}
+ more.classList.toggle('currentPage',morePages.includes(key))}
+function showPage(key,keepSearch=false){if(!pageSubs[key])return;if(key===currentPage&&!$('#page-'+key).hidden){closeMore();window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});return}
  currentPage=key;if(key!=='settings')lastContentPage=key;const token=++pageSwapToken;
  const activePage=$('#page-'+key),leaving=$$('.page').filter(pg=>!pg.hidden&&pg!==activePage);
  const swap=()=>{if(token!==pageSwapToken)return;
-  leaving.forEach(pg=>{pg.hidden=true;pg.classList.remove('pageExit','pageEnter')});
+  leaving.forEach(pg=>{pg.hidden=true;pg.classList.remove('pageExit','pageEnter')});activePage.classList.remove('pageExit');
   if(activePage){activePage.hidden=false;
    [...activePage.querySelectorAll('.card')].forEach((c,i)=>c.style.setProperty('--i',i));
    activePage.classList.remove('pageEnter');requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -628,10 +666,16 @@ function showPage(key,keepSearch=false){if(key===currentPage&&!$('#page-'+key).h
  window.scrollTo({top:0,behavior:'auto'});
  const title=$('#title-'+key);if(title)title.focus({preventScroll:true});
  status(pageSubs[key]+' open. Log-spend entries, pot changes, theme kept.');
- document.title='Premium v22 — '+pageSubs[key]+' · Household Treasury mockup';
+ document.title='Premium v24 — '+pageSubs[key]+' · Household Treasury mockup';
  if(key==='overview'&&typeof syncCheckin==='function')syncCheckin()}
 $$('[data-pill-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.pillPage));
 $('#moreToggle').onclick=e=>{e.stopPropagation();$('#moreSheet').hidden?openMore():closeMore(true)};
+$('#moreSheet').addEventListener('keydown',e=>{const items=$$('#moreSheet button');
+ const i=items.indexOf(document.activeElement);if(i<0)return;
+ if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
+ if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+ if(e.key==='Home'){e.preventDefault();items[0].focus()}
+ if(e.key==='End'){e.preventDefault();items[items.length-1].focus()}});
 $$('[data-card-link]').forEach(card=>{
  const go=()=>showPage(card.dataset.cardLink);
  card.addEventListener('click',go);
@@ -642,7 +686,7 @@ function closeSearch(refocus=true,clearQuery=true){const bar=$('#topbar'),wasOpe
  btn.innerHTML='<span aria-hidden="true">⌕</span><span class="headerBtnLabel">Search</span>';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','Search bills and feed');
  if(clearQuery&&$('#globalSearch').value)clearSearch(wasOpen);
  if(refocus&&wasOpen)btn.focus()}
-function clearSearch(announce=true){const input=$('#globalSearch');input.value='';$('#searchClear').hidden=true;
+function clearSearch(announce=true){const input=$('#globalSearch');input.value='';$('#topbar').classList.remove('search-active');$('#searchClear').hidden=true;
  if(typeof renderBills==='function')renderBills();if(typeof renderFeed==='function')renderFeed();
  if(announce)status('Search cleared. All bills and feed items shown.')}
 $('#searchToggle').onclick=e=>{e.stopPropagation();const bar=$('#topbar'),btn=e.currentTarget;
@@ -657,12 +701,16 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('#layoutOptions,#layoutOptionsToggle'))closeLayoutOptions();
  if(!e.target.closest('#potToolsMenu,#potToolsToggle'))closePotToolsMenu()});
 /* One undo toast, reused by Save layout and Add bill. */
-let undoAction=null,undoTimer=0;
-function showUndoToast(message,fn){undoAction=fn;$('#undoToastText').textContent=message;
- const toast=$('#undoToast');toast.hidden=false;clearTimeout(undoTimer);
- undoTimer=setTimeout(()=>{toast.hidden=true;undoAction=null},7000)}
-$('#undoToastBtn').onclick=()=>{const fn=undoAction;undoAction=null;clearTimeout(undoTimer);
- $('#undoToast').hidden=true;if(fn)fn()};
+let undoAction=null,undoTimer=0;const undoQueue=[];
+function armUndoTimer(){clearTimeout(undoTimer);undoTimer=setTimeout(nextUndoToast,10000)}
+function showUndoToast(message,fn){if(undoAction){undoQueue.push([message,fn]);return}
+ undoAction=fn;
+$('#undoToastText').textContent=message;$('#undoToastBtn').setAttribute('aria-label','Undo: '+message);$('#undoToast').hidden=false;armUndoTimer()}
+function nextUndoToast(){undoAction=null;const next=undoQueue.shift();
+ if(next){showUndoToast(next[0],next[1])}else $('#undoToast').hidden=true}
+$('#undoToastBtn').onclick=()=>{const fn=undoAction;clearTimeout(undoTimer);if(fn)fn();nextUndoToast()};
+['mouseenter','focusin'].forEach(ev=>$('#undoToast').addEventListener(ev,()=>clearTimeout(undoTimer)));
+['mouseleave','focusout'].forEach(ev=>$('#undoToast').addEventListener(ev,()=>{if(undoAction)armUndoTimer()}));
 /* Card sizes are set only by the Settings layout mini-map. */
 function applySize(card){card.classList.remove('span2','span4','w1','w2','wfull','hcompact','htall');
  card.classList.add(card.dataset.w==='full'?'wfull':'w'+card.dataset.w,card.dataset.h==='tall'?'htall':'hcompact')}
@@ -676,8 +724,8 @@ $$('.card').forEach(card=>{card.dataset.w=card.classList.contains('span2')?'2':'
 const layoutPageKeys=['overview','bills','pots','insights','feed','emergency','settings'];
 const defaultLayoutSpecs={
  overview:{
-  portrait:[['Safe today','full','compact'],['Key figures','full','compact'],['Needs your decision','full','compact'],['Up Next','full','compact'],['Cash Flow and Runway','1','compact'],['Velocity and Top Merchants','1','compact'],['Vault Accounts','1','compact']],
-  landscape:[['Safe today','2','compact'],['Key figures','2','compact'],['Needs your decision','2','compact'],['Up Next','2','compact'],['Cash Flow and Runway','1','compact'],['Velocity and Top Merchants','1','compact'],['Vault Accounts','1','compact']]},
+  portrait:[['Safe today','full','compact'],['Needs your decision','full','compact'],['Up Next','full','compact'],['Key figures','full','compact'],['Cash Flow and Runway','1','compact'],['Velocity and Top Merchants','1','compact'],['Vault Accounts','1','compact']],
+  landscape:[['Safe today','2','compact'],['Needs your decision','2','compact'],['Up Next','2','compact'],['Key figures','2','compact'],['Cash Flow and Runway','1','compact'],['Velocity and Top Merchants','1','compact'],['Vault Accounts','1','compact']]},
  bills:{
   portrait:[['Bills calendar','full','compact'],["What's committed",'full','compact'],['Already paid','1','compact'],['Coming in','1','compact'],['Paused','full','compact'],['Filter bills','full','compact']],
   landscape:[['Bills calendar','2','compact'],["What's committed",'2','compact'],['Already paid','1','compact'],['Coming in','1','compact'],['Paused','2','compact'],['Filter bills','2','compact']]},
@@ -685,11 +733,11 @@ const defaultLayoutSpecs={
   portrait:[['Fuel pot','full','compact'],['Groceries pot','full','compact'],['Pot tools','full','compact']],
   landscape:[['Fuel pot','2','compact'],['Groceries pot','2','compact'],['Pot tools','2','compact']]},
  insights:{
-  portrait:[['Insights','full','compact'],['Where it went','1','compact'],['Spending pattern','1','compact']],
-  landscape:[['Insights','2','compact'],['Where it went','1','compact'],['Spending pattern','1','compact']]},
+  portrait:[['Money in and out','full','compact'],['Where it went','1','compact'],['Spending pattern','1','compact']],
+  landscape:[['Money in and out','2','compact'],['Where it went','1','compact'],['Spending pattern','1','compact']]},
  feed:{
-  portrait:[['Feed','full','compact'],['Receipts','full','compact']],
-  landscape:[['Feed','2','compact'],['Receipts','2','compact']]},
+  portrait:[['Transactions','full','compact'],['Receipts','full','compact']],
+  landscape:[['Transactions','2','compact'],['Receipts','2','compact']]},
  emergency:{
   portrait:[['Essentials Mode','full','compact'],['Runway','full','compact'],['What-if','full','compact'],['Priority bills','full','compact'],['First week checklist','full','compact']],
   landscape:[['Essentials Mode','2','compact'],['Runway','1','compact'],['What-if','1','compact'],['Priority bills','1','compact'],['First week checklist','1','compact']]},
@@ -707,10 +755,15 @@ function defaultLayoutSnapshot(key,orientation){
   if(c&&!used.has(c)){used.add(c);items.push({c,w,h,hidden:false})}});
  cards.forEach(c=>{if(!used.has(c))items.push({c,w:c.dataset.w||'1',h:c.dataset.h||'compact',hidden:c.hidden})});
  return items}
-function snapshotPageLayout(key){return cardsForPage(key).map(c=>({c,w:c.dataset.w||'1',h:c.dataset.h||'compact',hidden:c.hidden}))}
+function snapshotPageLayout(key){return cardsForPage(key).map(c=>({c,w:c.dataset.w||'1',h:c.dataset.h||'compact',hidden:c.dataset.layoutHidden==='true'}))}
 function applyLayoutSnapshot(key,items){const grid=miniGridFor(key);if(!grid)return;
- items.forEach(item=>{grid.appendChild(item.c);item.c.hidden=item.hidden;setSize(item.c,item.w,item.h,false)})}
+ items.forEach(item=>{grid.appendChild(item.c);item.c.dataset.layoutHidden=String(!!item.hidden);item.c.hidden=!!item.hidden;setSize(item.c,item.w,item.h,false)});applyVisibilityOverrides()}
 const appliedLayouts={portrait:{},landscape:{}};
+function applyVisibilityOverrides(){
+ const expanded=$('#showMoreOverview')?.getAttribute('aria-expanded')==='true';
+ const focus=document.body.classList.contains('focusMode');
+ $$('#overviewGrid [data-secondary="true"]').forEach(c=>{if(c.dataset.layoutHidden!=='true')c.hidden=focus||!expanded});
+ $$('#potCard-fuel,#potCard-groceries').forEach(c=>{if(c.dataset.layoutHidden!=='true')c.hidden=c.dataset.potHidden==='true'})}
 layoutPageKeys.forEach(key=>{appliedLayouts.portrait[key]=defaultLayoutSnapshot(key,'portrait');
  appliedLayouts.landscape[key]=defaultLayoutSnapshot(key,'landscape');
  applyLayoutSnapshot(key,appliedLayouts[deviceOrientation][key])});
@@ -782,7 +835,7 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
   if(j===null||j<0||j>=draft.length)return;e.preventDefault();
   [draft[i],draft[j]]=[draft[j],draft[i]];miniSelectedCard=item.c;markMiniDirty((item.c.dataset.card||'Card')+' moved in the mini-map.');
   const next=$$('.miniTile')[j];if(next)next.focus()});
- tile.addEventListener('pointerdown',e=>{if(e.button>0)return;
+ tile.addEventListener('pointerdown',e=>{if(e.button>0||ds)return;
   try{tile.setPointerCapture(e.pointerId)}catch(_){}
   selectMiniItem(item,false);
   const resizing=!!e.target.closest('.miniResize');
@@ -845,10 +898,6 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
  function miniCancel(e){if(!ds||e.pointerId!==ds.pointerId)return;const state=ds;ds=null;cleanupMiniDrag();
   if(state.resizing){item.w=state.startW;item.h=state.startH}
   renderMiniMap();miniStatus('Mini-map drag cancelled. Draft unchanged by that drag.')}}
-function moveMiniSelected(dir){const draft=ensureMiniDraft(miniPage),item=miniSelectedItem();if(!item)return;
- const i=draft.indexOf(item),j=i+dir;if(j<0||j>=draft.length){miniStatus((item.c.dataset.card||'Card')+' is already at the '+(dir<0?'start':'end')+'.');return}
- [draft[i],draft[j]]=[draft[j],draft[i]];miniSelectedCard=item.c;
- markMiniDirty((item.c.dataset.card||'Card')+' moved '+(dir<0?'up':'down')+' in the mini-map.')}
 function applyMiniLayout(){const orientation=effectiveMiniOrientation(),draft=ensureMiniDraft(miniPage);
  appliedLayouts[orientation][miniPage]=cloneLayoutItems(draft);
  miniDirty[miniDraftKey()]=false;miniSavedKeys.add(miniDraftKey());
@@ -897,13 +946,16 @@ $('#miniReset').onclick=()=>{closeLayoutOptions();const orientation=effectiveMin
  miniStatus(miniPageNames[miniPage]+' '+orientation+' mini-map reset to its default: hero cards at the top, '+
   'small cards left first, actions lower. Draft only — Save layout to save this orientation.')};
 function closeTilePopout(){$('#tilePopout').hidden=true}
-function openTilePopout(){updateMiniControls();$('#tilePopout').hidden=false}
-$('#tilePopClose').onclick=closeTilePopout;
+function openTilePopout(){updateMiniControls();
+const pop=$('#tilePopout');pop.hidden=false;
+ requestAnimationFrame(()=>{pop.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'});$('#tilePopClose').focus({preventScroll:true})})}
+$('#tilePopClose').onclick=()=>{closeTilePopout();const t=document.querySelector('.miniTile.selected');if(t)t.focus()};
 function closeLayoutOptions(){const menu=$('#layoutOptions');if(!menu||menu.hidden)return;
  menu.hidden=true;$('#layoutOptionsToggle').setAttribute('aria-expanded','false')}
-$('#layoutOptionsToggle').onclick=e=>{e.stopPropagation();const menu=$('#layoutOptions');
+$('#layoutOptionsToggle').onclick=e=>{e.stopPropagation();closeAllPopovers('layout');const menu=$('#layoutOptions');
  menu.hidden=!menu.hidden;e.currentTarget.setAttribute('aria-expanded',String(!menu.hidden))};
-function saveMiniLayout(){const orientation=effectiveMiniOrientation(),page=miniPage;
+function saveMiniLayout(){if(!miniDirty[miniDraftKey()]){miniStatus('No layout changes to save. Drag a tile first.');return}
+ const orientation=effectiveMiniOrientation(),page=miniPage;
  const previous=cloneLayoutItems(appliedLayouts[orientation][page]||defaultLayoutSnapshot(page,orientation));
  applyMiniLayout();closeTilePopout();closeLayoutOptions();
  if(orientation===deviceOrientation)showPage(page);
@@ -913,13 +965,16 @@ function saveMiniLayout(){const orientation=effectiveMiniOrientation(),page=mini
   if(orientation===deviceOrientation){applyLayoutSnapshot(page,previous);
    miniDrafts[miniDraftKey(page,orientation)]=snapshotPageLayout(page)}
   else miniDrafts[miniDraftKey(page,orientation)]=cloneLayoutItems(previous);
-  miniDirty[miniDraftKey(page,orientation)]=false;renderMiniMap();
+  miniDirty[miniDraftKey(page,orientation)]=false;miniSavedKeys.delete(miniDraftKey(page,orientation));
+  if(miniPage===page&&effectiveMiniOrientation()===orientation){renderMiniMap();updateMiniControls();
+   miniStatus(miniPageNames[page]+' layout save undone. Mini-map matches the page again; Save layout is ready for new changes.')}
   status(miniPageNames[page]+' layout save undone.')})}
 $('#miniSave').onclick=saveMiniLayout;
 $('#layoutBack').onclick=()=>{const wasDirty=miniDirty[miniDraftKey()];
  ensureMiniDraft(miniPage,true);miniPreset=null;closeTilePopout();closeLayoutOptions();renderMiniMap();
+ const others=Object.keys(miniDirty).filter(k=>miniDirty[k]).length;
  showPage(lastContentPage||'overview');
- status(wasDirty?'Unsaved layout changes discarded.':'Back from Layout.')};
+ status((wasDirty?'Unsaved changes on this page discarded.':'Back from Layout.')+(others?' '+others+' other layout draft'+(others===1?'':'s')+' still unsaved in Settings.':''))};
 renderMiniMap();
 /* Auto-switch on rotate: keep the layout you left, apply the saved/default
    layout for the orientation you turned to. Preview drafts stay separate. */
@@ -938,17 +993,26 @@ if(orientationQuery.addEventListener)orientationQuery.addEventListener('change',
 addEventListener('orientationchange',()=>setTimeout(handleOrientationChange,60));
 /* Modals */
 let lastFocus=null;
-function openModal(id){lastFocus=document.activeElement;const m=$('#'+id);
+function openModal(id){const m=$('#'+id);if(!m)return;lastFocus=document.activeElement;
  clearTimeout(m._closeTimer);m.classList.remove('closing');m.hidden=false;
- const f=m.querySelector('input,select,button:not(.closeBtn)');if(f)f.focus()}
+ const f=m.querySelector('input,select')||m.querySelector('.closeBtn');if(f)f.focus()}
 function closeModals(){$$('.modal:not([hidden])').forEach(m=>{
   if(reducedMotion.matches){m.hidden=true;return}
   m.classList.add('closing');clearTimeout(m._closeTimer);m._closeTimer=setTimeout(()=>{m.hidden=true;m.classList.remove('closing')},300)});
- if(lastFocus)lastFocus.focus()}
+ if(lastFocus&&lastFocus.isConnected&&lastFocus.offsetParent!==null)lastFocus.focus();else{const t=$('#title-'+currentPage);if(t)t.focus({preventScroll:true})}}
 $$('[data-open-modal]').forEach(b=>b.onclick=()=>busy(b,()=>openModal(b.dataset.openModal)));
 $$('[data-close-modal]').forEach(b=>b.onclick=closeModals);
+[['logModal','logSpend'],['addBillModal','addBill'],['addPotModal','addPot']].forEach(([m,b])=>{
+ $('#'+m).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();$('#'+b).click()}})});
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab'){const open=$$('.modal:not([hidden]) .modalbox')[0];
+  if(open){const f=[...open.querySelectorAll('button,input,select,[tabindex]')].filter(el=>!el.disabled&&el.offsetParent!==null);
+   if(f.length){const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    else if(!open.contains(document.activeElement)){e.preventDefault();first.focus()}}return}}
+ if(e.key!=='Escape')return;
  if($$('.modal:not([hidden])').length){closeModals();return}
  if(!$('#themePanel').hidden){closeThemePanel(true);return}
  if(!$('#moreSheet').hidden){closeMore(true);return}
@@ -959,7 +1023,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
 /* Themes + Mix & Match */
 const themes=[['midnight-aurora','Midnight Aurora','linear-gradient(145deg,#38bdf8,#070b18)'],['airy-dawn','Airy Dawn','linear-gradient(145deg,#eef6ff,#f9a8d4 55%,#fde68a)'],['arctic-aurora','Arctic Aurora','linear-gradient(145deg,#fff,#7dd3fc)'],['obsidian-gold','Obsidian Gold','linear-gradient(145deg,#d4af37,#0c0a07)'],['ivory-gold','Ivory Gold','linear-gradient(145deg,#fff8e7,#d4af37)'],['emerald-vault','Emerald Vault','linear-gradient(145deg,#34d399,#04150f)'],['mint-ledger','Mint Ledger','linear-gradient(145deg,#ecfdf5,#34d399)'],['rose-velvet','Rose Velvet','linear-gradient(145deg,#f472b6,#1d0714)'],['blush-quartz','Blush Quartz','linear-gradient(145deg,#fdf2f5,#f472b6)'],['sunset-ember','Sunset Ember','linear-gradient(145deg,#fb923c,#f43f5e)'],['apricot-day','Apricot Day','linear-gradient(145deg,#fff7ed,#fb923c)']];
 $('#themeList').innerHTML=themes.map(([k,n,g],i)=>`<button type="button" class="themebtn" data-theme="${k}" aria-pressed="${i===0}"><span class="swatch" style="background:${g}"></span>${n}<span class="tick">✓</span></button>`).join('');
-let themeCloseTimer=0;function openThemePanel(){clearTimeout(themeCloseTimer);$('#themePanel').classList.remove('closing');$('#themePanel').hidden=false;$('#themeToggle').setAttribute('aria-expanded','true');
+let themeCloseTimer=0;function openThemePanel(){closeAllPopovers('theme');clearTimeout(themeCloseTimer);$('#themePanel').classList.remove('closing');$('#themePanel').hidden=false;$('#themeToggle').setAttribute('aria-expanded','true');
  const cur=$('.themebtn[aria-pressed="true"]');if(cur)cur.focus()}
 function closeThemePanel(refocus){const p=$('#themePanel');if(p.hidden)return;
  $('#themeToggle').setAttribute('aria-expanded','false');
@@ -969,50 +1033,56 @@ function closeThemePanel(refocus){const p=$('#themePanel');if(p.hidden)return;
 $('#themeToggle').onclick=e=>{e.stopPropagation();$('#themePanel').hidden?openThemePanel():closeThemePanel(true)};
 $$('.themebtn').forEach(b=>b.onclick=()=>{document.documentElement.setAttribute('data-theme',b.dataset.theme);
  $$('.themebtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ document.documentElement.style.removeProperty('--mix-accent');
+ document.documentElement.style.removeProperty('--glass');document.documentElement.style.removeProperty('--blur');
+ const themeHues={'midnight-aurora':199,'airy-dawn':199,'arctic-aurora':199,'obsidian-gold':43,'ivory-gold':43,'emerald-vault':160,'mint-ledger':160,'rose-velvet':330,'blush-quartz':330,'sunset-ember':24,'apricot-day':24};
+ $('#mixAccent').value=themeHues[b.dataset.theme]??199;$('#mixGlass').value=16;$('#mixBlur').value=18;
  const name=b.textContent.replace('✓','').trim();$('#themeToggleLabel').textContent='Theme';$('#themeToggle').setAttribute('aria-label','Theme: '+name);
- $('#themeStatus').textContent='Theme: '+name+' ✓';status('Theme: '+name);closeThemePanel(true)});
+ $('#themeStatus').textContent='Theme: '+name+' ✓ Mix & Match reset to this theme.';status('Theme: '+name);closeThemePanel(true)});
 function mixChanged(){const h=$('#mixAccent').value,g=$('#mixGlass').value,bl=$('#mixBlur').value;
  document.documentElement.style.setProperty('--mix-accent',`hsl(${h} 85% 55%)`);
  document.documentElement.style.setProperty('--glass',g+'%');document.documentElement.style.setProperty('--blur',bl+'px');
 $('#themeStatus').textContent='Mix & Match updated.'}
 ['mixAccent','mixGlass','mixBlur'].forEach(id=>$('#'+id).addEventListener('input',mixChanged));
 /* Money state, fictional pence */
-let tight=false,pendingSpend=[];
+let tight=false,pendingSpend=[],bufferPct=10,cashAdjustment=0;
 const pots={fuel:{budget:30000,spent:18000,reserve:false},groceries:{budget:44000,spent:37600,reserve:true}};
 let selectedPot='fuel';const potNames={fuel:'Fuel',groceries:'Groceries'};
 let potHistory=[];const snapshotPots=()=>JSON.parse(JSON.stringify(pots));
 function reserveTotal(){let r=0;for(const k in pots){if(!pots[k].reserve)continue;
  const pend=pendingSpend.filter(x=>x.pot===k).reduce((a,x)=>a+x.amount,0);
  r+=Math.max(pots[k].budget-pots[k].spent-pend,0)}return r}
-function renderMoney(){const cash=tight?41210:84210,pending=pendingSpend.reduce((a,x)=>a+x.amount,0),reserve=reserveTotal();
- const committed=window.__pendingBillsPence??61240,safe=cash-committed-8421-reserve-pending;
+function renderMoney(){const cash=(tight?41210:84210)+cashAdjustment,pending=pendingSpend.reduce((a,x)=>a+x.amount,0),reserve=reserveTotal();
+ const committed=window.__pendingBillsPence??61240,buffer=Math.round(84210*bufferPct/100),safe=cash-committed-buffer-reserve-pending;
  const el=$('#safeAmount');animateMoney(el,safe);el.className='amount '+(safe<0?'neg':'');
  animateMoney($('#sideCash'),cash);animateMoney($('#tileCashValue'),cash-pending);
  $('#sideCommitted').textContent='−'+money(committed).replace('−','');$('#tileCommitted').textContent=money(committed);
- $('#breakdownText').textContent='Breakdown: '+money(cash)+' − '+money(committed)+' − £84.21 − '+money(reserve)+(pending?' − '+money(pending)+' pending':'')+' = '+money(safe);
- $('#tileCashNote').textContent=pending?'After pending spend':'73% of cash main';
+ $('#breakdownText').textContent='Breakdown: '+money(cash)+' − '+money(committed)+' − '+money(buffer)+' − '+money(reserve)+(pending?' − '+money(pending)+' pending':'')+' = '+money(safe);
+ $('#tileCashNote').textContent=pending?'After pending spend':'76% of cash in Main';
  $('#sideReserve').textContent='−'+money(reserve).replace('−','');$('#sidePending').textContent=money(pending);
- $('#safeSubline').textContent=money(safe)+' left this cycle · 12 days to payday · '+(safe<0?'bills need a plan':'bills covered ✓');
- $('#wfCash').textContent=money(cash);$('#wfCommitted').textContent='−'+money(committed).replace('−','');
+ $('#safeSubline').textContent=money(safe)+' left this cycle · about '+money(Math.round(safe/12))+' a day · 12 days to payday · '+(safe<0?'bills need a plan':'bills covered ✓');
+ $('#sideBuffer').textContent='−'+money(buffer).replace('−','');$('#tileBuffer').textContent=money(buffer);$('#tileBufferNote').textContent=bufferPct+'% of cash';$('#wfBuffer').textContent='−'+money(buffer).replace('−','');$('#wfCash').textContent=money(cash);$('#wfCommitted').textContent='−'+money(committed).replace('−','');
  $('#wfReserve').textContent='−'+money(reserve).replace('−','');$('#wfPending').textContent=pending?'−'+money(pending).replace('−',''):'£0.00';
  $('#wfSafe').textContent=money(safe);
- $('#ringFg').style.strokeDashoffset=safe<0?289:74;
+ $('#ringFg').style.strokeDashoffset=289*(1-19/31);
+ $('#vaultMain').textContent=money(tight?21000:64000);$('#vaultSavings').textContent=money(cash-(tight?21000:64000));
+ animateBar($('#vaultMainBar'),(tight?21000:64000)/cash);animateBar($('#vaultSavingsBar'),(cash-(tight?21000:64000))/cash);
  for(const k of['fuel','groceries']){const p=pots[k],pend=pendingSpend.filter(x=>x.pot===k).reduce((a,x)=>a+x.amount,0);
   const spent=p.spent+pend,left=p.budget-spent,pct=Math.min(100,Math.round(spent/p.budget*100));
   $('#'+k+'Budget').textContent=money(p.budget);
   $('#'+k+'Spent').textContent=money(spent);$('#'+k+'Left').textContent=money(left);
   animateBar($('#'+k+'Bar'),pct/100);const g=$('#'+k+'Gauge');g.querySelector('i').textContent=pct+'%';
-  g.setAttribute('aria-label',(k==='fuel'?'Fuel gauge ':'Groceries gauge ')+pct+'%')}
- $('#pendingList').innerHTML=pendingSpend.map((x,i)=>`<div class="item listSwap"><span>Pending hold · ${escText(x.merchant||'Fictional merchant')} · ${escText(x.category)}${x.receipt?' · '+escText(x.receipt):''}</span><span><b>${money(x.amount)}</b> <button data-undo-pending="${i}">Undo</button></span></div>`).join('');
- $$('[data-undo-pending]').forEach(b=>b.onclick=()=>{pendingSpend.splice(+b.dataset.undoPending,1);renderMoney();status('Pending spend undone.')});
- if(typeof renderFeed==='function')renderFeed();
- $('#undoPotAdjust').disabled=!potHistory.length;renderAdjustPot()}
-$('#toggle').onclick=e=>busy(e.target,()=>{tight=!tight;e.target.textContent=tight?'Show normal month':'What if it is a tight month?';renderMoney();status(tight?'Tight month preview: Safe today −£348.51. Tap Show normal month to exit.':'Normal fictional month.')});
+  g.setAttribute('aria-label',(k==='fuel'?'Fuel gauge ':'Groceries gauge ')+pct+'%');
+  g.style.background='conic-gradient(var(--mix-accent) 0 '+pct+'%,color-mix(in srgb,var(--text) 14%,transparent) '+pct+'% 100%)'}
+ $('#pendingList').innerHTML=pendingSpend.map((x,i)=>`<div class="item listSwap"><span>Pending hold · ${escText(x.merchant||'Fictional merchant')} · ${escText(x.category)}${x.receipt?' · '+escText(x.receipt):''}</span><span><b>${money(x.amount)}</b> <button type="button" data-undo-pending="${i}">Undo</button></span></div>`).join('');
+ $$('[data-undo-pending]').forEach(b=>b.onclick=()=>{pendingSpend.splice(+b.dataset.undoPending,1);renderMoney();if(typeof renderFeed==='function')renderFeed();status('Pending spend undone.')});
+ $('#undoPotAdjust').disabled=!potHistory.length;$('#undoPotAdjust').title=potHistory.length?'Undo the last pot change':'Nothing to undo yet — adjust a pot first';renderAdjustPot();return safe}
+$('#toggle').onclick=e=>busy(e.target,()=>{tight=!tight;e.target.textContent=tight?'Show normal month':'What if it is a tight month?';renderMoney();status(tight?'Tight month preview: Safe today '+money(renderMoney())+'. Tap Show normal month to exit.':'Normal fictional month.')});
 /* Swipeable decisions: one at a time, fictional. Right = Mark paid, left = Not yet. */
 const decisions=[
  {q:'Was the £17.40 subscriptions bill paid?',hint:'Due today · still counted until you confirm.'},
- {q:'Was the £34.00 utilities top-up paid?',hint:'Possible payment seen yesterday · fictional.'},
- {q:'Did the £58.00 groceries spend clear?',hint:'From the groceries pot · fictional.'}];
+ {q:'Was the £86.00 electricity bill paid?',hint:'Possible payment seen yesterday · fictional.'},
+ {q:'Did the £42.00 market groceries spend clear?',hint:'From the groceries pot · fictional.'}];
 let decisionIndex=0,decisionAnswering=false;const decisionHistory=[];
 function syncCheckin(){const done=decisionHistory.length,complete=done>=decisions.length,step=$('#stepDecisions'),stepDone=$('#stepDone'),stepSafe=$('#stepSafe');
  if(stepSafe){stepSafe.textContent='✓ Safe today checked';stepSafe.classList.add('done')}
@@ -1032,10 +1102,10 @@ function renderDecisions(){const stack=$('#decisionStack');const stackHeight=sta
  $('#decisionProgress').textContent=decisionIndex<decisions.length?(decisionIndex+1)+' of '+decisions.length:'Done · '+decisions.length+' of '+decisions.length;
  animateBar($('#decisionBarFill'),decisionIndex/decisions.length);
  $('#decisionUndo').hidden=!decisionHistory.length;
- $('#decisionYes').disabled=$('#decisionNo').disabled=decisionIndex>=decisions.length;
+ $('#decisionYes').disabled=$('#decisionNo').disabled=decisionIndex>=decisions.length;$('#decisionYes').title=$('#decisionNo').title=decisionIndex>=decisions.length?'All decisions answered — use Undo or Start again':'Answer this decision';
  if(decisionIndex>=decisions.length){const yes=decisionHistory.filter(x=>x.answer).length;
   stack.innerHTML=`<div class="decisionDone"><div><b>All caught up ✓</b><p class="note">${yes} paid · ${decisions.length-yes} not yet. Nothing else needs a decision.</p><button type="button" id="decisionRestart">Start again</button></div></div>`;
-  syncCheckin();$('#decisionRestart').onclick=()=>{decisionIndex=0;decisionHistory.length=0;renderDecisions();syncCheckin();$('#decisionStatus').textContent='Decisions reset. Swipe right to mark paid, left if not yet.'};
+  syncCheckin();$('#decisionRestart').onclick=()=>{decisionHistory.forEach(h=>{if(h.answer&&window.__decisionEffect)window.__decisionEffect(h.index,-1)});decisionIndex=0;decisionHistory.length=0;renderDecisions();syncCheckin();$('#decisionStatus').textContent='Decisions reset. Swipe right to mark paid, left if not yet.'};
   return}
  for(let i=decisionIndex;i<=decisionIndex;i++){const d=decisions[i],el=document.createElement('div');
   el.className='swipeCard top';el.setAttribute('role','group');
@@ -1046,7 +1116,7 @@ function answerDecision(answer,fromSwipe,velocity=0){if(decisionIndex>=decisions
  decisionAnswering=true;$('#decisionYes').disabled=$('#decisionNo').disabled=true;
  const top=$('#decisionStack .swipeCard.top');let committed=false;
  const commit=()=>{if(committed)return;committed=true;decisionAnswering=false;
-  decisionHistory.push({index:decisionIndex,answer});decisionIndex++;renderDecisions();syncCheckin();
+  decisionHistory.push({index:decisionIndex,answer});if(answer&&window.__decisionEffect)window.__decisionEffect(decisionIndex,1);decisionIndex++;renderDecisions();syncCheckin();
   $('#decisionStatus').textContent='Saved ✓ '+(answer?'Marked paid':'Not yet')+(decisionIndex<decisions.length?' · next decision '+(decisionIndex+1)+' of '+decisions.length+'.':' · all caught up.');
   status('Decision saved. '+(answer?'Marked paid.':'Not yet.'))};
  if(top&&!reducedMotion.matches){top.classList.add('fly');
@@ -1079,45 +1149,50 @@ function attachSwipe(el){let sx=0,sy=0,dx=0,dragging=false,vx=0,lastX=0,lastT=0,
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)}
 $('#decisionYes').onclick=()=>answerDecision(true);
 $('#decisionNo').onclick=()=>answerDecision(false);
-$('#decisionUndo').onclick=()=>{if(decisionAnswering)return;const last=decisionHistory.pop();if(!last)return;decisionIndex=last.index;renderDecisions();syncCheckin();
+$('#decisionUndo').onclick=()=>{if(decisionAnswering)return;const last=decisionHistory.pop();if(!last)return;if(last.answer&&window.__decisionEffect)window.__decisionEffect(last.index,-1);decisionIndex=last.index;renderDecisions();syncCheckin();
  $('#decisionStatus').textContent='Undone. Decision '+(decisionIndex+1)+' of '+decisions.length+' again.';status('Decision undone.')};
 $('#decisionStack').addEventListener('keydown',e=>{if(e.key==='ArrowRight')answerDecision(true);if(e.key==='ArrowLeft')answerDecision(false)});
 renderDecisions();
 /* Log spend + receipt local preview */
 let receiptName='';
 $('#spendCategory').onchange=e=>{$('#spendPot').value=e.target.value==='Groceries'?'groceries':e.target.value==='Fuel'?'fuel':'none'};
+$('#spendPot').onchange=e=>{if(e.target.value==='groceries')$('#spendCategory').value='Groceries';else if(e.target.value==='fuel')$('#spendCategory').value='Fuel'};
 let receiptObjectUrl='';
 function clearReceipt(){receiptName='';$('#receiptInput').value='';
  $('#receiptFileName').textContent='No receipt chosen.';$('#moreReceiptName').textContent='No new receipt chosen';
  const img=$('#receiptPreview');img.hidden=true;img.removeAttribute('src');
  if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=''}
  $('#receiptRemove').hidden=true}
-function handleReceiptFile(f){if(!f)return;receiptName=f.name;
+function handleReceiptFile(f){if(!f)return;
+ const okType=f.type.startsWith('image/')||f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+ if(!okType){$('#logStatus').textContent='That file is not an image or PDF. Choose a receipt photo or PDF.';status('Receipt not added: image or PDF only.');return}
+ if(f.size>10*1024*1024){$('#logStatus').textContent='That receipt is over 10 MB. Choose a smaller photo or PDF.';status('Receipt not added: over 10 MB.');return}
+receiptName=f.name;
  const size=f.size?(' · '+Math.max(1,Math.round(f.size/1024))+' KB'):'';
  $('#receiptFileName').textContent='Receipt ready: '+f.name+size;$('#moreReceiptName').textContent=f.name;
  const img=$('#receiptPreview');
  if(f.type.startsWith('image/')){if(receiptObjectUrl)URL.revokeObjectURL(receiptObjectUrl);
-  receiptObjectUrl=URL.createObjectURL(f);img.src=receiptObjectUrl;img.hidden=false}
- else{img.hidden=true;img.removeAttribute('src')}
+  receiptObjectUrl=URL.createObjectURL(f);img.src=receiptObjectUrl;img.alt='Receipt preview: '+f.name;img.hidden=false}
+ else{img.hidden=true;img.removeAttribute('src');if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=''}}
  $('#receiptRemove').hidden=false;
- $('#logStatus').textContent='Receipt ready locally — nothing is uploaded. It will attach when you log the spend.';
+ $('#logStatus').textContent=(f.type==='application/pdf'||/\.pdf$/i.test(f.name)?'PDF receipt ready locally':'Receipt photo ready locally')+' — nothing is uploaded. It will attach when you log the spend. Remove receipt is below if it is the wrong one.';
  status('Receipt ready: '+f.name)}
 $('#receiptInput').onchange=e=>{handleReceiptFile(e.target.files[0]);e.target.value=''};
 $('#receiptRemove').onclick=()=>{clearReceipt();$('#logStatus').textContent='Receipt removed.';status('Receipt removed.')}
 let logSpendSubmitting=false;
 $('#logSpend').onclick=e=>{if(logSpendSubmitting)return;
  const amt=Math.round(parseFloat($('#spendAmount').value)*100);
- if(!amt||amt<=0){$('#logStatus').textContent='Enter an amount first.';$('#spendAmount').focus();return}
+ if(!Number.isFinite(amt)||amt<=0||amt>10000000){$('#logStatus').textContent='Enter an amount first.';$('#spendAmount').focus();return}
  logSpendSubmitting=true;
  busy(e.target,()=>{const entry={amount:amt,merchant:$('#spendMerchant').value.trim()||'Fictional merchant',category:$('#spendCategory').value,pot:$('#spendPot').value,receipt:receiptName,status:'pending hold'};
-  pendingSpend.push(entry);renderMoney();
+  pendingSpend.push(entry);renderMoney();renderFeed();
   $('#logStatus').textContent='Saved ✓ Pending hold — Safe today, tiles and pots updated.';
   $('#spendAmount').value='';$('#spendMerchant').value='';clearReceipt();
-  closeModals();logSpendSubmitting=false;
+  closeModals();
   status('Saved ✓ '+money(amt)+' logged as a pending hold. Safe today updated.');
   showUndoToast(money(amt)+' pending hold saved. Safe today updated.',()=>{
-   const i=pendingSpend.indexOf(entry);if(i>=0)pendingSpend.splice(i,1);renderMoney();
-   status('Pending hold undone. Safe today updated.')})})};
+   const i=pendingSpend.indexOf(entry);if(i>=0)pendingSpend.splice(i,1);renderMoney();renderFeed();
+   status('Pending hold undone. Safe today updated.')});logSpendSubmitting=false})};
 /* Pots: tap the card itself for details, then adjust that one pot. */
 function renderAdjustPot(){const p=pots[selectedPot];if(!p)return;
  $('#adjustPotTitle').textContent='Adjust '+potNames[selectedPot]+' pot';
@@ -1129,44 +1204,55 @@ function renderAdjustPot(){const p=pots[selectedPot];if(!p)return;
  rb.setAttribute('aria-label',potNames[selectedPot]+' reserve '+(p.reserve?'on':'off'))}
 function closePotToolsMenu(){const menu=$('#potToolsMenu');if(!menu||menu.hidden)return;
  menu.hidden=true;$('#potToolsToggle').setAttribute('aria-expanded','false')}
-$('#potToolsToggle').onclick=e=>{e.stopPropagation();const menu=$('#potToolsMenu');
+$('#potToolsToggle').onclick=e=>{e.stopPropagation();closeAllPopovers('pot');const menu=$('#potToolsMenu');
  menu.hidden=!menu.hidden;e.currentTarget.setAttribute('aria-expanded',String(!menu.hidden))};
-$$('[data-pot-card]').forEach(card=>{
- const open=()=>{const pop=$('#popout-'+card.dataset.potCard);
-  $$('#page-pots .popout[id^="popout-"]').forEach(x=>{if(x!==pop)x.hidden=true});
-  pop.hidden=false;
-  requestAnimationFrame(()=>pop.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'}));
-  $('#potPopStatus').textContent=potNames[card.dataset.potCard]+' pot details open.'};
- card.addEventListener('click',open);
- card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+$$('[data-pot-card]').forEach(btn=>{
+ btn.onclick=()=>{const pop=$('#popout-'+btn.dataset.potCard),opening=pop.hidden;
+  $$('#page-pots .popout[id^="popout-"]').forEach(x=>x.hidden=true);
+  $$('[data-pot-card]').forEach(x=>x.setAttribute('aria-expanded','false'));
+  pop.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));
+  if(opening){requestAnimationFrame(()=>{pop.scrollIntoView({block:'start',behavior:reducedMotion.matches?'auto':'smooth'});const a=pop.querySelector('[data-adjust-pot]');if(a)a.focus({preventScroll:true})});
+   $('#potPopStatus').textContent=potNames[btn.dataset.potCard]+' pot details open.'}}});
 $$('[data-adjust-pot]').forEach(b=>b.onclick=()=>{selectedPot=b.dataset.adjustPot;
  $('#popout-'+selectedPot).hidden=true;renderAdjustPot();openModal('adjustPotModal')});
-$$('[data-adjust-step]').forEach(b=>b.onclick=()=>{potHistory.push(snapshotPots());
- pots[selectedPot].budget=Math.max(1000,pots[selectedPot].budget+ +b.dataset.adjustStep);renderMoney();
+$$('[data-adjust-step]').forEach(b=>b.onclick=()=>{const next=Math.max(1000,pots[selectedPot].budget+ +b.dataset.adjustStep);
+ if(next===pots[selectedPot].budget){$('#adjustStatus').textContent='Budget is already at the £10 minimum.';return}
+ potHistory.push(snapshotPots());pots[selectedPot].budget=next;renderMoney();
  $('#adjustStatus').textContent=potNames[selectedPot]+' budget updated. Safe today and gauges updated straight away.';
  $('#potStatus').textContent='Safe today and gauges updated straight away.'});
-$('#adjustReserve').onclick=()=>{potHistory.push(snapshotPots());
- pots[selectedPot].reserve=!pots[selectedPot].reserve;renderMoney();
- $('#adjustStatus').textContent=potNames[selectedPot]+' reserve '+(pots[selectedPot].reserve?'on':'off')+'.'};
+$('#adjustReserve').onclick=()=>{const before=snapshotPots(),potKey=selectedPot;potHistory.push(before);
+ pots[potKey].reserve=!pots[potKey].reserve;renderMoney();
+ const msg=potNames[potKey]+' reserve '+(pots[potKey].reserve?'on — money is kept back from Safe today.':'off — nothing kept back for this pot.');
+ $('#adjustStatus').textContent=msg;$('#potStatus').textContent=msg;
+ showUndoToast(msg,()=>{Object.assign(pots.fuel,before.fuel);Object.assign(pots.groceries,before.groceries);
+  const hi=potHistory.indexOf(before);if(hi>=0)potHistory.splice(hi,1);
+  renderMoney();$('#adjustStatus').textContent=potNames[potKey]+' reserve change undone.';status(potNames[potKey]+' reserve change undone.')})};
 $('#undoPotAdjust').onclick=()=>{closePotToolsMenu();const s=potHistory.pop();if(!s)return;
  Object.assign(pots.fuel,s.fuel);Object.assign(pots.groceries,s.groceries);renderMoney();status('Pot change undone.')};
 $('#resetPots').onclick=()=>{closePotToolsMenu();potHistory.push(snapshotPots());
  pots.fuel={budget:30000,spent:18000,reserve:false};
- pots.groceries={budget:44000,spent:37600,reserve:true};renderMoney();status('Pots reset.')};
-$$('[data-pot-close]').forEach(b=>b.onclick=()=>{$('#popout-'+b.dataset.potClose).hidden=true});
-$$('[data-pot-hide]').forEach(b=>b.onclick=()=>{$('#potCard-'+b.dataset.potHide).hidden=true;
+ pots.groceries={budget:44000,spent:37600,reserve:true};renderMoney();status('Fuel and Groceries pots reset. Custom and hidden pots unchanged.')};
+$$('[data-pot-close]').forEach(b=>b.onclick=()=>{$('#popout-'+b.dataset.potClose).hidden=true;
+ const btn=document.querySelector('[data-pot-card="'+b.dataset.potClose+'"]');
+ if(btn){btn.setAttribute('aria-expanded','false');btn.focus()}});
+$$('[data-pot-hide]').forEach(b=>b.onclick=()=>{const c=$('#potCard-'+b.dataset.potHide);c.dataset.potHidden='true';c.hidden=true;
  $('#popout-'+b.dataset.potHide).hidden=true;$('#showHiddenPots').hidden=false;
  $('#potPopStatus').textContent='Pot hidden. Show hidden pots is in the pot tools menu.'});
-$('#showHiddenPots').onclick=e=>{closePotToolsMenu();$$('#page-pots .card').forEach(c=>c.hidden=false);
+$('#showHiddenPots').onclick=e=>{closePotToolsMenu();$$('#potCard-fuel,#potCard-groceries').forEach(c=>{c.dataset.potHidden='false';if(c.dataset.layoutHidden!=='true')c.hidden=false});
  e.target.hidden=true};
+const potPreview=()=>{$('#potPullPreview').textContent='Preview: Emma '+$('#newPotEmmaCategory').value+($('#newPotEmmaSubcategory').value?' · '+$('#newPotEmmaSubcategory').value:'')+' transactions will pull in automatically. Each transaction counts in one pot only.'};
 $$('[data-pot-cat]').forEach(b=>b.onclick=()=>{$$('[data-pot-cat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  const map={Groceries:'Groceries',Fuel:'Transport',Home:'Home',Fun:'Fun',Travel:'Other',Other:'Other'};
  $('#newPotEmmaCategory').value=map[b.dataset.potCat]||'Other';potPreview()});
 $('#addPot').onclick=e=>{if(e.target.dataset.busy==='true')return;busy(e.target,()=>{
- const name=$('#newPotName').value.trim()||'Home repairs',cap=Math.max(1,+$('#newPotCap').value||100);
+ const name=$('#newPotName').value.trim(),capRaw=+$('#newPotCap').value,cap=Math.round(capRaw);
+ if(name.length<2){$('#addPotStatus').textContent='Enter a pot name first (at least 2 letters).';$('#newPotName').setAttribute('aria-invalid','true');$('#newPotName').focus();return}
+ if(!Number.isFinite(capRaw)||cap<1||cap>100000){$('#addPotStatus').textContent='Enter a cap between £1 and £100,000.';$('#newPotCap').setAttribute('aria-invalid','true');$('#newPotCap').focus();return}
+ $('#newPotName').removeAttribute('aria-invalid');$('#newPotCap').removeAttribute('aria-invalid');
+ if($$('.card').some(c=>(c.dataset.card||'').toLowerCase()===(name+' pot').toLowerCase())){$('#addPotStatus').textContent='That pot already exists. Pick a different name.';return}
  const emmaCat=$('#newPotEmmaCategory').value,emmaSub=$('#newPotEmmaSubcategory').value.trim();
  const card=document.createElement('article');card.className='card span2 customPotCard';
- card.dataset.card=name+' pot';
+ card.dataset.card=name+' pot';card.dataset.w='full';card.dataset.h='compact';card.dataset.layoutHidden='false';applySize(card);
  const h=document.createElement('h2');h.textContent=name+' pot';
  const note=document.createElement('p');note.className='note';
  note.textContent='Emma category: '+emmaCat+(emmaSub?' · subcategory: '+emmaSub:'')+'. Matching transactions pull in automatically, one pot only.';
@@ -1175,32 +1261,44 @@ $('#addPot').onclick=e=>{if(e.target.dataset.busy==='true')return;busy(e.target,
  const right=document.createElement('b');right.textContent=money(cap*100);
  row.append(left,right);card.append(h,note,row);
  const grid=$('#page-pots .grid');grid.insertBefore(card,grid.querySelector('[data-card="Pot tools"]'));
+ ['portrait','landscape'].forEach(o=>appliedLayouts[o].pots.push({c:card,w:'full',h:'compact',hidden:false}));
+ Object.keys(miniDrafts).filter(k=>k.startsWith('pots:')).forEach(k=>{const d=miniDrafts[k];if(!d.some(i=>i.c===card))d.push({c:card,w:'full',h:'compact',hidden:false})});
  $('#addPotStatus').textContent='Saved ✓ '+name+' pot added.';
  $('#newPotName').value='';closeModals();showPage('pots');
  requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'}));
  status('Saved ✓ '+name+' pot added. Emma '+emmaCat+' transactions will pull in automatically.');
- showUndoToast(name+' pot added.',()=>{card.remove();status(name+' pot removed.')})})};
+ showUndoToast(name+' pot added.',()=>{card.remove();
+   ['portrait','landscape'].forEach(o=>appliedLayouts[o].pots=appliedLayouts[o].pots.filter(i=>i.c!==card));
+   Object.keys(miniDrafts).forEach(k=>miniDrafts[k]=miniDrafts[k].filter(i=>i.c!==card));
+   status(name+' pot removed.')})})};
 </script>
 <script>
 /* Bills */
 let bills=[
  {name:'Home rent',when:'Friday',amount:25000,cycle:'a',account:'main',status:'pending'},
- {name:'Council tax',when:'1st',amount:14500,cycle:'a',account:'main',status:'pending'},
- {name:'Mobile',when:'2nd',amount:2200,cycle:'b',account:'savings',status:'pending'},
+ {name:'Council tax',when:'Monday',amount:14500,cycle:'a',account:'main',status:'pending'},
+ {name:'Mobile',when:'Sunday',amount:2200,cycle:'b',account:'savings',status:'pending'},
  {name:'Electricity',when:'13th',amount:8600,cycle:'a',account:'main',status:'pending'},
  {name:'Insurance',when:'16th',amount:5800,cycle:'b',account:'main',status:'pending'},
  {name:'Broadband',when:'20th',amount:3400,cycle:'b',account:'savings',status:'pending'},
  {name:'Subscriptions',when:'24th',amount:1740,cycle:'a',account:'savings',status:'pending'},
  {name:'Gym membership',when:'Paused',amount:3000,cycle:'b',account:'main',status:'paused'}];
 let selectedBill=null;
-const escHtml=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.__decisionEffect=(i,dir)=>{const map=[['Subscriptions',1740],['Electricity',8600],null];
+ if(i===2){pots.groceries.spent+=4200*dir;cashAdjustment-=4200*dir;renderMoney();return}
+ const [name,amt]=map[i],b=bills.find(x=>x.name===name);if(!b)return;
+ if(dir>0&&b.status!=='cleared'){b._was=b.status;b.status='cleared';cashAdjustment-=amt}
+ if(dir<0&&b.status==='cleared'){b.status=b._was||'pending';cashAdjustment+=amt}
+ renderBills()};
+const billSearchText=b=>(b.name+' '+b.when+' cycle '+b.cycle+' '+b.account+' '+b.status).toLowerCase();
+const escHtml=escText;
 function billRow(b,i){const label=b.status==='cleared'?'paid':b.status;b={...b,name:escHtml(b.name),when:escHtml(b.when)};
  return `<div class="item billitem listSwap tappable" role="button" tabindex="0" data-bill-detail="${i}" aria-label="${b.name}, ${money(b.amount)}, ${label}. Tap for details and actions" data-bill="${b.name}" data-cycle="${b.cycle}" data-account="${b.account}" data-status="${b.status}" data-amount="${b.amount}">
 <span><b>${b.name}</b><br><small>${b.when} · Cycle ${b.cycle.toUpperCase()} · ${b.account}</small></span>
 <span style="text-align:right"><b>${money(b.amount)}</b> <span class="tag" data-bill-status>${label}</span><span class="billChevron" aria-hidden="true">›</span></span></div>`}
 function openBillDetail(i){selectedBill=i;const b=bills[i];if(!b)return;
  $('#billDetailTitle').textContent=b.name;
- $('#billDetailBody').innerHTML=`<div class="row"><span>Amount</span><b>${money(b.amount)}</b></div><div class="row"><span>Due</span><b>${b.when}</b></div><div class="row"><span>Cycle</span><b>Cycle ${b.cycle.toUpperCase()}</b></div><div class="row"><span>Account</span><b>${b.account}</b></div><div class="row"><span>Status</span><b>${b.status==='cleared'?'paid':b.status}</b></div>`;
+ $('#billDetailBody').innerHTML=`<div class="row"><span>Amount</span><b>${money(b.amount)}</b></div><div class="row"><span>Due</span><b>${escHtml(b.when)}</b></div><div class="row"><span>Cycle</span><b>Cycle ${b.cycle.toUpperCase()}</b></div><div class="row"><span>Account</span><b>${b.account}</b></div><div class="row"><span>Status</span><b>${b.status==='cleared'?'paid':b.status}</b></div>`;
  $('#billDetailPause').textContent=b.status==='paused'?'Resume':'Pause';
  $('#billDetailPause').hidden=b.status==='cleared';
  $('#billDetailPaid').hidden=b.status==='cleared';
@@ -1208,30 +1306,33 @@ function openBillDetail(i){selectedBill=i;const b=bills[i];if(!b)return;
  openModal('billModal')}
 function renderCalendar(){const strip=$('#calStrip');if(!strip)return;strip.innerHTML='';
  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
- const due=bills.map((b,i)=>[b,i]).filter(([b])=>b.status==='pending').slice(0,3);
- const paidBill=bills.map((b,i)=>[b,i]).find(([b])=>b.status==='cleared');
- const slots={0:paidBill?[paidBill,'paid']:null,2:due[1]?[due[1],'due']:null,4:due[0]?[due[0],'due']:null,6:due[2]?[due[2],'due']:null};
+ const dayIndex={monday:0,tuesday:1,wednesday:2,thursday:3,friday:4,saturday:5,sunday:6};
+ const byDay=days.map(()=>[]);
+ bills.forEach((b,i)=>{const d=dayIndex[String(b.when).trim().toLowerCase()];
+  if(d!==undefined&&(b.status==='pending'||b.status==='cleared'))byDay[d].push([b,i])});
  days.forEach((day,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='calDay';
-  const slot=slots[i];
-  if(slot){const [[b,idx],kind]=slot;btn.classList.add(kind);
+  const slots=byDay[i];
+  if(slots.length){const [[b,idx]]=slots;const kind=b.status==='cleared'?'paid':'due';
+   btn.classList.add(kind);
    btn.innerHTML='<b></b><small></small>';btn.querySelector('b').textContent=day;
-   btn.querySelector('small').textContent=(kind==='paid'?'Paid ':'')+b.name+' '+money(b.amount);
-   btn.setAttribute('aria-label',day+': '+b.name+' '+money(b.amount)+', '+kind+'. Tap for bill details.');
+   btn.querySelector('small').textContent=slots.map(([x])=>(x.status==='cleared'?'Paid ':'')+x.name+' '+money(x.amount)).join(' · ');
+   btn.setAttribute('aria-label',day+': '+slots.map(([x])=>x.name+' '+money(x.amount)+', '+(x.status==='cleared'?'paid':'due')).join('; ')+'. Tap for bill details.');
    btn.onclick=()=>openBillDetail(idx)}
-  else{btn.disabled=true;btn.innerHTML='<b></b><small>—</small>';btn.querySelector('b').textContent=day;
+  else{btn.disabled=true;btn.title='No bill due on '+day;
+   btn.innerHTML='<b></b><small>—</small>';btn.querySelector('b').textContent=day;
    btn.setAttribute('aria-label',day+': no bill due')}
   strip.appendChild(btn)});
- const dueTotal=due.reduce((sum,[b])=>sum+b.amount,0);
+ const dueTotal=byDay.flat().filter(([b])=>b.status==='pending').reduce((sum,[b])=>sum+b.amount,0);
  $('#calNote').textContent=money(dueTotal)+' due in the next 7 days · '+
   money(bills.filter(b=>b.status==='pending').reduce((sum,b)=>sum+b.amount,0))+' committed this cycle. Tap a day for that bill.'}
 function renderBills(){const c=$('#billCycleFilter').value,a=$('#billAccountFilter').value,q=$('#globalSearch').value.toLowerCase().trim();
- const words=q.split(/\s+/).filter(Boolean);const visible=bills.map((b,i)=>[b,i]).filter(([b])=>(c==='all'||b.cycle===c)&&(a==='all'||b.account===a)&&words.every(w=>(b.name+' '+b.when+' cycle '+b.cycle+' '+b.account+' '+b.status).toLowerCase().includes(w)));
- $('#billList').innerHTML=visible.filter(([b])=>b.status!=='paused').map(([b,i])=>billRow(b,i)).join('')||'<p class="note">No bills match.</p>';
+ const words=q.split(/\s+/).filter(Boolean);const visible=bills.map((b,i)=>[b,i]).filter(([b])=>(c==='all'||b.cycle===c)&&(a==='all'||b.account===a)&&words.every(w=>billSearchText(b).includes(w)));
+ $('#billList').innerHTML=visible.filter(([b])=>b.status!=='paused').map(([b,i])=>billRow(b,i)).join('')||'<p class="note">'+(q?'No bills match “'+escHtml(q)+'”. Clear search to show all bills.':'No bills match this filter.')+'</p>';
  $('#pausedList').innerHTML=visible.filter(([b])=>b.status==='paused').map(([b,i])=>billRow(b,i)).join('')||'<p class="note">Nothing paused.</p>';
  const upNext=bills.filter(b=>b.status==='pending').slice(0,3);
  $('#upNextList').innerHTML=upNext
-  .map(b=>`<div class="item"><span>${b.name}<br><small>${b.when}</small></span><span><b>${money(b.amount)}</b></span></div>`).join('');
- $('#upNextNote').textContent='Bills in the next 7 days: '+money(upNext.reduce((s,b)=>s+b.amount,0))+' due · Tap card for Bills';
+  .map(b=>`<div class="item"><span>${escHtml(b.name)}<br><small>${escHtml(b.when)}</small></span><span><b>${money(b.amount)}</b></span></div>`).join('');
+ $('#upNextNote').textContent='Bills in the next 7 days: '+money(upNext.reduce((s,b)=>s+b.amount,0))+' due';
  const pending=bills.filter(b=>b.status==='pending').reduce((s,b)=>s+b.amount,0);
  const paid=5600+bills.filter(b=>b.status==='cleared').reduce((s,b)=>s+b.amount,0);
  const shownPending=visible.filter(([b])=>b.status==='pending').reduce((s,[b])=>s+b.amount,0);
@@ -1243,24 +1344,40 @@ function renderBills(){const c=$('#billCycleFilter').value,a=$('#billAccountFilt
  $('#billFilterNote').textContent=(c==='all'&&a==='all'&&!q)?'Showing all bills. Totals below match the list.':
   'Filtered list: '+visible.length+' bill'+(visible.length===1?'':'s')+' shown. Totals below match what is shown; Safe today still uses all '+money(pending)+' committed.';
  $('#committedTotal').textContent=money(pending);$('#tileAlreadyPaid').textContent=money(paid);
+ $('#tilePaused').textContent=money(bills.filter(b=>b.status==='paused').reduce((s,b)=>s+b.amount,0));
+ const paidRows=[['Phone top-up',4100],['Streaming',1500],...bills.filter(b=>b.status==='cleared').map(b=>[b.name,b.amount])];
+ $('#alreadyPaidList').innerHTML=paidRows.map(([n,v])=>'<div class="row"><span>'+escHtml(n)+'</span><b>'+money(v)+'</b></div>').join('');
+ $('#alreadyPaidNote').textContent='Paid '+money(paid)+', not counted again.';
  renderCalendar();
  $$('[data-bill-detail]').forEach(row=>{
   row.onclick=()=>openBillDetail(+row.dataset.billDetail);
   row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBillDetail(+row.dataset.billDetail)}}});
  if(typeof renderMoney==='function')renderMoney()}
-$('#billDetailPause').onclick=()=>{const b=bills[selectedBill];if(!b)return;
+$('#billDetailPause').onclick=()=>{const b=bills[selectedBill];if(!b)return;const was=b.status;
  b.status=b.status==='paused'?'pending':'paused';renderBills();closeModals();
- status(b.name+' '+(b.status==='paused'?'paused':'resumed')+'.')};
-$('#billDetailPaid').onclick=()=>{const b=bills[selectedBill];if(!b)return;
- b.status='cleared';renderBills();closeModals();status(b.name+' marked paid.')};
-$('#addBill').onclick=e=>{const name=$('#newBillName').value.trim();
- const amount=Math.round(parseFloat($('#newBillAmount').value)*100);
- if(!name||!amount||amount<=0){$('#addBillStatus').textContent='Enter a bill name and amount first.';return}
- busy(e.target,()=>{const bill={name,when:$('#newBillWhen').value.trim()||'Monthly',amount,
+ status(b.name+' '+(b.status==='paused'?'paused — it leaves Safe today and the calendar.':'resumed — it is back in Safe today and the calendar.'));
+ showUndoToast(b.name+' '+(b.status==='paused'?'paused':'resumed')+'.',()=>{b.status=was;renderBills();status(b.name+' change undone.')})};
+$('#billDetailPaid').onclick=()=>{const b=bills[selectedBill];if(!b||b.status==='cleared')return;const was=b.status;
+ b.status='cleared';cashAdjustment-=b.amount;renderBills();closeModals();status(b.name+' marked paid. Cash and committed both fall, so Safe today is unchanged.');
+ showUndoToast(b.name+' marked paid.',()=>{b.status=was;cashAdjustment+=b.amount;renderBills();status(b.name+' payment undone.')})};
+$('#addBill').onclick=e=>{const nameEl=$('#newBillName'),amtEl=$('#newBillAmount'),whenEl=$('#newBillWhen');
+ const name=nameEl.value.trim(),amount=Math.round(parseFloat(amtEl.value)*100),whenRaw=whenEl.value.trim();
+ const weekday=whenRaw.charAt(0).toUpperCase()+whenRaw.slice(1).toLowerCase();
+ const dueOk=/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Monthly)$/.test(weekday)||/^([1-9]|[12][0-9]|3[01])(st|nd|rd|th)$/i.test(whenRaw);
+ const when=/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Monthly)$/.test(weekday)?weekday:whenRaw.toLowerCase();
+ const fail=(el,msg)=>{$('#addBillStatus').textContent=msg;[nameEl,amtEl,whenEl].forEach(x=>x.removeAttribute('aria-invalid'));el.setAttribute('aria-invalid','true');el.focus()};
+ if(name.length<2)return fail(nameEl,'Enter a bill name (at least 2 letters).');
+ if(!Number.isFinite(amount)||amount<=0||amount>10000000)return fail(amtEl,'Enter an amount between £0.01 and £100,000.');
+ if(!dueOk)return fail(whenEl,'Enter a due day: a weekday, a date like 15th, or Monthly.');
+ if(bills.some(b=>b.name.toLowerCase()===name.toLowerCase()&&b.amount===amount&&b.when.toLowerCase()===when.toLowerCase()))
+  return fail(nameEl,'That bill already exists with the same amount and due day.');
+ [nameEl,amtEl,whenEl].forEach(x=>x.removeAttribute('aria-invalid'));
+ busy(e.target,()=>{const bill={name,when,amount,
    cycle:$('#newBillCycle').value,account:$('#newBillAccount').value,status:'pending'};
   bills.push(bill);$('#billCycleFilter').value='all';$('#billAccountFilter').value='all';
-  $('#globalSearch').value='';$('#searchClear').hidden=true;renderBills();closeModals();showPage('bills');
-  $('#newBillName').value='';$('#newBillAmount').value='';$('#newBillWhen').value='';
+  $('#globalSearch').value='';$('#searchClear').hidden=true;$('#topbar').classList.remove('search-active');
+  renderBills();closeModals();showPage('bills');
+  $('#newBillName').value='';$('#newBillAmount').value='';$('#newBillWhen').value='';$('#addBillStatus').textContent='';
   requestAnimationFrame(()=>{const row=document.querySelector('[data-bill-detail="'+(bills.length-1)+'"]');
    if(row)row.scrollIntoView({block:'center',behavior:reducedMotion.matches?'auto':'smooth'})});
   showUndoToast(name+' bill added.',()=>{const i=bills.indexOf(bill);
@@ -1269,7 +1386,7 @@ $('#addBill').onclick=e=>{const name=$('#newBillName').value.trim();
 $('#billCycleFilter').onchange=renderBills;$('#billAccountFilter').onchange=renderBills;
 /* Insights */
 const frames={week:{label:'Last 7 days',inn:32000,out:28640,cats:[['Groceries',11800],['Bills',7240],['Fuel',6400],['Everything else',3200]],bars:[35,55,42,70,48,82,60],sentence:'You kept £33.60 more than you spent this week.',evidence:'Evidence: £320.00 in, £286.40 out. Next step: keep groceries pace and Friday rent stays covered.'},
-cycle:{label:'This cycle',inn:145000,out:119875,cats:[['Bills',61240],['Groceries',37600],['Fuel',18000],['Everything else',3035]],bars:[62,48,76,55,88,66],sentence:'This cycle is £251.25 ahead so far.',evidence:'Evidence: £1,450.00 in, £1,198.75 out. Next step: safe per day is holding above plan.'},
+cycle:{label:'This cycle',inn:145000,out:119875,cats:[['Bills',61240],['Groceries',37600],['Fuel',18000],['Everything else',3035]],bars:[62,48,76,55,88,66],sentence:'This cycle is £251.25 ahead so far.',evidence:'Forecast evidence: £1,450.00 in, £1,198.75 out (includes future payday and bills). Next step: safe per day is holding above plan.'},
 month:{label:'Calendar month so far',inn:290000,out:263420,cats:[['Bills',122480],['Groceries',75200],['Fuel',36000],['Everything else',29740]],bars:[70,52,84,60,92,74],sentence:'This calendar month is £265.80 ahead.',evidence:'Evidence: compared with the same day last month. Next step: watch subscriptions before renewal.'},
 days31:{label:'Last 31 days (rolling)',inn:290000,out:271055,cats:[['Bills',128640],['Groceries',78900],['Fuel',38200],['Everything else',25315]],bars:[58,80,64,90,72,86],sentence:'Over 31 days you kept £189.45.',evidence:'Evidence: rolling 31 days, not the calendar month. Next step: one small pot top-up keeps the buffer intact.'}};
 function wavePath(values){const pts=values.map((v,i)=>[i*(320/(values.length-1)),92-(v/100)*76]);
@@ -1277,17 +1394,26 @@ function wavePath(values){const pts=values.map((v,i)=>[i*(320/(values.length-1))
  for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],mx=(x1+x2)/2;
   d+=` C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`}
  return {line:d,area:d+' L 320 100 L 0 100 Z',last:pts[pts.length-1]}}
-function showInsight(key){const f=frames[key];$$('[data-frame]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.frame===key)));
+function showInsight(key){const f=frames[key];if(!f)return;$$('[data-frame]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.frame===key)));
  $('#insightLabel').textContent=f.label;animateMoney($('#insightIn'),f.inn);animateMoney($('#insightOut'),f.out);
- animateMoney($('#insightNet'),f.inn-f.out,'+');$('#insightSentence').textContent=f.sentence;$('#insightEvidence').textContent=f.evidence;
- $('#donutCentre').textContent='£'+Math.round(f.out/100);
+ animateMoney($('#insightNet'),f.inn-f.out,'+');const net=f.inn-f.out,catTotal=f.cats.reduce((a,[,v])=>a+v,0);
+ $('#insightSentence').textContent=f.sentence;
+ $('#insightNext').textContent='Next step: '+(key==='week'?'keep groceries pace and Friday rent stays covered.':key==='cycle'?'safe per day is holding above plan — no change needed.':key==='month'?'watch subscriptions before renewal.':'one small pot top-up keeps the buffer intact.');
+ $('#insightEvidence').textContent='Maths: '+money(f.inn)+' in − '+money(f.out)+' out = '+money(net)+' net. Categories add to '+money(catTotal)+'. Percentages may not sum to 100% due to rounding.';
+ const inNext=document.querySelector('#page-insights .nextAction span');
+ if(inNext)inNext.textContent=f.label+': '+money(net)+' net. '+$('#insightNext').textContent;
+ $('#donutCentre').textContent=money(f.out);
+ const donutCols=['var(--mix-accent)','var(--accent2)','var(--warn)','var(--good)'];let acc=0;
+ $('#insightDonut').style.background='conic-gradient('+f.cats.map(([,v],i)=>{const a=acc;acc+=v/f.out*100;return donutCols[i]+' '+a.toFixed(1)+'% '+acc.toFixed(1)+'%'}).join(',')+')';
+ $('#insightDonut').setAttribute('aria-label','Category donut for '+f.label+': '+f.cats.map(([n,v])=>n+' '+Math.round(v/f.out*100)+'%').join(', '));
  $('#insightLegend').innerHTML=f.cats.map(([n,v])=>`<div class="listSwap"><div class="row"><span>${n}</span><b>${money(v)} · ${Math.round(v/f.out*100)}%</b></div><div class="bar"><i style="transform:scaleX(0)"></i></div></div>`).join('');
  requestAnimationFrame(()=>$$('#insightLegend .bar i').forEach((bar,i)=>animateBar(bar,f.cats[i][1]/f.out)));
  $('#insightChart').innerHTML=f.bars.map(h=>`<i style="transform:scaleY(0)"></i>`).join('');
  requestAnimationFrame(()=>$$('#insightChart i').forEach((bar,i)=>{
   bar.style.transitionDelay=(i*36)+'ms';bar.style.transform=`scaleY(${f.bars[i]/100})`}));
  const fromBars=showInsight._bars||f.bars;showInsight._bars=f.bars;
- springValue(0,1,t=>{const vals=f.bars.map((h,i)=>fromBars[i]+(h-fromBars[i])*t);
+ if(showInsight._cancel)showInsight._cancel();
+ showInsight._cancel=springValue(0,1,t=>{const vals=f.bars.map((h,i)=>fromBars[i]+(h-fromBars[i])*t);
   const wave=wavePath(vals);$('#waveLine').setAttribute('d',wave.line);
   $('#waveArea').setAttribute('d',wave.area);
   const dot=$('#waveDot');dot.setAttribute('cx',wave.last[0]);dot.setAttribute('cy',wave.last[1])},
@@ -1301,43 +1427,72 @@ function renderFeed(){const q=$('#globalSearch').value.toLowerCase().trim();
  const pendingRows=(typeof pendingSpend!=='undefined'?pendingSpend:[]).map(x=>[x.merchant||'Fictional merchant',x.category+' · Pending hold'+(x.receipt?' · '+x.receipt:''),-x.amount,'debit']);
  const allRows=[...pendingRows,...feed];
  const words=q.split(/\s+/).filter(Boolean);const rows=allRows.filter(([n,c,a,k])=>(feedFilter==='all'||k===feedFilter)&&words.every(w=>(n+' '+c).toLowerCase().includes(w)));
- $('#feedList').innerHTML=rows.map(([n,c,a,k])=>`<div class="item listSwap" data-kind="${k}"><span>${escHtml(n)}<br><small>${escHtml(c)}</small></span><b class="${a<0?'neg':'pos'}">${a<0?'−':'+'}${money(Math.abs(a))}</b></div>`).join('')||'<p class="note">Nothing matches.</p>';
+ $('#feedList').innerHTML=rows.map(([n,c,a,k])=>`<div class="item listSwap" data-kind="${k}"><span>${escHtml(n)}<br><small>${escHtml(c)}</small></span><b class="${a<0?'neg':'pos'}">${a<0?'−':'+'}${money(Math.abs(a))}</b></div>`).join('')||'<p class="note">'+(q?'Nothing in Feed matches “'+escHtml(q)+'”. Clear search to show everything.':'Nothing matches this filter.')+'</p>';
  const pendingShown=rows.filter(([,c])=>c.includes('Pending hold')).length;
- $('#feedStatus').textContent=rows.length+' fictional transactions shown'+(pendingShown?(' · '+pendingShown+' pending hold'+(pendingShown===1?'':'s')+' from Log spend.') :'.')}
+ $('#feedStatus').textContent=(q&&!rows.length?'No feed matches for “'+q+'”. ':'')+rows.length+' fictional transactions shown'+(pendingShown?(' · '+pendingShown+' pending hold'+(pendingShown===1?'':'s')+' from Log spend.') :'.')}
 $$('[data-feed-filter]').forEach(b=>b.onclick=()=>{feedFilter=b.dataset.feedFilter;$$('[data-feed-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderFeed()});
-$('#searchClear').onclick=()=>{clearSearch();$('#globalSearch').focus()};
+$('#searchClear').onclick=()=>{const wasOpen=$('#topbar').classList.contains('search-open');clearSearch();if(wasOpen)$('#globalSearch').focus();else $('#searchToggle').focus()};
 $('#globalSearch').addEventListener('input',e=>{$('#searchClear').hidden=!e.target.value;
  renderBills();renderFeed();
  const q=e.target.value.trim(),words=q.toLowerCase().split(/\s+/).filter(Boolean);
- const billMatches=q?bills.filter(b=>words.every(w=>(b.name+' '+b.when).toLowerCase().includes(w))):[];
- status(q?(billMatches.length?('Search “'+q+'”: '+billMatches.length+' bill'+(billMatches.length===1?'':'s')+' match ('+billMatches.map(b=>b.name).join(', ')+'). Press Enter to see '+(billMatches.length===1?'it':'them')+'. Close search to clear.')
-  :('Search “'+q+'”: no bill matches. Press Enter to check Feed. Close search to clear.'))
+ const billMatches=q?bills.filter(b=>words.every(w=>billSearchText(b).includes(w))):[];
+ const feedMatches=q?feed.filter(([n,c])=>words.every(w=>(n+' '+c).toLowerCase().includes(w))):[];
+ $('#topbar').classList.toggle('search-active',!!q);
+ status(q?((billMatches.length||feedMatches.length)?('Search “'+q+'”: '+billMatches.length+' bill'+(billMatches.length===1?'':'s')+' and '+feedMatches.length+' feed item'+(feedMatches.length===1?'':'s')+' match. Press Enter to see them. Close search or tap Clear ✕ to clear.')
+  :('No matches for “'+q+'” in bills or feed. Try a shorter word, or tap Clear ✕ to show everything again.'))
   :'Search cleared. All bills and feed items shown.')});
 $('#globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
  const q=e.target.value.trim().toLowerCase();
  const words=q.split(/\s+/).filter(Boolean);
- const billHit=q&&bills.some(b=>words.every(w=>(b.name+' '+b.when).toLowerCase().includes(w)));
- showPage(billHit?'bills':'feed',true);closeSearch(false,false);
- status('Search results for “'+e.target.value.trim()+'”.')}});
+ const billHit=q&&bills.some(b=>words.every(w=>billSearchText(b).includes(w)));
+ showPage(billHit?'bills':'feed',true);closeSearch(false,false);$('#topbar').classList.toggle('search-active',!!q);$('#searchClear').hidden=!q;
+ status('Search results for “'+e.target.value.trim()+'”. Tap Clear ✕ in the header to show everything again.')}});
 /* Settings */
-$$('[data-setting]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=b.dataset.setting+': '+(on?'On':'Off');b.setAttribute('aria-label',b.dataset.setting+': '+(on?'on':'off'));
- $('#settingsStatus').textContent=b.dataset.setting+' '+(on?'on':'off')+'.'});
-function bufferChanged(v){$('#bufferLabel').textContent=v+'%';$('#bufferRange').value=v;status('Buffer setting '+v+'% (mockup).')}
+const settingHelp={'Bill reminders':['You will be reminded before a bill is due.','No bill reminders. Bills still show in Safe today.'],
+ 'Stale balance warning':['You will be warned when balances look old.','No stale warning. Balances still show their updated time.'],
+ 'Instant feedback':['Every tap shows Working… please wait straight away.','Taps act without the Working label.']};
+$$('[data-setting]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';
+if(b.dataset.setting==='Instant feedback')instantFeedback=on;
+b.setAttribute('aria-pressed',String(on));
+b.textContent=b.dataset.setting+': '+(on?'On':'Off');
+b.setAttribute('aria-label',b.dataset.setting+': '+(on?'on':'off'));
+ $('#settingsStatus').textContent=b.dataset.setting+' '+(on?'on':'off')+'. '+(settingHelp[b.dataset.setting]?.[on?0:1]||'')});
+function bufferChanged(v){bufferPct=Math.max(0,Math.min(30,Math.round(+v)||0));$('#bufferLabel').textContent=bufferPct+'% of cash';$('#bufferRange').value=bufferPct;renderMoney();$('#settingsStatus').textContent='Buffer '+bufferPct+'% — Safe today updated.';status('Buffer '+bufferPct+'%. Safe today updated.')}
 $('#bufferRange').addEventListener('input',e=>bufferChanged(e.target.value));
-$('#staleHours').addEventListener('change',e=>{$('#settingsStatus').textContent='Stale warning after '+e.target.value+' hours.'});
+$('#staleHours').addEventListener('input',e=>{const raw=e.target.value.trim(),v=+raw;
+ if(!raw||!Number.isInteger(v)||v<1||v>72){e.target.setAttribute('aria-invalid','true');
+  $('#settingsStatus').textContent='Enter whole hours between 1 and 72 for the stale balance warning.';return}
+ e.target.removeAttribute('aria-invalid');
+ $('#settingsStatus').textContent='Stale balance warning after '+v+' hour'+(v===1?'':'s')+'.'});
+$('#staleHours').addEventListener('change',e=>{const v=Math.max(1,Math.min(72,Math.round(+e.target.value)||12));
+e.target.value=v;e.target.removeAttribute('aria-invalid');
+$('#settingsStatus').textContent='Stale balance warning after '+v+' hour'+(v===1?'':'s')+'.'});
 /* Safe today waterfall: one tap, solid readable numbers. */
 const openWaterfall=()=>openModal('waterfallModal');
 $('#safeCard').addEventListener('click',e=>{if(!e.target.closest('button'))openWaterfall()});
-$('#safeCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openWaterfall()}});
+$('#waterfallBtn').onclick=openWaterfall;
+$('#safeCard').addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();openWaterfall()}});
 /* Emergency planning: calm preview, reversible, estimates labelled. */
-const scenarios={one:'One income stops: runway 2.4 months, essentials gap £420 a month. Estimate only — live money does not change.',both:'Both incomes stop: runway 1.1 months, essentials gap £1,180 a month. Priority bills stay first. Estimate only.',hours:'Hours −20%: runway 3.8 months, essentials gap £180 a month. Small trims close the gap. Estimate only.',surprise:'£1,000 surprise: runway falls to 1.6 months. Essentials Mode preview protects priority bills. Estimate only.'};
-$$('[data-scenario]').forEach(b=>b.onclick=()=>busy(b,()=>{$$('[data-scenario]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#scenarioResult').textContent=scenarios[b.dataset.scenario];status('What-if updated. Nothing live changed.')}));
+const scenarios={one:'One income stops: £420 a month shortfall, £2,832 fund lasts 6.7 months. Estimate only — live money does not change.',both:'Both incomes stop: £1,180 a month essentials, £2,832 fund lasts 2.4 months. Priority bills stay first. Estimate only.',hours:'Income halves: £455 a month shortfall, £2,832 fund lasts 6.2 months. Small trims close the gap. Estimate only.',surprise:'£1,000 surprise: fund falls to £1,832, lasting 1.6 months of essentials. Estimate only.'};
+$$('[data-scenario]').forEach(b=>b.onclick=()=>busy(b,()=>{$$('[data-scenario]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+$('#scenarioResult').textContent=scenarios[b.dataset.scenario];
+const en=document.querySelector('#page-emergency .nextAction span');
+if(en)en.textContent='What-if shown: '+b.textContent+'. Nothing live changed. Next, preview Essentials Mode when ready.';
+status('What-if updated: '+b.textContent+'. Nothing live changed.')}));
 $('#essentialsToggle').onclick=e=>{const btn=e.currentTarget;busy(btn,()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Exit Essentials Mode preview':'Preview Essentials Mode';$('#essentialsLayers').hidden=!on;document.body.classList.toggle('essentialsOn',on);$('#essentialsStatus').textContent=on?'Preview on: priority bills protected, pauses reversible, both partners confirm joint changes.':'You have time: next priority bill is Friday.';status(on?'Essentials Mode preview on.':'Essentials Mode preview off.');
  if(on)requestAnimationFrame(()=>$('#essentialsLayers').scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'}));
  const en=document.querySelector('#page-emergency .nextAction span');
  if(en)en.textContent=on?'Preview on. Tap Exit Essentials Mode preview to go back.':'Preview Essentials Mode. Nothing changes yet.'})};
-const potPreview=()=>{$('#potPullPreview').textContent='Preview: Emma '+$('#newPotEmmaCategory').value+($('#newPotEmmaSubcategory').value?' · '+$('#newPotEmmaSubcategory').value:'')+' transactions will pull in automatically. Each transaction counts in one pot only.'};
-$('#newPotEmmaCategory').addEventListener('change',potPreview);$('#newPotEmmaSubcategory').addEventListener('input',potPreview);
+$('#newPotEmmaCategory').addEventListener('change',()=>{const rev={Groceries:'Groceries',Transport:'Fuel',Home:'Home',Fun:'Fun',Health:'Other',Other:'Other'};
+ $$('[data-pot-cat]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.potCat===rev[$('#newPotEmmaCategory').value])));potPreview()});$('#newPotEmmaSubcategory').addEventListener('input',potPreview);
+$$('.checkList input[type="checkbox"]').forEach(cb=>cb.addEventListener('change',()=>{
+ const boxes=$$('.checkList input[type="checkbox"]'),done=boxes.filter(x=>x.checked).length;
+ const nextBox=boxes.find(x=>!x.checked);
+ const nextText=nextBox?nextBox.closest('label').textContent.trim():'';
+ animateBar($('#emergencyCheckBar'),boxes.length?done/boxes.length:0);
+ $('#emergencyCheckStatus').textContent=done+' of '+boxes.length+' done.'+(done===boxes.length?' First week covered.':' Next: '+nextText+'.');
+ const en=document.querySelector('#page-emergency .nextAction span');
+ if(en)en.textContent=done===boxes.length?'First-week checklist done. Nothing else needed.':'Checklist '+done+' of '+boxes.length+'. Next: '+nextText+'.'}));
 renderMoney();renderBills();showInsight('week');renderFeed();
 
 /* Subtle parallax glow layers; disabled for reduced motion / coarse pointers */
@@ -1353,7 +1508,7 @@ renderMoney();renderBills();showInsight('week');renderFeed();
 
 /* ADHD calm layer JS */
 (function(){
- const secondary=['Cash Flow and Runway','Velocity and Top Merchants','Vault Accounts','Where it went','Spending pattern','Receipts','Priority bills','First-week checklist'];
+ const secondary=['Key figures','Cash Flow and Runway','Velocity and Top Merchants','Vault Accounts','Where it went','Spending pattern','Receipts','Priority bills','First week checklist'];
  $$('.card').forEach(c=>{if(secondary.includes(c.dataset.card))c.dataset.secondary='true'});
  const next={overview:['Start here','Answer the 3 check-in questions below.'],bills:['Next','Tap one bill to see its actions.'],pots:['Next','Tap one pot to adjust it.'],insights:['Next','Pick Week, Cycle or Month.'],feed:['Next','Search, or tap All / Debits / Credits.'],emergency:['Next','Preview Essentials Mode. Nothing changes yet.'],settings:['Next','Drag tiles, then Save layout.']};
  Object.entries(next).forEach(([key,[a,b]])=>{const page=$('#page-'+key);if(!page||page.querySelector('.nextAction'))return;
@@ -1361,28 +1516,17 @@ renderMoney();renderBills();showInsight('week');renderFeed();
   d.querySelector('b').textContent=a;d.querySelector('span').textContent=b;
   page.querySelector('.pagetitle').after(d)});
  const ft=$('#focusToggle');
- ft.onclick=()=>{const on=document.body.classList.toggle('focusMode');ft.setAttribute('aria-pressed',String(on));
-  status(on?'Focus on. Extra cards hidden. Tap Focus again to show all.':'Focus off. All cards shown.')};
+ ft.onclick=()=>{const on=document.body.classList.toggle('focusMode');ft.setAttribute('aria-pressed',String(on));ft.setAttribute('aria-label',on?'Focus mode on: tap to show all cards':'Focus mode: show only the main cards');
+  applyVisibilityOverrides();status(on?'Focus on: only the main cards show (Safe today, check-in, Up Next). Tap Focus again to show all.':'Focus off. All cards shown again.')};
  /* Overview: secondary behind one Show more, shorter first screen */
  const grid=$('#overviewGrid');
  if(grid){const row=document.createElement('div');row.className='showMoreRow';
-  row.innerHTML='<button type="button" id="showMoreOverview" aria-expanded="false">Show more detail</button>';grid.after(row);
-  const extras=$$('#overviewGrid [data-secondary="true"]');extras.forEach(c=>c.hidden=true);
+  row.innerHTML='<button type="button" id="showMoreOverview" aria-expanded="false" aria-controls="overviewGrid">Show more detail</button>';grid.after(row);
+  const extras=$$('#overviewGrid [data-secondary="true"]');extras.forEach(c=>c.hidden=true);row.querySelector('button').textContent='Show more detail ('+extras.length+' cards)';
+  const inNext=document.querySelector('#page-insights .nextAction span');
+  if(inNext&&$('#insightNext').textContent)inNext.textContent='Last 7 days: +£33.60 net. '+$('#insightNext').textContent;
   row.querySelector('button').onclick=e=>{const open=e.currentTarget.getAttribute('aria-expanded')!=='true';
-   e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.textContent=open?'Show less':'Show more detail';
-   extras.forEach(c=>c.hidden=!open&&!document.body.classList.contains('focusMode'))}}
- /* Only one pot detail open at a time */
- $$('[data-pot-card]').forEach(card=>card.addEventListener('click',()=>{
-  $$('#page-pots .popout[id^="popout-"]').forEach(pop=>{if(pop.id!=='popout-'+card.dataset.potCard)pop.hidden=true})},true));
- /* Checklist progress follows decisions */
- const step=$('#stepDecisions'),stepDone=$('#stepDone'),stepSafe=$('#stepSafe');
- if(step){const upd=()=>{const done=typeof decisionHistory!=='undefined'?decisionHistory.length:0,complete=done>=3;
-   if(stepSafe){stepSafe.textContent='✓ Safe today checked';stepSafe.classList.add('done')}
-   step.textContent=complete?'✓ Decisions done':'2. Answer decisions ('+done+' of 3)';
-   step.classList.toggle('done',complete);
-   if(stepDone){stepDone.textContent=complete?'✓ Done — nothing else needed':'3. Done — nothing else needed';
-    stepDone.classList.toggle('done',complete)}};
-  ['decisionYes','decisionNo','decisionUndo'].forEach(id=>{const b=$('#'+id);if(b)b.addEventListener('click',()=>setTimeout(upd,350))});
-  $('#decisionStack').addEventListener('pointerup',()=>setTimeout(upd,400));upd()}
+   e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.textContent=open?'Show less detail':'Show more detail ('+extras.length+' cards)';
+   applyVisibilityOverrides()}}
 })();
 </script></body></html>
