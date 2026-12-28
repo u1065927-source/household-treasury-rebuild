@@ -50,7 +50,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.2.1</span></div>
+  <div>Build: <span class="build">treasury-v0.3</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +107,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.2.1';
+const BUILD_ID = 'treasury-v0.3';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -364,6 +364,136 @@ function ceilingCalc(cashPence, committedPence, buffer, reservePence) {
   }, 0);
   return { lines: lines, safePence: safePence };
 }
+
+/* Previous monthly due date before a given due date, clamped
+   the same way (due_day 31 -> last day of shorter months). */
+function prevDueDate(dueDate, dueDay) {
+  return clampedDate(dueDate.getFullYear(),
+                     dueDate.getMonth() - 1, dueDay);
+}
+function parseTxDate(tx) {
+  if (!tx || !tx.tx_date) return null;
+  const d = new Date(String(tx.tx_date).slice(0, 10) + 'T00:00:00');
+  return isNaN(d) ? null : startOfDay(d);
+}
+/* Whole-word/phrase keyword hit, as Phase 2: substrings never
+   match, so "ring" does not hit a longer word containing it. */
+function keywordHits(keywords, tx) {
+  let list = keywords || [];
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch (e) { list = []; }
+  }
+  if (!Array.isArray(list)) return [];
+  const norm = function (v) {
+    return ' ' + String(v || '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  };
+  const haystack = norm([tx.counterparty, tx.merchant,
+                         tx.custom_name].join(' '));
+  return list.filter(function (kw) {
+    const phrase = String(kw || '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+    return phrase && haystack.indexOf(' ' + phrase + ' ') !== -1;
+  });
+}
+/* Bill paid-status matching, deliberately conservative.
+   For a bill due D in the committed window, a payment for THIS
+   instance must be dated after the previous due date (so last
+   month's payment is never reused) and on/before today.
+   Auto-paid requires ALL of: exactly one plausible candidate,
+   a keyword hit, amount exact or within the bill's tolerance,
+   account matching when the bill names an account, and a date
+   no more than 14 days before D (payday-early payments count;
+   a payment weeks before D is more likely last month's paid
+   late, so it only raises needs-confirmation). Keyword alone
+   never auto-clears; amount alone never auto-clears; multiple
+   candidates never auto-clear. Anything plausible but not
+   auto-paid stays in committed and is listed for a human.
+   Each transaction pays at most one bill: exact matches are
+   allocated before tolerance matches, earliest due first, and
+   a transaction that is the sole strong candidate for two
+   bills pays neither (both need confirmation). */
+const PAID_EARLY_DAYS = 14;
+function matchPaidBills(committed, transactions, today) {
+  const t = startOfDay(today);
+  const entries = (committed || []).map(function (c) {
+    const bill = c.bill;
+    const prevDue = prevDueDate(c.dueDate, bill.due_day);
+    const tolerance = bill.amount_tolerance_pence || 0;
+    const candidates = [];
+    (transactions || []).forEach(function (tx) {
+      if (tx.account_id == null) return;
+      if (!(tx.amount_pence < 0)) return;
+      const txDate = parseTxDate(tx);
+      if (!txDate || txDate <= prevDue || txDate > t) return;
+      const paidPence = -tx.amount_pence;
+      const diff = Math.abs(paidPence - bill.expected_amount_pence);
+      if (diff > tolerance) return;
+      const hits = keywordHits(bill.keywords, tx);
+      const exact = diff === 0;
+      const accountOk = !bill.account_id ||
+                        tx.account_id === bill.account_id;
+      /* Plausible: keyword hit, or exact amount from the right
+         account. Amount-only from the wrong account is noise. */
+      if (!hits.length && !(exact && accountOk)) return;
+      const strong = hits.length > 0 && accountOk &&
+                     txDate >= addDays(c.dueDate, -PAID_EARLY_DAYS);
+      candidates.push({ tx: tx, txDate: txDate, paidPence: paidPence,
+                        exact: exact, hits: hits, accountOk: accountOk,
+                        strong: strong });
+    });
+    return { bill: bill, dueDate: c.dueDate, prevDue: prevDue,
+             candidates: candidates, paid: null };
+  });
+  const usedTx = new Set();
+  const soleStrong = function (e) {
+    return e.candidates.length === 1 && e.candidates[0].strong
+      ? e.candidates[0] : null;
+  };
+  /* Two passes: exact sole-strong first, then tolerance. */
+  [true, false].forEach(function (wantExact) {
+    const claims = {};
+    entries.forEach(function (e) {
+      if (e.paid) return;
+      const cand = soleStrong(e);
+      if (!cand || cand.exact !== wantExact) return;
+      const key = cand.tx.id || cand.tx;
+      claims[key] = (claims[key] || 0) + 1;
+    });
+    entries.forEach(function (e) {
+      if (e.paid) return;
+      const cand = soleStrong(e);
+      if (!cand || cand.exact !== wantExact) return;
+      const key = cand.tx.id || cand.tx;
+      if (claims[key] > 1 || usedTx.has(key)) return;
+      e.paid = cand;
+      usedTx.add(key);
+    });
+  });
+  const stillCommitted = [], paid = [], needsConfirmation = [];
+  entries.forEach(function (e) {
+    if (e.paid) { paid.push(e); return; }
+    stillCommitted.push(e);
+    const live = e.candidates.filter(function (cand) {
+      return !usedTx.has(cand.tx.id || cand.tx);
+    });
+    if (live.length > 0)
+      needsConfirmation.push({ bill: e.bill, dueDate: e.dueDate,
+                               candidates: live });
+  });
+  const sumExpected = function (list) {
+    return list.reduce(function (acc, e) {
+      return acc + e.bill.expected_amount_pence;
+    }, 0);
+  };
+  return {
+    stillCommitted: stillCommitted,
+    stillPence: sumExpected(stillCommitted),
+    paid: paid,
+    paidPence: sumExpected(paid),
+    needsConfirmation: needsConfirmation
+  };
+}
 /*PURE-LOGIC-END*/
 
 function el(tag, text, className) {
@@ -414,7 +544,8 @@ async function loadToday() {
     'balance_pence,as_of,source&order=as_of');
   const bills = await fetchRows('Bills',
     '/bill_templates?select=id,household_id,name,account_id,' +
-    'expected_amount_pence,due_day,due_rule,active,default_paused,' +
+    'expected_amount_pence,amount_tolerance_pence,due_day,' +
+    'due_rule,keywords,active,default_paused,' +
     'pause_reason&order=name');
   const pots = await fetchRows('Pots',
     '/pots?select=id,household_id,name,budget_pence,budget_rule,' +
@@ -425,12 +556,16 @@ async function loadToday() {
   const settings = await fetchRows('Household settings',
     '/household_settings?select=household_id,stale_after_hours');
   /* Newest transactions first, only the columns the walkthrough
-     needs. 3523-row scale: each row is small, but if the Data API
-     caps the result the exact-count total will exceed the rows
-     returned and the page warns instead of trusting the figures. */
+     needs, including counterparty/merchant/custom_name/category
+     text for bill paid-status matching. That makes each row
+     bigger than v0.2, so the capped-list warning matters more:
+     if the Data API caps the result the exact-count total will
+     exceed the rows returned and the page warns instead of
+     trusting the figures. */
   const transactions = await fetchRows('Transactions',
-    '/transactions?select=household_id,account_id,amount_pence,' +
-    'tx_date,first_seen_at&order=tx_date.desc');
+    '/transactions?select=id,household_id,account_id,' +
+    'amount_pence,tx_date,first_seen_at,counterparty,merchant,' +
+    'custom_name,category&order=tx_date.desc');
 
   const txRows = forHousehold(transactions.rows, hid);
   const txCapped =
@@ -462,9 +597,11 @@ function renderToday(data) {
   const cash = accountCash(data.accounts, data.snapshots,
                            data.transactions);
   const split = splitBills(data.bills, now, COMMITTED_WINDOW_DAYS);
+  const matching = matchPaidBills(split.committed,
+                                  data.transactions, now);
   const buffer = bufferPence(cash.totalPence, data.buffers, now);
   const pots = potReserves(data.pots);
-  const ceiling = ceilingCalc(cash.totalPence, split.committedPence,
+  const ceiling = ceilingCalc(cash.totalPence, matching.stillPence,
                               buffer.pence, pots.reservePence);
   const unmatchedCount = data.transactions.filter(function (tx) {
     return tx.account_id == null;
@@ -525,21 +662,49 @@ function renderToday(data) {
   const committedCard = el('div', null, 'card');
   committedCard.appendChild(el('p',
     'Bills due in the next ' + COMMITTED_WINDOW_DAYS + ' days, ' +
-    'by their monthly due day. This does not yet know which of ' +
-    'these have already been paid this month, so it may ' +
-    'overstate what is still to pay — safe to spend errs on ' +
-    'the careful side.'));
+    'by their monthly due day. A bill only leaves this list ' +
+    'when one clear payment matches it: right amount, keyword ' +
+    'match, right account, dated after last month\'s due date. ' +
+    'Anything less clear stays counted here and is listed ' +
+    'under Needs your decision — safe to spend errs on the ' +
+    'careful side.'));
+  const needsNames = {};
+  matching.needsConfirmation.forEach(function (n) {
+    needsNames[n.bill.id || n.bill.name] = true;
+  });
   const billList = el('ul');
-  split.committed.forEach(function (c) {
+  matching.stillCommitted.forEach(function (c) {
     billList.appendChild(el('li',
       c.bill.name + ' — ' + fmtPence(c.bill.expected_amount_pence) +
-      ', due ' + fmtDate(c.dueDate)));
+      ', due ' + fmtDate(c.dueDate) +
+      (needsNames[c.bill.id || c.bill.name]
+        ? ' (possible payment found — needs your confirmation)'
+        : '')));
   });
-  if (split.committed.length === 0)
-    billList.appendChild(el('li', 'No bills due in this window.'));
+  if (matching.stillCommitted.length === 0)
+    billList.appendChild(el('li',
+      'No bills still to pay in this window.'));
   committedCard.appendChild(billList);
   committedCard.appendChild(el('p',
-    'Committed total: ' + fmtPence(split.committedPence), 'big'));
+    'Committed total still to pay: ' + fmtPence(matching.stillPence),
+    'big'));
+  if (matching.paid.length > 0) {
+    committedCard.appendChild(el('p',
+      'Already paid, not counted above (' +
+      fmtPence(matching.paidPence) + '):'));
+    const paidList = el('ul');
+    matching.paid.forEach(function (e) {
+      paidList.appendChild(el('li',
+        e.bill.name + ' — paid ' + fmtPence(e.paid.paidPence) +
+        ' on ' + fmtDate(e.paid.txDate) + ' (due ' +
+        fmtDate(e.dueDate) + ')' +
+        (e.paid.exact ? '' :
+          ' — amount differs from expected ' +
+          fmtPence(e.bill.expected_amount_pence) +
+          ', within its tolerance')));
+    });
+    committedCard.appendChild(paidList);
+  }
   if (split.paused.length > 0) {
     committedCard.appendChild(el('p',
       'Paused bills are not counted above (' +
@@ -609,6 +774,20 @@ function renderToday(data) {
   todayEl.appendChild(el('h3', 'Needs your decision'));
   const decisionCard = el('div', null, 'card');
   const decisions = [];
+  matching.needsConfirmation.forEach(function (n) {
+    const candText = n.candidates.map(function (cand) {
+      const label = cand.tx.custom_name || cand.tx.merchant ||
+                    cand.tx.counterparty || cand.tx.category ||
+                    'transaction';
+      return fmtPence(cand.paidPence) + ' on ' +
+             fmtDate(cand.txDate) + ' (' + label + ')';
+    }).join('; ');
+    decisions.push(n.bill.name + ' (' +
+      fmtPence(n.bill.expected_amount_pence) + ', due ' +
+      fmtDate(n.dueDate) + ') may already be paid: possible ' +
+      'payment(s) ' + candText + '. It is still counted in ' +
+      'committed until you confirm. Is it paid?');
+  });
   split.noDueDay.forEach(function (b) {
     decisions.push(b.name + ' (' +
       fmtPence(b.expected_amount_pence) + ') has no due day' +
@@ -641,7 +820,9 @@ function renderToday(data) {
 
   return {
     cashPence: cash.totalPence,
-    committedPence: split.committedPence,
+    committedPence: matching.stillPence,
+    paidCount: matching.paid.length,
+    needsCount: matching.needsConfirmation.length,
     safePence: ceiling.safePence,
     unmatchedCount: unmatchedCount
   };
@@ -661,8 +842,11 @@ document.getElementById('todayBtn').addEventListener('click', async () => {
     const summary = renderToday(data);
     report('Today walkthrough',
       'Cash ' + fmtPence(summary.cashPence) + ', committed ' +
-      fmtPence(summary.committedPence) + ', safe to spend ' +
-      fmtPence(summary.safePence) + '. Full breakdown above.');
+      fmtPence(summary.committedPence) + ' still to pay, ' +
+      summary.paidCount + ' bill(s) already paid, ' +
+      summary.needsCount + ' needing confirmation, safe to ' +
+      'spend ' + fmtPence(summary.safePence) +
+      '. Full breakdown above.');
   } catch (e) {
     report('Today walkthrough', 'Error: ' + e.message);
   } finally { setBusy(null); }
