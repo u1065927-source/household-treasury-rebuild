@@ -50,7 +50,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.4</span></div>
+  <div>Build: <span class="build">treasury-v0.5</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +107,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.4';
+const BUILD_ID = 'treasury-v0.5';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -334,21 +334,84 @@ function bufferPence(cashPence, settings, today) {
   }
   return { pence: Math.max(0, chosen.amount_pence || 0), setting: chosen };
 }
-/* Pot reserves: only pots set to reserve with a budget set.
-   A null budget reserves nothing yet and is disclosed, so the
-   ceiling never silently assumes a pot is covered. */
-function potReserves(pots) {
-  let reservePence = 0;
+function parseStringList(value) {
+  let list = value || [];
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch (e) { list = []; }
+  }
+  return Array.isArray(list) ? list : [];
+}
+/* Pot spend/remaining/reserves over the last windowDays days.
+   Spend is calculated from assigned transactions dated
+   (today-windowDays, today]: money out adds to spend, a
+   matching refund (money in) reduces it, so spend is the
+   signed total flipped. A transaction matches a pot when its
+   category or subcategory exactly equals one of the pot's
+   categories (case-insensitive), or a pot keyword hits as a
+   whole word/phrase in counterparty/merchant/custom_name/
+   category (substrings never hit). Each transaction counts
+   for one pot only: the first matching pot in list order
+   wins, which the walkthrough discloses.
+   Remaining = budget - spend and may go negative (overspent).
+   Reserve kept back in safe to spend is, for reserve pots
+   only, max(remaining, 0): unspent budget is kept back, but
+   an overspent pot reserves £0 because that spend has already
+   left the cash. Track-only pots (reserve_against_ceiling
+   false) reserve £0 and are disclosed as track only. A null
+   budget reserves nothing and is disclosed as unset, so the
+   ceiling never silently assumes a pot is covered; its spend
+   is still tracked. */
+function potStatus(pots, transactions, today, windowDays) {
+  const t = startOfDay(today);
+  const windowStart = addDays(t, -windowDays);
+  const rows = [];
   const unset = [], reserved = [];
   (pots || []).forEach(function (p) {
     if (p.active === false) return;
-    if (p.budget_pence == null) { unset.push(p); return; }
-    if (p.reserve_against_ceiling) {
-      reservePence += p.budget_pence;
-      reserved.push(p);
+    rows.push({ pot: p, spendPence: 0, txCount: 0,
+                remainingPence: null, reservePence: 0,
+                trackOnly: !p.reserve_against_ceiling });
+    if (p.budget_pence == null) unset.push(p);
+  });
+  const norm = function (v) {
+    return String(v || '').trim().toLowerCase();
+  };
+  (transactions || []).forEach(function (tx) {
+    if (!tx || tx.account_id == null) return;
+    if (!tx.amount_pence) return;
+    const txDate = parseTxDate(tx);
+    if (!txDate || txDate <= windowStart || txDate > t) return;
+    for (let i = 0; i < rows.length; i++) {
+      const p = rows[i].pot;
+      const categories = parseStringList(p.categories).map(norm);
+      const categoryMatch =
+        (norm(tx.category) &&
+         categories.indexOf(norm(tx.category)) !== -1) ||
+        (norm(tx.subcategory) &&
+         categories.indexOf(norm(tx.subcategory)) !== -1);
+      const keywordMatch =
+        keywordHitsIn(p.keywords,
+          [tx.counterparty, tx.merchant, tx.custom_name,
+           tx.category]).length > 0;
+      if (categoryMatch || keywordMatch) {
+        rows[i].spendPence += -tx.amount_pence;
+        rows[i].txCount += 1;
+        break;
+      }
     }
   });
-  return { reservePence: reservePence, unset: unset, reserved: reserved };
+  let reservePence = 0;
+  rows.forEach(function (row) {
+    if (row.pot.budget_pence == null) return;
+    row.remainingPence = row.pot.budget_pence - row.spendPence;
+    if (row.pot.reserve_against_ceiling) {
+      row.reservePence = Math.max(row.remainingPence, 0);
+      reservePence += row.reservePence;
+      reserved.push(row.pot);
+    }
+  });
+  return { rows: rows, reservePence: reservePence,
+           unset: unset, reserved: reserved };
 }
 /* Ceiling with breakdown lines that sum exactly in pence.
    Negative safe-to-spend is returned as-is, never floored. */
@@ -378,23 +441,22 @@ function parseTxDate(tx) {
 }
 /* Whole-word/phrase keyword hit, as Phase 2: substrings never
    match, so "ring" does not hit a longer word containing it. */
-function keywordHits(keywords, tx) {
-  let list = keywords || [];
-  if (typeof list === 'string') {
-    try { list = JSON.parse(list); } catch (e) { list = []; }
-  }
-  if (!Array.isArray(list)) return [];
+function keywordHitsIn(keywords, textParts) {
+  const list = parseStringList(keywords);
   const norm = function (v) {
     return ' ' + String(v || '').toLowerCase()
       .replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   };
-  const haystack = norm([tx.counterparty, tx.merchant,
-                         tx.custom_name].join(' '));
+  const haystack = norm((textParts || []).join(' '));
   return list.filter(function (kw) {
     const phrase = String(kw || '').toLowerCase()
       .replace(/[^a-z0-9]+/g, ' ').trim();
     return phrase && haystack.indexOf(' ' + phrase + ' ') !== -1;
   });
+}
+function keywordHits(keywords, tx) {
+  return keywordHitsIn(keywords,
+    [tx.counterparty, tx.merchant, tx.custom_name]);
 }
 /* Bill paid-status matching, deliberately conservative.
    For a bill due D in the committed window, a payment for THIS
@@ -615,7 +677,8 @@ async function loadToday() {
     '&order=expected_date');
   const pots = await fetchRows('Pots',
     '/pots?select=id,household_id,name,budget_pence,budget_rule,' +
-    'reserve_against_ceiling,active&order=name');
+    'reserve_against_ceiling,categories,keywords,active' +
+    '&order=name');
   const buffers = await fetchRows('Buffer settings',
     '/buffer_settings?select=household_id,mode,amount_pence,' +
     'percent_bps,effective_from&order=effective_from');
@@ -631,7 +694,7 @@ async function loadToday() {
   const transactions = await fetchRows('Transactions',
     '/transactions?select=id,household_id,account_id,' +
     'amount_pence,tx_date,first_seen_at,counterparty,merchant,' +
-    'custom_name,category&order=tx_date.desc');
+    'custom_name,category,subcategory&order=tx_date.desc');
 
   const txRows = forHousehold(transactions.rows, hid);
   const txCapped =
@@ -669,7 +732,8 @@ function renderToday(data) {
                                   data.transactions, now,
                                   data.billInstances);
   const buffer = bufferPence(cash.totalPence, data.buffers, now);
-  const pots = potReserves(data.pots);
+  const pots = potStatus(data.pots, data.transactions, now,
+                         COMMITTED_WINDOW_DAYS);
   const ceiling = ceilingCalc(cash.totalPence, matching.stillPence,
                               buffer.pence, pots.reservePence);
   const unmatchedCount = data.transactions.filter(function (tx) {
@@ -866,21 +930,41 @@ function renderToday(data) {
   /* 5. Pots */
   todayEl.appendChild(el('h3', 'Pots'));
   const potCard = el('div', null, 'card');
+  potCard.appendChild(el('p',
+    'Spend is worked out from transactions in the last ' +
+    COMMITTED_WINDOW_DAYS + ' days matching each pot\'s ' +
+    'categories or keywords; matching refunds reduce spend. ' +
+    'A transaction counts for one pot only — the first ' +
+    'matching pot in this list. Remaining can go negative ' +
+    'if a pot is overspent.'));
   const potList = el('ul');
-  data.pots.filter(function (p) { return p.active !== false; })
-    .forEach(function (p) {
-      let text = p.name + ': ';
-      if (p.budget_pence == null)
-        text += 'budget not set yet' +
-          (p.budget_rule ? ' (' + p.budget_rule + ')' : '') +
-          ' — nothing kept back for this pot above.';
+  pots.rows.forEach(function (row) {
+    const p = row.pot;
+    let text = p.name + ': ';
+    if (p.budget_pence == null) {
+      text += 'budget not set yet' +
+        (p.budget_rule ? ' (' + p.budget_rule + ')' : '') +
+        '; spent ' + fmtPence(row.spendPence) + ' in the last ' +
+        COMMITTED_WINDOW_DAYS + ' days — nothing kept back ' +
+        'for this pot above.';
+    } else {
+      text += 'budget ' + fmtPence(p.budget_pence) +
+        ', spent ' + fmtPence(row.spendPence) +
+        ', remaining ' + fmtPence(row.remainingPence);
+      if (row.trackOnly)
+        text += ' — track only, nothing kept back in safe ' +
+                'to spend.';
+      else if (row.remainingPence < 0)
+        text += ' — overspent by ' +
+                fmtPence(-row.remainingPence) +
+                ', so £0.00 kept back (that spend has already ' +
+                'left the cash).';
       else
-        text += 'budget ' + fmtPence(p.budget_pence) +
-          (p.reserve_against_ceiling
-            ? ', kept back in safe to spend.'
-            : ', not kept back in safe to spend.');
-      potList.appendChild(el('li', text));
-    });
+        text += ' — ' + fmtPence(row.reservePence) +
+                ' kept back in safe to spend.';
+    }
+    potList.appendChild(el('li', text));
+  });
   if (potList.children.length === 0)
     potList.appendChild(el('li', 'No pots set up.'));
   potCard.appendChild(potList);
@@ -942,7 +1026,8 @@ function renderToday(data) {
     safePence: ceiling.safePence,
     unmatchedCount: unmatchedCount,
     incomeCount: income.items.length,
-    incomeKnownPence: income.knownTotalPence
+    incomeKnownPence: income.knownTotalPence,
+    potReservePence: pots.reservePence
   };
 }
 
