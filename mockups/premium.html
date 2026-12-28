@@ -53,7 +53,7 @@ body.layouting .dragHandle,body.layouting .resizeHandle{display:block}.dragHandl
 .menuLabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px 0}.menuSeg{display:flex;gap:4px}.menuSeg button{flex:1;padding:6px 3px}.menuSeg button[aria-pressed="true"]{background:var(--mix-accent);color:#fff;border-color:transparent;font-weight:750}
 /* Settings layout mini-map: scaled draft matching device orientation.
    Portrait is a 2-column grid; landscape is a 4-column grid. */
-.miniPageSeg{margin:7px 0}.miniOrientationSeg{margin:7px 0}.miniGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:58px;grid-auto-flow:dense;gap:6px;padding:8px;border:1px solid var(--line);border-radius:15px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 6px),color-mix(in srgb,var(--bg) 48%,transparent);box-shadow:inset 0 10px 28px rgba(0,0,0,.24);transition:grid-template-columns .3s var(--ease-out)}
+.miniPageSeg{margin:7px 0}.miniOrientationSeg{margin:7px 0}.miniGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:58px;grid-auto-flow:dense;gap:6px;padding:8px;border:1px solid var(--line);border-radius:15px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 6px),color-mix(in srgb,var(--bg) 48%,transparent);box-shadow:inset 0 10px 28px rgba(0,0,0,.24);transition:none}
 .miniGrid.orientation-portrait{grid-template-columns:repeat(2,minmax(0,1fr))}
 .miniGrid.orientation-landscape{grid-template-columns:repeat(4,minmax(0,1fr))}
 .miniTile{position:relative;min-width:0;min-height:0;padding:7px 8px;text-align:left;border-radius:12px;background:var(--panel);backdrop-filter:blur(var(--blur)) saturate(1.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px rgba(0,0,0,.3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -80,9 +80,9 @@ body.layouting .dragHandle,body.layouting .resizeHandle{display:block}.dragHandl
 @media(max-width:380px){.quickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Wave insight chart: smooth filled wave, updates per timeframe. */
 .waveChart{width:100%;height:92px;display:block;margin-top:4px;overflow:visible}
-.waveArea{fill:url(#waveGrad);opacity:.55;transition:d .45s var(--ease-out)}
-.waveLine{fill:none;stroke:var(--mix-accent);stroke-width:3;stroke-linecap:round;transition:d .45s var(--ease-out)}
-.waveDot{fill:var(--accent2);stroke:rgba(255,255,255,.9);stroke-width:2;transition:cx .45s var(--ease-out),cy .45s var(--ease-out)}
+.waveArea{fill:url(#waveGrad);opacity:.55}
+.waveLine{fill:none;stroke:var(--mix-accent);stroke-width:3;stroke-linecap:round}
+.waveDot{fill:var(--accent2);stroke:rgba(255,255,255,.9);stroke-width:2}
 /* Pill bottom nav with raised centre Spend/Log action, within thumb reach. */
 .quickActionBar,.pillBottomNav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:flex-end;gap:4px;padding:7px 8px;border-radius:999px}
 .pillNavBtn{flex:1;min-height:48px;display:grid;place-items:center;gap:0;padding:5px 2px;border-color:transparent;background:transparent;border-radius:999px;font-size:10.5px;font-weight:750}
@@ -95,21 +95,21 @@ body.layouting .dragHandle,body.layouting .resizeHandle{display:block}.dragHandl
 
 /* Fluid futuristic motion: springy floating glass, instant feedback */
 html{--spring:cubic-bezier(.22,1.36,.36,1);--spring-soft:cubic-bezier(.2,1.18,.32,1);--ease-out:cubic-bezier(.16,1,.3,1);--px:0px;--py:0px}
-body{transition:background .45s var(--ease-out),color .3s var(--ease-out)}
+body{transition:none}
 body::before,body::after{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;will-change:transform}
 body::before{background:radial-gradient(520px 360px at 82% 8%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 68%),radial-gradient(460px 420px at 8% 88%,color-mix(in srgb,var(--accent2) 30%,transparent),transparent 68%);transform:translate3d(var(--px),var(--py),0)}
 body::after{background:repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 1px,transparent 1px 9px);transform:translate3d(calc(var(--px)*-.55),calc(var(--py)*-.55),0);opacity:.65}
-button{transition:transform .18s var(--spring),background .2s var(--ease-out),border-color .2s,box-shadow .22s var(--ease-out),opacity .18s}
+button{transition:transform .18s var(--spring),opacity .18s}
 button:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.28)}
 button:active{transform:translateY(1px) scale(.965);transition-duration:.06s}
 button:disabled{opacity:.62;cursor:wait}
-input,select{transition:border-color .2s,box-shadow .22s var(--ease-out),background .25s}
+input,select{transition:opacity .16s var(--ease-out)}
 input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 24%,transparent)}
-.panel,.card,.tile{transition:transform .34s var(--spring-soft),box-shadow .34s var(--ease-out),background .4s var(--ease-out),border-color .3s}
+.panel,.card,.tile{transition:transform .34s var(--spring-soft),opacity .28s var(--ease-out)}
 @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 26px 54px rgba(0,0,0,.42)}.tile:hover{transform:translateY(-2px) scale(1.015)}}
 .card:active{transition-duration:.12s}
-.bar i{transition:width .55s var(--spring-soft)}
-.donut{transition:background .45s var(--ease-out),transform .34s var(--spring-soft)}
+.bar i{transition:transform .55s var(--spring-soft)}
+.donut{transition:opacity .3s var(--ease-out),transform .34s var(--spring-soft)}
 .amount,.tile b{transition:color .25s}
 @keyframes riseIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
@@ -124,13 +124,64 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 .scrim:not([hidden]){animation:fadeIn .22s var(--ease-out) both}
 .sidebar{transition:transform .42s var(--spring-soft)}
 .logo{animation:floaty 5s ease-in-out infinite}
-.navbtn{transition:transform .22s var(--spring),background .22s,border-color .22s,box-shadow .25s}
+.navbtn{transition:transform .22s var(--spring),opacity .2s}
 .navbtn:hover{transform:translateY(-2px)}.navbtn:active{transform:scale(.94)}
 .status{transition:opacity .2s}
 .card.settling{transition:transform .28s var(--spring)}
 .swipeCard.snap{transition:transform .34s var(--spring)}
 .swipeCard.fly{transition:transform .3s var(--ease-out),opacity .3s var(--ease-out)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}body::before,body::after{transform:none!important}.card:hover,.tile:hover,button:hover{transform:none!important}}
+/* Organic motion system v15: compositor-only (transform/opacity).
+   Layout/paint transitions removed; springs run in JS via rAF. */
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{transition:none}
+.shell{scroll-snap-type:y proximity}
+.card,.tile{scroll-snap-align:start;contain:layout style}
+button{position:relative;overflow:hidden;transition:transform .16s var(--spring),opacity .16s var(--ease-out);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:hover{box-shadow:none}
+input,select{transition:opacity .16s var(--ease-out)}
+.panel,.card,.tile{transition:transform .38s var(--spring-soft),opacity .28s var(--ease-out)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s var(--ease-out);background:radial-gradient(240px 160px at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%)}
+.card.tilting::before{opacity:1}
+.card.tilting{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px);transition:transform .12s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 26px 54px rgba(0,0,0,.42)}.tile:hover{transform:translateY(-2px) scale(1.015)}}
+.bar i{width:100%;transform-origin:left center;transition:transform .6s var(--spring-soft)}
+.chart i{height:100%;transform-origin:bottom center;transition:transform .55s var(--spring-soft)}
+.donut{transition:opacity .3s var(--ease-out),transform .38s var(--spring-soft)}
+.miniGrid{transition:none}
+.waveArea,.waveLine,.waveDot{transition:none}
+.ringfg{transition:stroke-dashoffset .7s var(--spring-soft)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,white) 0%,transparent 65%);transform:translate(-50%,-50%) scale(0);opacity:.55;animation:ripple .55s var(--ease-out) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes shimmer{from{transform:translateX(-120%) skewX(-14deg)}to{transform:translateX(240%) skewX(-14deg)}}
+.busyShimmer{overflow:hidden}
+.busyShimmer::after{content:"";position:absolute;inset:0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer .8s var(--ease-out) infinite}
+.skeleton{position:relative;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--text) 10%,transparent);min-height:44px}
+.skeleton::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 1s var(--ease-out) infinite}
+.page{transition:opacity .22s var(--ease-out),transform .34s var(--spring-soft)}
+.page.pageExit{opacity:0;transform:translateY(8px) scale(.995);pointer-events:none}
+.pageEnter .card{animation:riseIn .52s var(--spring-soft) both;animation-delay:calc(var(--i,0)*38ms)}
+.modal{transition:opacity .24s var(--ease-out)}
+.modal .modalbox{transition:transform .42s var(--spring),opacity .26s var(--ease-out)}
+.modal.closing{opacity:0;pointer-events:none}
+.modal.closing .modalbox{transform:translateY(46px) scale(.965);opacity:0}
+.popout,.cardmenu{transition:transform .34s var(--spring),opacity .22s var(--ease-out);transform-origin:top right}
+.popout.closing,.cardmenu.closing{transform:translateY(-8px) scale(.94);opacity:0;pointer-events:none}
+.scrim{transition:opacity .26s var(--ease-out)}
+.scrim.closing{opacity:0;pointer-events:none}
+.sidebar{transition:transform .46s var(--spring-soft)}
+.pillBottomNav,.quickActionBar{transition:transform .42s var(--spring-soft),opacity .26s var(--ease-out)}
+.pillNavBtn,.navbtn{transition:transform .24s var(--spring),opacity .2s var(--ease-out)}
+.pillNavBtn[aria-selected="true"]{transform:translateY(-2px) scale(1.04)}
+.pillSpendBtn{transition:transform .28s var(--spring)}
+.pillSpendBtn:active{transform:scale(.9)}
+.listSwap{animation:riseIn .38s var(--spring-soft) both}
+.item{transition:opacity .24s var(--ease-out),transform .32s var(--spring-soft)}
+.miniTile{transition:transform .34s var(--spring-soft),opacity .24s var(--ease-out)}
+.decisionBar i,.bar i{will-change:transform}
+.amount,.tile b,.donut i{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shell{scroll-snap-type:none}.card.tilting{transform:none}.ripple,.busyShimmer::after,.skeleton::after{animation:none!important}}
+
 </style></head><body>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sidebar" id="sidebar" aria-label="Main navigation"><div class="logo" aria-hidden="true">£</div>
@@ -155,7 +206,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <label>Glass strength <input type="range" id="mixGlass" min="6" max="34" value="16"></label>
 <label>Blur <input type="range" id="mixBlur" min="0" max="30" value="18"></label>
 <p class="note" id="themeStatus" aria-live="polite">Theme: Midnight Aurora</p></div></div>
-<button type="button" id="layoutToggle" aria-controls="layoutMiniMapCard" title="Open layout mini-map in Settings">▦ <span id="layoutToggleLabel">Layout</span></button><button class="primary" type="button" data-open-modal="holdModal">+ Hold</button>
+<button type="button" id="layoutToggle" aria-controls="layoutMiniMapCard" title="Open layout mini-map in Settings">▦ <span id="layoutToggleLabel">Layout</span></button><button class="primary" type="button" data-open-modal="logModal">Log spend</button>
 </header>
 <p class="status" id="appStatus" aria-live="polite">Fictional mockup. Working… please wait is shown on every tap.</p>
 <div class="layoutBar panel" id="layoutBar" role="group" aria-label="Layout controls" hidden><strong>Layout mode</strong><span class="note">Drag the ⠿ handle — the card follows your finger and the gap shows where it will land. Drag the ⤡ corner to resize.</span>
@@ -172,7 +223,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <div class="row"><span>Cash</span><b id="sideCash">£842.10</b></div><div class="row"><span>Committed</span><b>−£612.40</b></div>
 <div class="row"><span>Buffer</span><b>−£84.21</b></div><div class="row"><span>Pot reserves kept back</span><b id="sideReserve">−£64.00</b></div>
 <div class="row"><span>Pending manual spend</span><b id="sidePending">£0.00</b></div></div></div>
-<div class="actions"><button class="primary" data-open-modal="logModal">Log spend</button><button id="toggle" type="button">Tight month</button></div></article>
+<div class="actions"><button id="toggle" type="button">Tight month</button></div></article>
 
 <article class="card span2" data-card="Key figures"><h2>Key figures</h2><div class="tiles">
 <div class="tile" id="tileCash"><span>Cash</span><b id="tileCashValue">£842.10</b><small id="tileCashNote">73% of cash main</small><svg class="spark" viewBox="0 0 80 22"><polyline points="0,17 16,14 32,15 48,9 64,10 80,5"/></svg></div>
@@ -209,12 +260,11 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <article class="card" data-card="Quick actions"><h2>Quick actions</h2>
 <div class="quickGrid" aria-label="Quick actions grid">
 <button type="button" data-open-modal="logModal"><b>＋</b>Log spend</button>
-<button type="button" data-open-modal="holdModal"><b>◐</b>+ Hold</button>
-<button type="button" data-open-modal="logModal" aria-label="Upload a receipt from camera or files"><b>📎</b>Receipt</button>
 <button type="button" id="quickGridLayout"><b>▦</b>Layout</button>
+<button type="button" data-goto="pots"><b>◐</b>Pots</button>
+<button type="button" data-goto="bills"><b>▦</b>Bills</button>
 </div>
-<div class="actions"><button id="reorderToggle" aria-pressed="false">⇅ Reorder cards</button><button data-open-modal="settingsModal">Settings</button></div>
-<p class="note" id="reorderStatus" aria-live="polite">Cards stay put until reorder is on.</p></article>
+<p class="note" id="reorderStatus" aria-live="polite">One route per feature: Log spend here, in the top bar and centre pill — same flow every time.</p></article>
 </div>
 <p class="note">Breakdown: £842.10 − £612.40 − £84.21 − £64.00 = £81.49</p>
 </section>
@@ -242,12 +292,12 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <div class="donut" id="groceriesGauge" role="img" aria-label="Groceries gauge 85%"><i>85%</i></div>
 <div><div class="row"><span>Budget</span><b id="groceriesBudget">£440.00</b></div><div class="row"><span>Spent</span><b id="groceriesSpent">£376.00</b></div><div class="row"><span>Left</span><b id="groceriesLeft">£64.00</b></div><div class="bar"><i id="groceriesBar" style="width:85%"></i></div></div></div>
 <div class="actions"><button data-pot-open="groceries">Groceries details</button><button data-adjust-pot="groceries">Adjust pot</button></div></article>
-<article class="card span2" data-card="Pot tools"><h2>Adjust pots</h2><p class="note" id="potStatus" aria-live="polite">Safe to spend and gauges updated straight away.</p>
+<article class="card span2" data-card="Pot tools"><h2>Pot tools</h2><p class="note" id="potStatus" aria-live="polite">Safe to spend and gauges updated straight away.</p>
 <div class="actions"><button class="primary" data-open-modal="addPotModal">+ Pot</button><button id="undoPotAdjust" disabled>Undo pot change</button><button id="resetPots">Reset pots</button><button id="showHiddenPots" hidden>Show hidden pots</button></div>
 <p class="note" id="potPopStatus" aria-live="polite"></p><div id="customPots" class="list"></div></article>
 </div>
-<div class="popout" id="popout-fuel" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Fuel pot</h3><p class="note">Fictional transactions: Fuel station £64.00 · Fuel station £52.00</p><div class="actions"><button data-pot-edit="fuel">Edit pot</button><button data-pot-hide="fuel">Hide pot</button><button data-pot-close="fuel">Close</button></div></div>
-<div class="popout" id="popout-groceries" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Groceries pot</h3><p class="note">Fictional transactions: Supermarket £118.00 · Market £42.00</p><div class="actions"><button data-pot-edit="groceries">Edit pot</button><button data-pot-hide="groceries">Hide pot</button><button data-pot-close="groceries">Close</button></div></div>
+<div class="popout" id="popout-fuel" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Fuel pot</h3><p class="note">Fictional transactions: Fuel station £64.00 · Fuel station £52.00</p><div class="actions"><button data-pot-edit="fuel">Adjust pot</button><button data-pot-hide="fuel">Hide pot</button><button data-pot-close="fuel">Close</button></div></div>
+<div class="popout" id="popout-groceries" hidden style="position:relative;top:auto;right:auto;width:auto;margin-top:10px"><h3>Groceries pot</h3><p class="note">Fictional transactions: Supermarket £118.00 · Market £42.00</p><div class="actions"><button data-pot-edit="groceries">Adjust pot</button><button data-pot-hide="groceries">Hide pot</button><button data-pot-close="groceries">Close</button></div></div>
 </section>
 <section class="page" id="page-insights" data-page="insights" role="tabpanel" aria-labelledby="nav-insights" hidden>
 <h2 class="pagetitle" id="title-insights" tabindex="-1">Insights</h2><div class="grid">
@@ -273,14 +323,13 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <section class="page" id="page-feed" data-page="feed" role="tabpanel" aria-labelledby="nav-feed" hidden>
 <h2 class="pagetitle" id="title-feed" tabindex="-1">Feed</h2><div class="grid">
 <article class="card span2" data-card="Feed"><h2>Feed</h2>
-<label>Search <input id="feedSearch" type="search" placeholder="Merchant or category"></label>
 <div class="seg" style="margin:8px 0"><button data-feed-filter="all" aria-pressed="true">All</button><button data-feed-filter="debit" aria-pressed="false">Debits</button><button data-feed-filter="credit" aria-pressed="false">Credits</button></div>
 <div class="list" id="feedList"></div><p class="note" id="feedStatus" aria-live="polite"></p></article>
 <article class="card span2" data-card="Receipts"><h2>Receipts</h2>
 <div class="row"><span>Supermarket receipt</span><span class="tag">fictional</span></div>
 <div class="row"><span>Fuel receipt</span><span class="tag">fictional</span></div>
 <div class="row"><span id="moreReceiptName">No new receipt chosen</span></div>
-<div class="actions"><button data-open-modal="logModal">Receipt upload</button></div></article>
+<p class="note">Receipts attach in Log spend — one upload route.</p></article>
 </div></section>
 
 <section class="page" id="page-settings" data-page="settings" role="tabpanel" aria-labelledby="nav-settings" hidden>
@@ -304,9 +353,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <div class="miniActions">
 <button type="button" id="miniDiscard">Discard draft</button><button type="button" id="miniApply">Apply</button><button class="primary" type="button" id="miniDone">Done</button></div>
 <p class="note" id="miniLayoutStatus" aria-live="polite">Mini-map draft ready. Nothing on the real pages changes until Apply.</p></article>
-<article class="card span2" data-card="Appearance"><h2>Appearance</h2>
-<p class="note">Use the Theme pop-out in the top bar for 11 themes — including Airy Dawn light gradient and the dark themes — plus Mix &amp; Match sliders.</p>
-<div class="actions"><button id="openThemeFromSettings">Open theme pop-out</button></div></article>
 <article class="card span2" data-card="Settings"><h2>Settings</h2>
 <div class="toggle"><span><b>Bill reminders</b><br><small>Remind before a bill is due</small></span><button data-setting="Bill reminders" aria-pressed="true">On</button></div>
 <div class="toggle"><span><b>Stale balance warning</b><br><small>Warn if balances are over half a day old</small></span><button data-setting="Stale balance warning" aria-pressed="true">On</button></div>
@@ -319,14 +365,14 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <nav class="quickActionBar pillBottomNav panel" aria-label="Quick actions within thumb reach">
 <button class="pillNavBtn" type="button" data-pill-page="overview" aria-selected="true"><b>⌂</b>Overview</button>
 <button class="pillNavBtn" type="button" data-pill-page="bills" aria-selected="false"><b>▦</b>Bills</button>
-<button class="pillSpendBtn" type="button" data-open-modal="logModal" aria-label="Log spend"><b>＋</b>Spend</button>
+<button class="pillSpendBtn" type="button" data-open-modal="logModal" aria-label="Log spend"><b>＋</b>Log spend</button>
 <button class="pillNavBtn" type="button" data-pill-page="pots" aria-selected="false"><b>◐</b>Pots</button>
 <button class="pillNavBtn" type="button" data-pill-page="settings" aria-selected="false"><b>⚙</b>Settings</button>
 </nav>
 
 <div class="modal" id="logModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="logTitle">
 <button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="logTitle">Log spend</h2>
-<div class="form"><div class="form2"><label>Amount (£)<input id="spendAmount" type="number" min="0" step="0.01" placeholder="20.00"></label>
+<div class="form"><p class="note">One flow: logged spend sits as a <b>pending hold</b> until the bank transaction arrives, then reconciles — never counted twice. Receipt optional.</p><label>Merchant<input id="spendMerchant" placeholder="Fictional merchant"></label><div class="form2"><label>Amount (£)<input id="spendAmount" type="number" min="0" step="0.01" placeholder="20.00"></label>
 <label>Category<select id="spendCategory"><option>Groceries</option><option>Fuel</option><option>Everything else</option><option>Bills</option></select></label></div>
 <label>Pot<select id="spendPot"><option value="groceries">Groceries pot — kept back</option><option value="fuel">Fuel pot — track only</option><option value="none">No pot</option></select></label>
 <label class="receiptBtn">📎 Receipt upload<input id="receiptInput" type="file" accept="image/*,.pdf" aria-label="Upload receipt from camera or files"></label>
@@ -336,16 +382,6 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <p class="note">Pending manual spend reconciles when the bank transaction arrives — never counted twice, no double count.</p>
 <div class="list" id="pendingList"></div><p class="note" id="logStatus" aria-live="polite"></p></div></div></div>
 
-<div class="modal" id="holdModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="holdTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="holdTitle">+ Hold</h2>
-<div class="form"><label>Merchant<input id="holdMerchant" placeholder="Fictional merchant"></label>
-<div class="form2"><label>Amount (£)<input id="holdAmount" type="number" min="0" step="0.01"></label>
-<label>Category<select id="holdCategory"><option>Groceries</option><option>Fuel</option><option>Home</option><option>Other</option></select></label></div>
-<label class="receiptBtn">📎 Receipt upload<input id="holdAttach" type="file" accept="image/*,.pdf" aria-label="Upload receipt from camera or files for hold"></label>
-<p class="note" id="holdFileName">Local preview only — nothing is uploaded.</p>
-<img id="holdReceiptPreview" alt="Hold receipt preview" hidden style="max-width:100%;border-radius:12px">
-<div class="actions"><button class="primary" id="addHold">+ Hold</button><button id="logReceiptBtn">Log Receipt</button></div>
-<div class="list" id="holdList"></div><p class="note" id="holdStatus" aria-live="polite"></p></div></div></div>
 
 <div class="modal" id="addPotModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="addPotTitle">
 <button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="addPotTitle">+ Pot</h2>
@@ -372,31 +408,74 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-m
 <div class="actions"><button id="billDetailPause">Pause</button><button class="primary" id="billDetailPaid">Mark Paid</button></div>
 <p class="note" id="billDetailStatus" aria-live="polite"></p></div></div>
 
-<div class="modal" id="settingsModal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-<button class="closeBtn" data-close-modal aria-label="Close">✕</button><h2 id="settingsModalTitle">Quick settings</h2>
-<div class="form"><label>Buffer <span id="bufferLabelModal">10%</span><input type="range" id="bufferRangeModal" min="0" max="30" value="10"></label>
-<label>Glass strength<input type="range" id="glassRangeModal" min="6" max="34" value="16"></label>
-<label>Blur<input type="range" id="blurRangeModal" min="0" max="30" value="18"></label>
-<button class="primary" data-goto="settings">All settings</button></div></div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const money=p=>(p<0?'−£':'£')+Math.abs(p/100).toFixed(2);
 const status=t=>{$('#appStatus').textContent=t};
-function busy(btn,fn){if(btn){const old=btn.innerHTML;btn.textContent='Working… please wait';btn.disabled=true;setTimeout(()=>{fn();btn.innerHTML=old;btn.disabled=false},180)}else fn()}
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+/* Spring integrator: velocity-aware, settles organically, rAF only. */
+function springValue(from,to,onUpdate,{stiffness=210,damping=26,mass=1,velocity=0}={}){
+ if(reducedMotion.matches){onUpdate(to,0);return()=>{}}
+ let x=from,v=velocity,last=performance.now(),raf=0,done=false;
+ const step=now=>{if(done)return;const dt=Math.min(.032,(now-last)/1000);last=now;
+  const f=-stiffness*(x-to)-damping*v;v+=f/mass*dt;x+=v*dt;
+  if(Math.abs(x-to)<.01&&Math.abs(v)<.01){onUpdate(to,0);return}
+  onUpdate(x,v);raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);return()=>{done=true;cancelAnimationFrame(raf)}}
+const moneyState=new WeakMap();
+function animateMoney(el,pence,prefix=''){if(!el)return;
+ const from=moneyState.get(el)??pence;moneyState.set(el,pence);
+ if(from===pence||reducedMotion.matches){el.textContent=prefix+money(pence);return}
+ springValue(from,pence,v=>{el.textContent=prefix+money(Math.round(v))},{stiffness:150,damping:24})}
+function animateBar(el,fraction){if(el)el.style.transform=`scaleX(${Math.max(0,Math.min(1,fraction))})`}
+/* Instant feedback: shimmer + Working label immediately, work next frame,
+   never an artificial wait before the action happens. */
+function busy(btn,fn){if(!btn){fn();return}
+ const old=btn.innerHTML;btn.classList.add('busyShimmer');btn.setAttribute('aria-busy','true');
+ btn.textContent='Working… please wait';btn.disabled=true;
+ requestAnimationFrame(()=>{try{fn()}finally{requestAnimationFrame(()=>{
+  btn.innerHTML=old;btn.disabled=false;btn.classList.remove('busyShimmer');btn.removeAttribute('aria-busy')})}})}
+/* Ripple + press on every button, delegated once for the whole app. */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||reducedMotion.matches)return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,span=document.createElement('span');
+ span.className='ripple';span.style.width=span.style.height=d+'px';
+ span.style.left=(e.clientX-r.left)+'px';span.style.top=(e.clientY-r.top)+'px';
+ b.appendChild(span);setTimeout(()=>span.remove(),580)},{passive:true});
+/* Card tilt + glow following the pointer (fine pointers, rAF-throttled). */
+(()=>{if(!matchMedia('(pointer:fine)').matches)return;let raf=0,card=null,ev=null;
+ document.addEventListener('pointermove',e=>{if(reducedMotion.matches||document.body.classList.contains('layouting'))return;
+  ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=ev.target.closest&&ev.target.closest('.card,.tile');
+   if(card&&card!==c){card.classList.remove('tilting');card=null}
+   if(!c)return;card=c;const r=c.getBoundingClientRect();
+   const px=(ev.clientX-r.left)/r.width,py=(ev.clientY-r.top)/r.height;
+   c.style.setProperty('--mx',(px*100)+'%');c.style.setProperty('--my',(py*100)+'%');
+   c.style.setProperty('--ry',((px-.5)*5).toFixed(2)+'deg');
+   c.style.setProperty('--rx',((.5-py)*5).toFixed(2)+'deg');c.classList.add('tilting')})},{passive:true});
+ document.addEventListener('pointerleave',()=>{if(card)card.classList.remove('tilting');card=null},true)})();
 /* Sidebar + pages: state preserved, pages hidden never rebuilt */
 const pageSubs={overview:'Overview, in plain English',bills:'Bills, in plain English',pots:'Pots, in plain English',insights:'Insights, in plain English',feed:'Feed, in plain English',settings:'Settings, in plain English'};
 let currentPage='overview',lastContentPage='overview';
-function showPage(key){currentPage=key;if(key!=='settings')lastContentPage=key;
- $$('.page').forEach(pg=>{pg.hidden=pg.dataset.page!==key;pg.classList.remove('pageEnter')});const activePage=$('#page-'+key);if(activePage){void activePage.offsetWidth;activePage.classList.add('pageEnter')};
+let pageSwapToken=0;
+function showPage(key){if(key===currentPage&&!$('#page-'+key).hidden){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});return}
+ currentPage=key;if(key!=='settings')lastContentPage=key;const token=++pageSwapToken;
+ const activePage=$('#page-'+key),leaving=$$('.page').filter(pg=>!pg.hidden&&pg!==activePage);
+ const swap=()=>{if(token!==pageSwapToken)return;
+  leaving.forEach(pg=>{pg.hidden=true;pg.classList.remove('pageExit','pageEnter')});
+  if(activePage){activePage.hidden=false;
+   [...activePage.querySelectorAll('.card')].forEach((c,i)=>c.style.setProperty('--i',i));
+   activePage.classList.remove('pageEnter');requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(token===pageSwapToken)activePage.classList.add('pageEnter')}))}};
+ if(leaving.length&&!reducedMotion.matches){leaving.forEach(pg=>pg.classList.add('pageExit'));setTimeout(swap,150)}else swap();
  $$('.navbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pageTarget===key)));
  $$('[data-pill-page]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pillPage===key)));
- $('#pageSub').textContent=pageSubs[key];closeSidebar();closeThemePanel(false);window.scrollTo(0,0);
+ $('#pageSub').textContent=pageSubs[key];closeSidebar();closeThemePanel(false);
+ window.scrollTo({top:0,behavior:'auto'});
  const t=$('#title-'+key);if(t)t.focus({preventScroll:true});status(pageSubs[key]+'. Log-spend entries, pot changes, theme kept.')}
 $$('.navbtn').forEach(b=>b.onclick=()=>busy(null,()=>showPage(b.dataset.pageTarget)));
 $$('[data-pill-page]').forEach(b=>b.onclick=()=>busy(null,()=>showPage(b.dataset.pillPage)));
 $$('[data-goto]').forEach(b=>b.onclick=()=>{closeModals();showPage(b.dataset.goto)});
-function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
-$('#menuBtn').onclick=()=>{const open=$('#sidebar').classList.toggle('open');$('#scrim').hidden=!open;$('#menuBtn').setAttribute('aria-expanded',String(open))};
+function closeSidebar(){$('#sidebar').classList.remove('open');const sc=$('#scrim');if(!sc.hidden){sc.classList.add('closing');setTimeout(()=>{sc.hidden=true;sc.classList.remove('closing')},reducedMotion.matches?0:240)}$('#menuBtn').setAttribute('aria-expanded','false')}
+$('#menuBtn').onclick=()=>{const open=$('#sidebar').classList.toggle('open');const sc=$('#scrim');sc.classList.remove('closing');sc.hidden=!open;$('#menuBtn').setAttribute('aria-expanded',String(open))};
 $('#scrim').onclick=closeSidebar;
 /* Layout mode: drag-and-drop, resize, presets. State in-page only. */
 let layouting=false,reordering=false;
@@ -431,8 +510,8 @@ const defaultLayoutSpecs={
   portrait:[['Feed','full','compact'],['Receipts','full','compact']],
   landscape:[['Feed','2','compact'],['Receipts','2','compact']]},
  settings:{
-  portrait:[['Layout mini-map','full','compact'],['Settings','full','compact'],['Appearance','full','compact']],
-  landscape:[['Layout mini-map','full','compact'],['Settings','2','compact'],['Appearance','2','compact']]}
+  portrait:[['Layout mini-map','full','compact'],['Settings','full','compact']],
+  landscape:[['Layout mini-map','full','compact'],['Settings','2','compact']]}
 };
 let deviceOrientation=matchMedia('(orientation: portrait)').matches?'portrait':'landscape';
 document.body.dataset.orientation=deviceOrientation;
@@ -455,7 +534,7 @@ const initialLayout=$$('.grid').map(grid=>({grid,cards:[...grid.children].filter
 $$('.card').forEach(card=>{const name=card.dataset.card||'Card';
  const btn=document.createElement('button');btn.className='menuBtn';btn.type='button';btn.textContent='⋯';btn.setAttribute('aria-label',name+' menu');btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
  const menu=document.createElement('div');menu.className='cardmenu';menu.hidden=true;menu.setAttribute('role','menu');
- menu.innerHTML='<button type="button" data-menu="layout">Layout mode</button><div class="menuLabel">Width</div><div class="menuSeg"><button type="button" data-width="1" aria-pressed="false">1</button><button type="button" data-width="2" aria-pressed="false">2</button><button type="button" data-width="full" aria-pressed="false">Full</button></div><div class="menuLabel">Height</div><div class="menuSeg"><button type="button" data-height="compact" aria-pressed="true">Compact</button><button type="button" data-height="tall" aria-pressed="false">Tall</button></div><button type="button" data-menu="up">Move up</button><button type="button" data-menu="down">Move down</button><button type="button" data-menu="hide">Hide card</button><button type="button" data-menu="show">Show all cards</button>';
+ menu.innerHTML='<button type="button" data-menu="layout">Layout</button><div class="menuLabel">Width</div><div class="menuSeg"><button type="button" data-width="1" aria-pressed="false">1</button><button type="button" data-width="2" aria-pressed="false">2</button><button type="button" data-width="full" aria-pressed="false">Full</button></div><div class="menuLabel">Height</div><div class="menuSeg"><button type="button" data-height="compact" aria-pressed="true">Compact</button><button type="button" data-height="tall" aria-pressed="false">Tall</button></div><button type="button" data-menu="up">Move up</button><button type="button" data-menu="down">Move down</button><button type="button" data-menu="hide">Hide card</button><button type="button" data-menu="show">Show all cards</button>';
  const moves=document.createElement('div');moves.className='moveBtns';moves.innerHTML='<button type="button">Move up</button><button type="button">Move down</button>';
  const drag=document.createElement('button');drag.className='dragHandle';drag.type='button';drag.textContent='⠿';drag.setAttribute('aria-label','Drag '+name+' to reorder');
  const resize=document.createElement('button');resize.className='resizeHandle';resize.type='button';resize.textContent='⤡';resize.setAttribute('aria-label','Resize '+name+': drag corner, or tap to cycle width');
@@ -466,7 +545,7 @@ $$('.card').forEach(card=>{const name=card.dataset.card||'Card';
   if(!a)return;menu.hidden=true;btn.setAttribute('aria-expanded','false');
   if(a==='hide'){card.hidden=true;layoutStatus(name+' hidden. Use another card menu to show all.')}
   if(a==='show'){$$('.card').forEach(c=>c.hidden=false);layoutStatus('All cards shown.')}
-  if(a==='layout')toggleLayout();
+  if(a==='layout')openSettingsLayout();
   if(a==='up')moveCard(card,-1); if(a==='down')moveCard(card,1)};
  moves.children[0].onclick=()=>moveCard(card,-1);
  moves.children[1].onclick=()=>moveCard(card,1);
@@ -477,17 +556,23 @@ $$('.card').forEach(card=>{const name=card.dataset.card||'Card';
   const placeholder=document.createElement('div');placeholder.className='dragPlaceholder '+[...card.classList].filter(c=>['w1','w2','wfull','htall','hcompact'].includes(c)).join(' ');
   placeholder.style.minHeight=rect.height+'px';placeholder.setAttribute('aria-hidden','true');
   grid.insertBefore(placeholder,card);
-  dragState={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,rect,grid,placeholder,originalNext:placeholder.nextSibling===card?card.nextSibling:placeholder.nextSibling,moved:false};
+  dragState={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,rect,grid,placeholder,originalNext:placeholder.nextSibling===card?card.nextSibling:placeholder.nextSibling,moved:false,vx:0,vy:0,lastX:e.clientX,lastY:e.clientY,lastT:performance.now(),raf:0,pendingEvent:null};
   Object.assign(card.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0'});
   card.classList.add('dragging');document.body.style.userSelect='none';
   layoutStatus('Dragging '+name+'. The gap shows where it will land.');
   window.addEventListener('pointermove',dragMove,{passive:false});
   window.addEventListener('pointerup',dragEnd);window.addEventListener('pointercancel',dragCancel)});
  function dragMove(e){if(!dragState||e.pointerId!==dragState.pointerId)return;e.preventDefault();
+  dragState.pendingEvent=e;if(dragState.raf)return;
+  dragState.raf=requestAnimationFrame(()=>{dragState.raf=0;if(!dragState)return;const e=dragState.pendingEvent;
+  const now=performance.now(),dt=Math.max(1,now-dragState.lastT);
+  dragState.vx=(e.clientX-dragState.lastX)/dt*1000;dragState.vy=(e.clientY-dragState.lastY)/dt*1000;
+  dragState.lastX=e.clientX;dragState.lastY=e.clientY;dragState.lastT=now;
   const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
   if(Math.abs(dx)+Math.abs(dy)>4)dragState.moved=true;
-  card.style.transform=`translate(${dx}px,${dy}px) scale(1.03) rotate(${Math.max(-1.6,Math.min(1.6,dx/90))}deg)`;
-  if(e.clientY<64)window.scrollBy(0,-12);else if(e.clientY>innerHeight-64)window.scrollBy(0,12);
+  const tilt=Math.max(-2.4,Math.min(2.4,dragState.vx/420));
+  card.style.transform=`translate3d(${dx}px,${dy}px,0) scale(1.03) rotate(${tilt}deg)`;
+  if(e.clientY<64)window.scrollBy({top:-14,behavior:'auto'});else if(e.clientY>innerHeight-64)window.scrollBy({top:14,behavior:'auto'});
   const under=document.elementFromPoint(e.clientX,e.clientY);
   const over=under&&under.closest?under.closest('.card'):null;
   if(!over||over===card||over.parentElement!==dragState.grid)return;
@@ -496,17 +581,21 @@ $$('.card').forEach(card=>{const name=card.dataset.card||'Card';
   const ref=after?over.nextSibling:over;
   const alreadyThere=after?over.nextSibling===dragState.placeholder:dragState.placeholder.nextSibling===over;
   if(!alreadyThere){dragState.grid.insertBefore(dragState.placeholder,ref);
-   layoutStatus(name+' will land '+(after?'after ':'before ')+(over.dataset.card||'card')+'.')}}
+   layoutStatus(name+' will land '+(after?'after ':'before ')+(over.dataset.card||'card')+'.')}})}
  function finishDrag(cancelled){if(!dragState)return;const ds=dragState;dragState=null;
   window.removeEventListener('pointermove',dragMove);window.removeEventListener('pointerup',dragEnd);window.removeEventListener('pointercancel',dragCancel);
   const targetRect=cancelled?ds.rect:ds.placeholder.getBoundingClientRect();
   const settle=()=>{card.classList.remove('dragging','settling');card.removeAttribute('style');document.body.style.userSelect='';
    if(cancelled)ds.grid.insertBefore(card,ds.originalNext);else ds.grid.insertBefore(card,ds.placeholder);
    ds.placeholder.remove();layoutStatus(cancelled?name+' drag cancelled, back where it started.':name+' dropped. Layout updated.')};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){settle();return}
-  card.classList.add('settling');
-  card.style.transform=`translate(${targetRect.left-ds.rect.left}px,${targetRect.top-ds.rect.top}px) scale(1) rotate(0deg)`;
-  setTimeout(settle,210)}
+  if(reducedMotion.matches){settle();return}
+  const fromX=ds.lastX-ds.startX,fromY=ds.lastY-ds.startY;
+  const toX=targetRect.left-ds.rect.left,toY=targetRect.top-ds.rect.top;
+  let x=fromX,y=fromY;const cancelX=springValue(fromX,toX,v=>{x=v;
+   card.style.transform=`translate3d(${x}px,${y}px,0) scale(1.01)`},{velocity:ds.vx,stiffness:260,damping:24});
+  springValue(fromY,toY,(v,vel)=>{y=v;
+   card.style.transform=`translate3d(${x}px,${y}px,0) scale(1.01)`;
+   if(v===toY&&vel===0)settle()},{velocity:ds.vy,stiffness:260,damping:24})}
  function dragEnd(e){if(dragState&&e.pointerId===dragState.pointerId)finishDrag(false)}
  function dragCancel(e){if(dragState&&e.pointerId===dragState.pointerId)finishDrag(true)}
  /* Drag corner handle to resize; tap cycles width */
@@ -536,7 +625,6 @@ function toggleReorder(){toggleLayout()}
 $('#layoutToggle').onclick=()=>openSettingsLayout();
 $('#quickGridLayout').onclick=()=>openSettingsLayout();
 $('#layoutDone').onclick=()=>toggleLayout(false);
-const rt=$('#reorderToggle');if(rt)rt.onclick=()=>toggleLayout();
 function currentGrid(){const pg=$('.page:not([hidden])');return pg?pg.querySelector('.grid'):null}
 function applyPreset(kind){const grid=currentGrid();if(!grid)return;const cards=[...grid.children].filter(c=>c.classList.contains('card')&&!c.hidden);
  const heroWidth=deviceOrientation==='portrait'?'full':'2';
@@ -621,7 +709,7 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
  tile.addEventListener('pointerdown',e=>{if(e.button>0)return;
   selectMiniItem(item,false);
   const resizing=!!e.target.closest('.miniResize');
-  ds={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,resizing,moved:false,
+  ds={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,resizing,moved:false,vx:0,vy:0,lastX:e.clientX,lastY:e.clientY,lastT:performance.now(),raf:0,pendingEvent:null,
       startW:item.w,startH:item.h,rect:tile.getBoundingClientRect(),placeholder:null};
   window.addEventListener('pointermove',miniMove,{passive:false});
   window.addEventListener('pointerup',miniEnd);window.addEventListener('pointercancel',miniCancel)});
@@ -633,6 +721,11 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
   tile.classList.add('dragging');document.body.style.userSelect='none';ds.placeholder=placeholder;
   miniStatus('Dragging '+(item.c.dataset.card||'Card')+' in the mini-map. The gap shows where it will land.')}
  function miniMove(e){if(!ds||e.pointerId!==ds.pointerId)return;
+  ds.pendingEvent=e;if(ds.raf)return;
+  ds.raf=requestAnimationFrame(()=>{if(!ds)return;ds.raf=0;const e=ds.pendingEvent;
+  const now=performance.now();ds.vx=(e.clientX-ds.lastX)/Math.max(1,now-ds.lastT)*1000;
+  ds.vy=(e.clientY-ds.lastY)/Math.max(1,now-ds.lastT)*1000;
+  ds.lastX=e.clientX;ds.lastY=e.clientY;ds.lastT=now;
   const dx=e.clientX-ds.startX,dy=e.clientY-ds.startY;
   if(Math.abs(dx)+Math.abs(dy)>6)ds.moved=true;if(!ds.moved)return;e.preventDefault();
   if(ds.resizing){const steps=['1','2','full'];let i=steps.indexOf(ds.startW);
@@ -642,7 +735,7 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
    tile.querySelector('small').textContent='Width '+(item.w==='full'?'Full':item.w)+' · '+item.h+(item.hidden?' · Hidden':'');
    updateMiniControls();return}
   if(!ds.placeholder)startVisualDrag();
-  tile.style.transform=`translate(${dx}px,${dy}px) scale(1.04) rotate(${Math.max(-1.6,Math.min(1.6,dx/80))}deg)`;
+  tile.style.transform=`translate3d(${dx}px,${dy}px,0) scale(1.04) rotate(${Math.max(-2.4,Math.min(2.4,ds.vx/420))}deg)`;
   const under=document.elementFromPoint(e.clientX,e.clientY);
   const over=under&&under.closest?under.closest('.miniTile'):null;
   if(!over||over===tile)return;const r=over.getBoundingClientRect();
@@ -651,7 +744,7 @@ function attachMiniTile(tile,item){let ds=null,suppressClick=false;
   const alreadyThere=after?over.nextSibling===ds.placeholder:ds.placeholder.nextSibling===over;
   if(!alreadyThere){$('#layoutMiniGrid').insertBefore(ds.placeholder,ref);
    const overItem=ensureMiniDraft(miniPage)[Number(over.dataset.index)];
-   miniStatus((item.c.dataset.card||'Card')+' will land '+(after?'after ':'before ')+((overItem&&overItem.c.dataset.card)||'tile')+'.')}}
+   miniStatus((item.c.dataset.card||'Card')+' will land '+(after?'after ':'before ')+((overItem&&overItem.c.dataset.card)||'tile')+'.')}})}
  function cleanupMiniDrag(){window.removeEventListener('pointermove',miniMove);
   window.removeEventListener('pointerup',miniEnd);window.removeEventListener('pointercancel',miniCancel);
   document.body.style.userSelect=''}
@@ -683,7 +776,7 @@ function openSettingsLayout(){miniPage=currentPage!=='settings'?currentPage:(las
  ensureMiniDraft(miniPage,false,true);showPage('settings');renderMiniMap();
  miniStatus('Layout mini-map for '+miniPageNames[miniPage]+' in '+effectiveMiniOrientation()+
   ' ('+miniColumnCount()+' columns). Drag tiles at small scale, then Apply.');
- requestAnimationFrame(()=>{const card=$('#layoutMiniMapCard');if(card)card.scrollIntoView({block:'start'});
+ requestAnimationFrame(()=>{const card=$('#layoutMiniMapCard');if(card)card.scrollIntoView({block:'start',behavior:reducedMotion.matches?'auto':'smooth'});
   const title=$('#layoutMiniMapTitle');if(title)title.focus({preventScroll:true})})}
 $$('[data-mini-orientation]').forEach(b=>b.onclick=()=>{miniOrientationPreview=b.dataset.miniOrientation;
  const draft=ensureMiniDraft(miniPage,false,true);
@@ -745,8 +838,13 @@ if(orientationQuery.addEventListener)orientationQuery.addEventListener('change',
 addEventListener('orientationchange',()=>setTimeout(handleOrientationChange,60));
 /* Modals */
 let lastFocus=null;
-function openModal(id){lastFocus=document.activeElement;const m=$('#'+id);m.hidden=false;const f=m.querySelector('input,select,button:not(.closeBtn)');if(f)f.focus()}
-function closeModals(){$$('.modal').forEach(m=>m.hidden=true);if(lastFocus)lastFocus.focus()}
+function openModal(id){lastFocus=document.activeElement;const m=$('#'+id);
+ m.classList.remove('closing');m.hidden=false;
+ const f=m.querySelector('input,select,button:not(.closeBtn)');if(f)f.focus()}
+function closeModals(){$$('.modal:not([hidden])').forEach(m=>{
+  if(reducedMotion.matches){m.hidden=true;return}
+  m.classList.add('closing');setTimeout(()=>{m.hidden=true;m.classList.remove('closing')},300)});
+ if(lastFocus)lastFocus.focus()}
 $$('[data-open-modal]').forEach(b=>b.onclick=()=>busy(b,()=>openModal(b.dataset.openModal)));
 $$('[data-close-modal]').forEach(b=>b.onclick=closeModals);
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));
@@ -754,11 +852,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModals();close
 /* Themes + Mix & Match */
 const themes=[['midnight-aurora','Midnight Aurora','linear-gradient(145deg,#38bdf8,#070b18)'],['airy-dawn','Airy Dawn','linear-gradient(145deg,#eef6ff,#f9a8d4 55%,#fde68a)'],['arctic-aurora','Arctic Aurora','linear-gradient(145deg,#fff,#7dd3fc)'],['obsidian-gold','Obsidian Gold','linear-gradient(145deg,#d4af37,#0c0a07)'],['ivory-gold','Ivory Gold','linear-gradient(145deg,#fff8e7,#d4af37)'],['emerald-vault','Emerald Vault','linear-gradient(145deg,#34d399,#04150f)'],['mint-ledger','Mint Ledger','linear-gradient(145deg,#ecfdf5,#34d399)'],['rose-velvet','Rose Velvet','linear-gradient(145deg,#f472b6,#1d0714)'],['blush-quartz','Blush Quartz','linear-gradient(145deg,#fdf2f5,#f472b6)'],['sunset-ember','Sunset Ember','linear-gradient(145deg,#fb923c,#f43f5e)'],['apricot-day','Apricot Day','linear-gradient(145deg,#fff7ed,#fb923c)']];
 $('#themeList').innerHTML=themes.map(([k,n,g],i)=>`<button type="button" class="themebtn" data-theme="${k}" aria-pressed="${i===0}"><span class="swatch" style="background:${g}"></span>${n}<span class="tick">✓</span></button>`).join('');
-function openThemePanel(){$('#themePanel').hidden=false;$('#themeToggle').setAttribute('aria-expanded','true');
+function openThemePanel(){$('#themePanel').classList.remove('closing');$('#themePanel').hidden=false;$('#themeToggle').setAttribute('aria-expanded','true');
  const cur=$('.themebtn[aria-pressed="true"]');if(cur)cur.focus()}
-function closeThemePanel(refocus){const p=$('#themePanel');if(p.hidden)return;p.hidden=true;$('#themeToggle').setAttribute('aria-expanded','false');if(refocus)$('#themeToggle').focus()}
+function closeThemePanel(refocus){const p=$('#themePanel');if(p.hidden)return;
+ $('#themeToggle').setAttribute('aria-expanded','false');
+ if(reducedMotion.matches){p.hidden=true}else{p.classList.add('closing');
+  setTimeout(()=>{p.hidden=true;p.classList.remove('closing')},260)}
+ if(refocus)$('#themeToggle').focus()}
 $('#themeToggle').onclick=e=>{e.stopPropagation();$('#themePanel').hidden?openThemePanel():closeThemePanel(true)};
-$('#openThemeFromSettings').onclick=()=>{window.scrollTo(0,0);openThemePanel()};
 $$('.themebtn').forEach(b=>b.onclick=()=>{document.documentElement.setAttribute('data-theme',b.dataset.theme);
  $$('.themebtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  const name=b.textContent.replace('✓','').trim();$('#themeToggleLabel').textContent='Theme: '+name;
@@ -766,10 +867,8 @@ $$('.themebtn').forEach(b=>b.onclick=()=>{document.documentElement.setAttribute(
 function mixChanged(){const h=$('#mixAccent').value,g=$('#mixGlass').value,bl=$('#mixBlur').value;
  document.documentElement.style.setProperty('--mix-accent',`hsl(${h} 85% 55%)`);
  document.documentElement.style.setProperty('--glass',g+'%');document.documentElement.style.setProperty('--blur',bl+'px');
- $('#glassRangeModal').value=g;$('#blurRangeModal').value=bl;$('#themeStatus').textContent='Mix & Match updated.'}
+$('#themeStatus').textContent='Mix & Match updated.'}
 ['mixAccent','mixGlass','mixBlur'].forEach(id=>$('#'+id).addEventListener('input',mixChanged));
-$('#glassRangeModal').addEventListener('input',e=>{$('#mixGlass').value=e.target.value;mixChanged()});
-$('#blurRangeModal').addEventListener('input',e=>{$('#mixBlur').value=e.target.value;mixChanged()});
 /* Money state, fictional pence */
 let tight=false,pendingSpend=[];
 const pots={fuel:{budget:30000,spent:18000,reserve:false},groceries:{budget:44000,spent:37600,reserve:true}};
@@ -779,8 +878,8 @@ function reserveTotal(){let r=0;for(const k in pots){if(!pots[k].reserve)continu
  r+=Math.max(pots[k].budget-pots[k].spent-pend,0)}return r}
 function renderMoney(){const cash=tight?41210:84210,pending=pendingSpend.reduce((a,x)=>a+x.amount,0),reserve=reserveTotal();
  const safe=cash-61240-8421-reserve-pending;
- const el=$('#safeAmount');el.textContent=money(safe);el.className='amount '+(safe<0?'neg':'');
- $('#sideCash').textContent=money(cash);$('#tileCashValue').textContent=money(cash-pending);
+ const el=$('#safeAmount');animateMoney(el,safe);el.className='amount '+(safe<0?'neg':'');
+ animateMoney($('#sideCash'),cash);animateMoney($('#tileCashValue'),cash-pending);
  $('#tileCashNote').textContent=pending?'After pending spend':'73% of cash main';
  $('#sideReserve').textContent='−'+money(reserve).replace('−','');$('#sidePending').textContent=money(pending);
  $('#ringFg').style.strokeDashoffset=safe<0?289:74;
@@ -788,10 +887,10 @@ function renderMoney(){const cash=tight?41210:84210,pending=pendingSpend.reduce(
   const spent=p.spent+pend,left=p.budget-spent,pct=Math.min(100,Math.round(spent/p.budget*100));
   $('#'+k+'Budget').textContent=money(p.budget);$('#'+k+'BudgetModal').textContent=money(p.budget);
   $('#'+k+'Spent').textContent=money(spent);$('#'+k+'Left').textContent=money(left);
-  $('#'+k+'Bar').style.width=pct+'%';const g=$('#'+k+'Gauge');g.querySelector('i').textContent=pct+'%';
+  animateBar($('#'+k+'Bar'),pct/100);const g=$('#'+k+'Gauge');g.querySelector('i').textContent=pct+'%';
   g.setAttribute('aria-label',(k==='fuel'?'Fuel gauge ':'Groceries gauge ')+pct+'%');
   const rb=$('#'+k+'Reserve');rb.textContent='Reserve: '+(p.reserve?'on':'off');rb.setAttribute('aria-pressed',String(p.reserve))}
- $('#pendingList').innerHTML=pendingSpend.map((x,i)=>`<div class="item"><span>Pending manual spend · ${x.category}${x.receipt?' · '+x.receipt:''}</span><span><b>${money(x.amount)}</b> <button data-undo-pending="${i}">Undo</button></span></div>`).join('');
+ $('#pendingList').innerHTML=pendingSpend.map((x,i)=>`<div class="item listSwap"><span>Pending hold · ${x.merchant||'Fictional merchant'} · ${x.category}${x.receipt?' · '+x.receipt:''}</span><span><b>${money(x.amount)}</b> <button data-undo-pending="${i}">Undo</button></span></div>`).join('');
  $$('[data-undo-pending]').forEach(b=>b.onclick=()=>{pendingSpend.splice(+b.dataset.undoPending,1);renderMoney();status('Pending spend undone.')});
  $('#undoPotAdjust').disabled=!potHistory.length}
 $('#toggle').onclick=e=>busy(e.target,()=>{tight=!tight;e.target.textContent=tight?'Show normal month':'Tight month';renderMoney();status(tight?'Tight month: safe to spend −£348.51.':'Normal fictional month.')});
@@ -803,7 +902,7 @@ const decisions=[
 let decisionIndex=0;const decisionHistory=[];
 function renderDecisions(){const stack=$('#decisionStack');stack.innerHTML='';
  $('#decisionProgress').textContent=decisionIndex<decisions.length?(decisionIndex+1)+' of '+decisions.length:'Done · '+decisions.length+' of '+decisions.length;
- $('#decisionBarFill').style.width=(decisionIndex/decisions.length*100)+'%';
+ animateBar($('#decisionBarFill'),decisionIndex/decisions.length);
  $('#decisionUndo').hidden=!decisionHistory.length;
  $('#decisionYes').disabled=$('#decisionNo').disabled=decisionIndex>=decisions.length;
  if(decisionIndex>=decisions.length){const yes=decisionHistory.filter(x=>x.answer).length;
@@ -815,25 +914,36 @@ function renderDecisions(){const stack=$('#decisionStack');stack.innerHTML='';
   el.setAttribute('aria-label','Decision '+(i+1)+' of '+decisions.length+': '+d.q);
   el.innerHTML=`<span class="swipeLabel swipeYes">YES, PAID</span><span class="swipeLabel swipeNo">NOT YET</span><p>${d.q}</p><span class="swipeHint">${d.hint}</span><p class="swipeHint">← Not yet&nbsp;&nbsp;·&nbsp;&nbsp;Yes, paid →</p>`;
   stack.appendChild(el);if(i===decisionIndex)attachSwipe(el)}}
-function answerDecision(answer,fromSwipe){if(decisionIndex>=decisions.length)return;
+function answerDecision(answer,fromSwipe,velocity=0){if(decisionIndex>=decisions.length)return;
  const top=$('#decisionStack .swipeCard.top');
  const commit=()=>{decisionHistory.push({index:decisionIndex,answer});decisionIndex++;renderDecisions();
   $('#decisionStatus').textContent='Saved ✓ '+(answer?'Yes, paid':'Not yet')+(decisionIndex<decisions.length?' · next decision '+(decisionIndex+1)+' of '+decisions.length+'.':' · all caught up.');
   status('Decision saved. '+(answer?'Yes, paid.':'Not yet.'))};
- if(top&&!matchMedia('(prefers-reduced-motion: reduce)').matches){top.classList.add('fly');
-  top.style.transform=`translateX(${answer?420:-420}px) rotate(${answer?10:-10}deg)`;setTimeout(commit,230)}
+ if(top&&!reducedMotion.matches){top.classList.add('fly');
+  const dir=answer?1:-1;springValue(0,dir*460,(v,vel)=>{
+   top.style.transform=`translate3d(${v}px,${Math.abs(v)*.05}px,0) rotate(${v/42}deg)`;
+   top.style.opacity=String(Math.max(0,1-Math.abs(v)/420));
+   if(Math.abs(v)>=460)commit()},{velocity:velocity||dir*900,stiffness:190,damping:26})}
  else commit()}
-function attachSwipe(el){let sx=0,sy=0,dx=0,dragging=false;
+function attachSwipe(el){let sx=0,sy=0,dx=0,dragging=false,vx=0,lastX=0,lastT=0,raf=0,pending=null;
  el.addEventListener('pointerdown',e=>{if(layouting||e.button>0)return;dragging=true;sx=e.clientX;sy=e.clientY;dx=0;
-  el.setPointerCapture(e.pointerId);el.classList.remove('snap')});
- el.addEventListener('pointermove',e=>{if(!dragging)return;dx=e.clientX-sx;const dy=e.clientY-sy;
+  el.setPointerCapture(e.pointerId);el.classList.remove('snap');lastX=e.clientX;lastT=performance.now();vx=0});
+ el.addEventListener('pointermove',e=>{if(!dragging)return;pending=e;if(raf)return;
+  raf=requestAnimationFrame(()=>{raf=0;if(!dragging)return;const e=pending;
+  const now=performance.now();vx=(e.clientX-lastX)/Math.max(1,now-lastT)*1000;lastX=e.clientX;lastT=now;
+  dx=e.clientX-sx;const dy=e.clientY-sy;
   if(Math.abs(dx)<Math.abs(dy)&&Math.abs(dx)<24)return;
-  el.style.transform=`translateX(${dx}px) rotate(${dx/16}deg)`;
+  const resisted=dx*(1-Math.min(.35,Math.abs(dx)/900));
+  el.style.transform=`translate3d(${resisted}px,${Math.abs(dx)*.04}px,0) rotate(${dx/16}deg)`;
   el.querySelector('.swipeYes').style.opacity=Math.max(0,Math.min(1,dx/90));
-  el.querySelector('.swipeNo').style.opacity=Math.max(0,Math.min(1,-dx/90))});
+  el.querySelector('.swipeNo').style.opacity=Math.max(0,Math.min(1,-dx/90))})});
  const release=()=>{if(!dragging)return;dragging=false;
-  if(dx>90)answerDecision(true,true);else if(dx<-90)answerDecision(false,true);
-  else{el.classList.add('snap');el.style.transform='';
+  const flick=Math.abs(vx)>620&&Math.sign(vx)===Math.sign(dx);
+  if(dx>90||(flick&&vx>0))answerDecision(true,true,vx);
+  else if(dx<-90||(flick&&vx<0))answerDecision(false,true,vx);
+  else{const from=dx;springValue(from,0,v=>{
+    el.style.transform=`translate3d(${v}px,${Math.abs(v)*.04}px,0) rotate(${v/16}deg)`;
+    if(v===0)el.style.transform=''},{velocity:vx,stiffness:300,damping:22});
    el.querySelectorAll('.swipeLabel').forEach(l=>l.style.opacity=0);
    $('#decisionStatus').textContent='Swipe further right for Yes, paid, or left for Not yet — or use the buttons.'}};
  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release)}
@@ -853,24 +963,9 @@ function handleReceiptFile(f){if(!f)return;receiptName=f.name;
 $('#receiptInput').onchange=e=>handleReceiptFile(e.target.files[0]);
 $('#logSpend').onclick=e=>{const amt=Math.round(parseFloat($('#spendAmount').value)*100);
  if(!amt||amt<=0){$('#logStatus').textContent='Enter an amount first.';return}
- busy(e.target,()=>{pendingSpend.push({amount:amt,category:$('#spendCategory').value,pot:$('#spendPot').value,receipt:receiptName});
-  renderMoney();$('#logStatus').textContent='Saved ✓ Safe to spend, tiles and pots updated.';
-  status('Saved ✓ Pending manual spend logged.')})};
-/* Holds */
-let holdReceiptName='';
-function addHoldEntry(){const m=$('#holdMerchant').value.trim()||'Fictional merchant',a=Math.round(parseFloat($('#holdAmount').value)*100);
- if(!a||a<=0){$('#holdStatus').textContent='Enter an amount first.';return}
- const row=document.createElement('div');row.className='item';
- row.innerHTML=`<span>Hold · ${m} · ${$('#holdCategory').value}${holdReceiptName?' · '+holdReceiptName:''}</span><span><b>${money(a)}</b> <button>Undo</button></span>`;
- row.querySelector('button').onclick=()=>{row.remove();status('Hold undone.')};$('#holdList').append(row);
- $('#holdStatus').textContent='Saved ✓ Hold added.';status('Hold saved.')}
-$('#addHold').onclick=e=>busy(e.target,addHoldEntry);
-$('#logReceiptBtn').onclick=e=>busy(e.target,addHoldEntry);
-function handleHoldReceiptFile(f){if(!f)return;holdReceiptName=f.name;
- $('#holdFileName').textContent=f.name+' · Local preview only — nothing is uploaded.';
- $('#moreReceiptName').textContent=f.name;
- if(f.type.startsWith('image/')){const img=$('#holdReceiptPreview');img.src=URL.createObjectURL(f);img.hidden=false}}
-$('#holdAttach').onchange=e=>handleHoldReceiptFile(e.target.files[0]);
+ busy(e.target,()=>{pendingSpend.push({amount:amt,merchant:$('#spendMerchant').value.trim()||'Fictional merchant',category:$('#spendCategory').value,pot:$('#spendPot').value,receipt:receiptName,status:'pending hold'});
+  renderMoney();$('#logStatus').textContent='Saved ✓ Pending hold — safe to spend, tiles and pots updated.';
+  status('Saved ✓ Logged as a pending hold.')})};
 /* Pot adjust / add / drilldown */
 $$('[data-adjust-pot]').forEach(b=>b.onclick=()=>openModal('adjustPotModal'));
 $$('[data-pot][data-step]').forEach(b=>b.onclick=()=>{potHistory.push(snapshotPots());
@@ -903,7 +998,7 @@ let bills=[
  {name:'Subscriptions',when:'24th',amount:1740,cycle:'a',account:'savings',status:'pending'},
  {name:'Gym membership',when:'Paused',amount:3000,cycle:'b',account:'main',status:'paused'}];
 let selectedBill=null;
-function billRow(b,i,compact){return `<div class="item billitem" data-bill="${b.name}" data-cycle="${b.cycle}" data-account="${b.account}" data-status="${b.status}" data-amount="${b.amount}">
+function billRow(b,i,compact){return `<div class="item billitem listSwap" data-bill="${b.name}" data-cycle="${b.cycle}" data-account="${b.account}" data-status="${b.status}" data-amount="${b.amount}">
 <span><button class="ghost" data-bill-detail="${i}" style="padding:4px 6px">${b.name}</button><br><small>${b.when} · Cycle ${b.cycle.toUpperCase()} · ${b.account}</small></span>
 <span style="text-align:right"><b>${money(b.amount)}</b> <span class="tag" data-bill-status>${b.status}</span><br>
 <button data-bill-pause="${i}">${b.status==='paused'?'Resume':'Pause'}</button> ${compact?'':`<button data-bill-paid="${i}">Mark Paid</button>`}</span></div>`}
@@ -939,39 +1034,47 @@ function wavePath(values){const pts=values.map((v,i)=>[i*(320/(values.length-1))
   d+=` C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`}
  return {line:d,area:d+' L 320 100 L 0 100 Z',last:pts[pts.length-1]}}
 function showInsight(key){const f=frames[key];$$('[data-frame]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.frame===key)));
- $('#insightLabel').textContent=f.label;$('#insightIn').textContent=money(f.inn);$('#insightOut').textContent=money(f.out);
- $('#insightNet').textContent='+'+money(f.inn-f.out);$('#insightSentence').textContent=f.sentence;
+ $('#insightLabel').textContent=f.label;animateMoney($('#insightIn'),f.inn);animateMoney($('#insightOut'),f.out);
+ animateMoney($('#insightNet'),f.inn-f.out,'+');$('#insightSentence').textContent=f.sentence;
  $('#donutCentre').textContent='£'+Math.round(f.out/100);
- $('#insightLegend').innerHTML=f.cats.map(([n,v])=>`<div><div class="row"><span>${n}</span><b>${money(v)} · ${Math.round(v/f.out*100)}%</b></div><div class="bar"><i style="width:${Math.round(v/f.out*100)}%"></i></div></div>`).join('');
- $('#insightChart').innerHTML=f.bars.map(h=>`<i style="height:${h}%"></i>`).join('');
- const wave=wavePath(f.bars);$('#waveLine').setAttribute('d',wave.line);
- $('#waveArea').setAttribute('d',wave.area);
- const dot=$('#waveDot');dot.setAttribute('cx',wave.last[0]);dot.setAttribute('cy',wave.last[1]);
+ $('#insightLegend').innerHTML=f.cats.map(([n,v])=>`<div class="listSwap"><div class="row"><span>${n}</span><b>${money(v)} · ${Math.round(v/f.out*100)}%</b></div><div class="bar"><i style="transform:scaleX(0)"></i></div></div>`).join('');
+ requestAnimationFrame(()=>$$('#insightLegend .bar i').forEach((bar,i)=>animateBar(bar,f.cats[i][1]/f.out)));
+ $('#insightChart').innerHTML=f.bars.map(h=>`<i style="transform:scaleY(0)"></i>`).join('');
+ requestAnimationFrame(()=>$$('#insightChart i').forEach((bar,i)=>{
+  bar.style.transitionDelay=(i*36)+'ms';bar.style.transform=`scaleY(${f.bars[i]/100})`}));
+ const fromBars=showInsight._bars||f.bars;showInsight._bars=f.bars;
+ springValue(0,1,t=>{const vals=f.bars.map((h,i)=>fromBars[i]+(h-fromBars[i])*t);
+  const wave=wavePath(vals);$('#waveLine').setAttribute('d',wave.line);
+  $('#waveArea').setAttribute('d',wave.area);
+  const dot=$('#waveDot');dot.setAttribute('cx',wave.last[0]);dot.setAttribute('cy',wave.last[1])},
+  {stiffness:120,damping:22});
  $('#insightWave').setAttribute('aria-label','Wave insight chart for '+f.label)}
 $$('[data-frame]').forEach(b=>b.onclick=()=>busy(b,()=>showInsight(b.dataset.frame)));
 /* Feed */
 const feed=[['Supermarket','Groceries',-11800,'debit'],['Fuel station','Fuel',-6400,'debit'],['Payday','Income',145000,'credit'],['Cafe','Everything else',-1200,'debit'],['Market','Groceries',-4200,'debit'],['Refund','Everything else',1500,'credit'],['Bus pass','Travel',-2200,'debit'],['Savings transfer','Transfer',-5000,'debit']];
 let feedFilter='all';
-function renderFeed(){const q=($('#feedSearch').value+' '+$('#globalSearch').value).toLowerCase().trim();
+function renderFeed(){const q=$('#globalSearch').value.toLowerCase().trim();
  const rows=feed.filter(([n,c,a,k])=>(feedFilter==='all'||k===feedFilter)&&(n+' '+c).toLowerCase().includes(q.split(' ').filter(Boolean)[0]||''));
- $('#feedList').innerHTML=rows.map(([n,c,a,k])=>`<div class="item" data-kind="${k}"><span>${n}<br><small>${c}</small></span><b class="${a<0?'neg':'pos'}">${a<0?'−':'+'}${money(Math.abs(a))}</b></div>`).join('')||'<p class="note">Nothing matches.</p>';
+ $('#feedList').innerHTML=rows.map(([n,c,a,k])=>`<div class="item listSwap" data-kind="${k}"><span>${n}<br><small>${c}</small></span><b class="${a<0?'neg':'pos'}">${a<0?'−':'+'}${money(Math.abs(a))}</b></div>`).join('')||'<p class="note">Nothing matches.</p>';
  $('#feedStatus').textContent=rows.length+' fictional transactions shown.'}
-$('#feedSearch').addEventListener('input',renderFeed);
 $$('[data-feed-filter]').forEach(b=>b.onclick=()=>{feedFilter=b.dataset.feedFilter;$$('[data-feed-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderFeed()});
 $('#globalSearch').addEventListener('input',()=>{renderBills();renderFeed()});
 /* Settings */
 $$('[data-setting]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=on?'On':'Off';
  $('#settingsStatus').textContent=b.dataset.setting+' '+(on?'on':'off')+'.'});
-function bufferChanged(v){$('#bufferLabel').textContent=v+'%';$('#bufferLabelModal').textContent=v+'%';$('#bufferRange').value=v;$('#bufferRangeModal').value=v;status('Buffer setting '+v+'% (mockup).')}
+function bufferChanged(v){$('#bufferLabel').textContent=v+'%';$('#bufferRange').value=v;status('Buffer setting '+v+'% (mockup).')}
 $('#bufferRange').addEventListener('input',e=>bufferChanged(e.target.value));
-$('#bufferRangeModal').addEventListener('input',e=>bufferChanged(e.target.value));
 $('#staleHours').addEventListener('change',e=>{$('#settingsStatus').textContent='Stale warning after '+e.target.value+' hours.'});
 renderMoney();renderBills();showInsight('week');renderFeed();
 
 /* Subtle parallax glow layers; disabled for reduced motion / coarse pointers */
 (()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!matchMedia('(pointer:fine)').matches)return;
- let raf=0;addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
-  const x=(e.clientX/innerWidth-.5)*18,y=(e.clientY/innerHeight-.5)*14;
+ let tx=0,ty=0,x=0,y=0,vx=0,vy=0,raf=0,last=performance.now();
+ const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;
+  vx+=(-90*(x-tx)-16*vx)*dt;vy+=(-90*(y-ty)-16*vy)*dt;x+=vx*dt;y+=vy*dt;
   document.documentElement.style.setProperty('--px',x.toFixed(1)+'px');
-  document.documentElement.style.setProperty('--py',y.toFixed(1)+'px')})},{passive:true})})();
+  document.documentElement.style.setProperty('--py',y.toFixed(1)+'px');
+  if(Math.abs(x-tx)>.05||Math.abs(y-ty)>.05||Math.abs(vx)>.05||Math.abs(vy)>.05)raf=requestAnimationFrame(step);else raf=0};
+ addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*18;ty=(e.clientY/innerHeight-.5)*14;
+  if(!raf){last=performance.now();raf=requestAnimationFrame(step)}},{passive:true})})();
 </script></body></html>
