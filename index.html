@@ -50,7 +50,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.3.1</span></div>
+  <div>Build: <span class="build">treasury-v0.4</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +107,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.3.1';
+const BUILD_ID = 'treasury-v0.4';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -519,6 +519,39 @@ function matchPaidBills(committed, transactions, today, billInstances) {
     needsConfirmation: needsConfirmation
   };
 }
+
+/* Coming in: expected income in [today, today+windowDays).
+   Shown for planning only; it never raises safe-to-spend
+   until it lands in an account. Unknown amounts (null) are
+   listed but excluded from the known total, never guessed.
+   Cancelled (or any non-expected) rows are excluded. */
+function comingIn(rows, today, windowDays) {
+  const t = startOfDay(today);
+  const end = addDays(t, windowDays);
+  const items = [];
+  (rows || []).forEach(function (r) {
+    if (!r || r.status !== 'expected') return;
+    const d = new Date(String(r.expected_date || '')
+      .slice(0, 10) + 'T00:00:00');
+    if (isNaN(d)) return;
+    const date = startOfDay(d);
+    if (date < t || date >= end) return;
+    const known = r.expected_amount_pence != null &&
+                  r.expected_amount_pence > 0;
+    items.push({ row: r, date: date, known: known,
+                 amountPence: known ? r.expected_amount_pence : null });
+  });
+  items.sort(function (a, b) { return a.date - b.date; });
+  return {
+    items: items,
+    knownTotalPence: items.reduce(function (acc, i) {
+      return acc + (i.known ? i.amountPence : 0);
+    }, 0),
+    unknownCount: items.filter(function (i) {
+      return !i.known;
+    }).length
+  };
+}
 /*PURE-LOGIC-END*/
 
 function el(tag, text, className) {
@@ -576,6 +609,10 @@ async function loadToday() {
     '/bill_instances?select=household_id,template_id,' +
     'expected_date,expected_amount_pence,status' +
     '&order=expected_date');
+  const expectedIncome = await fetchRows('Expected income',
+    '/expected_income?select=household_id,source,expected_date,' +
+    'expected_amount_pence,recurrence_rule,status' +
+    '&order=expected_date');
   const pots = await fetchRows('Pots',
     '/pots?select=id,household_id,name,budget_pence,budget_rule,' +
     'reserve_against_ceiling,active&order=name');
@@ -610,6 +647,7 @@ async function loadToday() {
     snapshots: forHousehold(snapshots.rows, hid),
     bills: forHousehold(bills.rows, hid),
     billInstances: forHousehold(billInstances.rows, hid),
+    expectedIncome: forHousehold(expectedIncome.rows, hid),
     pots: forHousehold(pots.rows, hid),
     buffers: forHousehold(buffers.rows, hid),
     settings: forHousehold(settings.rows, hid)[0] || null,
@@ -638,6 +676,8 @@ function renderToday(data) {
     return tx.account_id == null;
   }).length;
   const stale = isStale(cash.oldestAsOf, now, staleAfterHours);
+  const income = comingIn(data.expectedIncome, now,
+                          COMMITTED_WINDOW_DAYS);
 
   todayEl.textContent = '';
 
@@ -785,11 +825,45 @@ function renderToday(data) {
       'Safe to spend is negative: bills, buffer and pots in the ' +
       'next ' + COMMITTED_WINDOW_DAYS + ' days add up to more ' +
       'than the cash in the accounts. That is shown plainly, ' +
-      'not hidden — income due before those bills is not ' +
-      'counted here yet.', 'warn'));
+      'not hidden — income due before those bills (see Coming ' +
+      'in below) is not counted here until it lands.', 'warn'));
   todayEl.appendChild(safeCard);
 
-  /* 4. Pots */
+  /* 4. Coming in */
+  todayEl.appendChild(el('h3', 'Coming in'));
+  const incomeCard = el('div', null, 'card');
+  incomeCard.appendChild(el('p',
+    'Income expected in the next ' + COMMITTED_WINDOW_DAYS +
+    ' days. This is not counted in safe to spend above — ' +
+    'it only counts once it lands in an account, so safe ' +
+    'to spend never overstates.'));
+  if (income.items.length === 0) {
+    incomeCard.appendChild(el('p',
+      'No income expected in the next ' +
+      COMMITTED_WINDOW_DAYS + ' days.'));
+  } else {
+    const incomeList = el('ul');
+    income.items.forEach(function (i) {
+      let text = i.row.source + ' — ' +
+        (i.known ? fmtPence(i.amountPence)
+                 : 'amount not known yet') +
+        ', expected ' + fmtDate(i.date);
+      if (i.row.recurrence_rule)
+        text += ' (' + i.row.recurrence_rule + ')';
+      incomeList.appendChild(el('li', text));
+    });
+    incomeCard.appendChild(incomeList);
+    incomeCard.appendChild(el('p',
+      'Total known coming in: ' +
+      fmtPence(income.knownTotalPence) +
+      (income.unknownCount > 0
+        ? ' (plus ' + income.unknownCount +
+          ' amount(s) not known yet, not included)'
+        : ''), 'big'));
+  }
+  todayEl.appendChild(incomeCard);
+
+  /* 5. Pots */
   todayEl.appendChild(el('h3', 'Pots'));
   const potCard = el('div', null, 'card');
   const potList = el('ul');
@@ -812,7 +886,7 @@ function renderToday(data) {
   potCard.appendChild(potList);
   todayEl.appendChild(potCard);
 
-  /* 5. Needs your decision */
+  /* 6. Needs your decision */
   todayEl.appendChild(el('h3', 'Needs your decision'));
   const decisionCard = el('div', null, 'card');
   const decisions = [];
@@ -866,7 +940,9 @@ function renderToday(data) {
     paidCount: matching.paid.length,
     needsCount: matching.needsConfirmation.length,
     safePence: ceiling.safePence,
-    unmatchedCount: unmatchedCount
+    unmatchedCount: unmatchedCount,
+    incomeCount: income.items.length,
+    incomeKnownPence: income.knownTotalPence
   };
 }
 
