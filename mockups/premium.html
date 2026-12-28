@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Premium v20 — Household Treasury mockup</title><style>
+<!doctype html><html lang="en" data-theme="midnight-aurora"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Premium v21 — Household Treasury mockup</title><style>
 *{box-sizing:border-box}html{--bg:#070b18;--bg2:#12244d;--text:#f4f7ff;--muted:#b9c4de;--accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--glass:16%;--blur:18px;--mix-accent:#38bdf8;--panel:color-mix(in srgb,var(--text) var(--glass),transparent);--overlay:color-mix(in srgb,var(--bg) 94%,var(--text));--overlay-line:color-mix(in srgb,var(--text) 38%,transparent);--line:color-mix(in srgb,var(--text) 24%,transparent)}
 html[data-theme="arctic-aurora"]{--bg:#dbeafe;--bg2:#f8fafc;--text:#10233f;--muted:#405a78;--accent:#0369a1;--accent2:#38bdf8}
 html[data-theme="airy-dawn"]{--bg:#eef6ff;--bg2:#fdf2f8;--text:#17233b;--muted:#5b6b84;--accent:#0284c7;--accent2:#f472b6;--good:#059669;--bad:#e11d48;--warn:#d97706}
@@ -290,6 +290,12 @@ body.focusMode [data-secondary="true"]{display:none!important}
  .hero{grid-template-columns:104px minmax(0,1fr);gap:10px}
 }
 @media(max-width:380px){.brandText h1{max-width:none}}
+/* Fixes v21 */
+@media(orientation:portrait){#page-emergency .grid>.card{grid-column:1/-1!important}}
+.undoToast{top:calc(86px + env(safe-area-inset-top));bottom:auto;z-index:65}
+#page-feed{padding-bottom:calc(var(--pill-clearance) + 40px)}
+#page-feed .card{scroll-margin-bottom:calc(var(--pill-clearance) + 40px)}
+#essentialsLayers:not([hidden]){display:grid!important}
 </style></head><body>
 <div class="shell">
 <header class="topbar panel" id="topbar">
@@ -362,7 +368,7 @@ body.focusMode [data-secondary="true"]{display:none!important}
 <label>Cycle <select id="billCycleFilter"><option value="all">All cycles</option><option value="a">Cycle A</option><option value="b">Cycle B</option></select></label>
 <label>Account <select id="billAccountFilter"><option value="all">All accounts</option><option value="main">Main account</option><option value="savings">Savings account</option></select></label></div>
 <p class="note" id="billFilterNote" aria-live="polite">Showing all bills.</p><div class="tiles" style="margin-top:8px"><div class="tile"><span>Pending shown</span><b id="billsPendingTotal">£612.40</b></div>
-<div class="tile"><span>Paid shown</span><b id="billsClearedTotal">£56.00</b></div><div class="tile"><span>Total shown</span><b id="billsGrandTotal">£668.40</b></div></div></article>
+<div class="tile"><span>Paid shown</span><b id="billsClearedTotal">£56.00</b></div><div class="tile"><span>Pending + paid + paused</span><b id="billsGrandTotal">£698.40</b></div></div><p class="note" id="billsTotalNote">£612.40 pending + £56.00 paid + £30.00 paused = £698.40 total shown.</p></article>
 <article class="card span2" data-card="What's committed"><div class="cardHead"><h2>What's committed</h2><button class="primary" type="button" data-open-modal="addBillModal">+ Bill</button></div><p class="note">Bills due in the next 31 days: <strong id="committedTotal">£612.40</strong> · tap a bill for details and actions</p><div class="list" id="billList"></div></article>
 <article class="card" data-card="Already paid"><h2>Already paid</h2><div class="row"><span>Phone top-up</span><b>£41.00</b></div><div class="row"><span>Streaming</span><b>£15.00</b></div><p class="note">Paid £56.00, not counted again.</p></article>
 <article class="card" data-card="Coming in"><h2>Coming in</h2><div class="row"><span>Payday Friday</span><b class="pos">£1,450.00</b></div><p class="note">Not counted until it lands.</p></article>
@@ -424,7 +430,7 @@ body.focusMode [data-secondary="true"]{display:none!important}
 
 <section class="page" id="page-emergency" data-page="emergency" role="region" aria-labelledby="title-emergency" hidden>
 <h2 class="pagetitle" id="title-emergency" tabindex="-1">Emergency plan</h2><div class="grid">
-<article class="card span2" data-card="Essentials Mode"><h2>Essentials Mode</h2><p class="note">Prepared calmly, ready in one tap. Preview first — nothing changes until you confirm, and every pause can be undone.</p><div class="actions"><button class="primary" type="button" id="essentialsToggle" aria-pressed="false">Preview Essentials Mode</button></div><p class="note" id="essentialsStatus" aria-live="polite">You have time: next priority bill is Friday.</p><div id="essentialsLayers" hidden><div class="layer"><h3>Keep Lights On</h3><p class="note">Rent, council tax, energy and food stay protected first.</p></div><div class="layer"><h3>Keep Life Running</h3><p class="note">Phone, transport and insurance trimmed to essentials.</p></div><div class="layer"><h3>Pause Without Regret</h3><p class="note">Streaming and subscriptions pause reversibly, in reverse order when income returns.</p></div></div></article>
+<article class="card span2" data-card="Essentials Mode"><h2>Essentials Mode</h2><p class="note">Prepared calmly, ready in one tap. Preview first — nothing changes until you confirm, and every pause can be undone.</p><div class="actions"><button class="primary" type="button" id="essentialsToggle" aria-pressed="false" aria-controls="essentialsLayers">Preview Essentials Mode</button></div><p class="note" id="essentialsStatus" aria-live="polite">You have time: next priority bill is Friday.</p><div id="essentialsLayers" hidden><div class="layer"><h3>Keep Lights On</h3><p class="note">Rent, council tax, energy and food stay protected first.</p></div><div class="layer"><h3>Keep Life Running</h3><p class="note">Phone, transport and insurance trimmed to essentials.</p></div><div class="layer"><h3>Pause Without Regret</h3><p class="note">Streaming and subscriptions pause reversibly, in reverse order when income returns.</p></div></div></article>
 <article class="card" data-card="Runway"><h2>Runway</h2><div class="amount" id="runwayMonths">2.4 months</div><p class="note">Emergency fund covers 2.4 months of essentials. Starter goal £1,000, then 1, 3 and 6 months.</p><div class="bar"><i style="transform:scaleX(.4)"></i></div><p class="note">Break-even essentials: £1,180 a month, fictional.</p></article>
 <article class="card" data-card="What-if"><h2>What if…?</h2><div class="scenarioBtns" role="group" aria-label="Emergency what-if scenarios"><button type="button" data-scenario="one" aria-pressed="true">One income stops</button><button type="button" data-scenario="both" aria-pressed="false">Both stop</button><button type="button" data-scenario="hours" aria-pressed="false">Hours −20%</button><button type="button" data-scenario="surprise" aria-pressed="false">£1,000 surprise</button></div><p id="scenarioResult" aria-live="polite">One income stops: runway 2.4 months, essentials gap £420 a month. Estimate only — live money does not change.</p></article>
 <article class="card" data-card="Priority bills"><h2>Priority bills first</h2><div class="list"><div class="item"><span>Rent</span><span class="tag">priority</span></div><div class="item"><span>Council tax</span><span class="tag">priority</span></div><div class="item"><span>Energy</span><span class="tag">priority</span></div><div class="item"><span>Cards and loans</span><span class="tag">contact early</span></div></div><p class="note">Payment holidays are considered by lenders, not automatic. Contact providers before missing a payment; interest and credit-file effects are explained before any agreement.</p></article>
@@ -552,7 +558,7 @@ function busy(btn,fn){if(!btn){fn();return}
  if(btn.dataset.busy==='true')return;btn.dataset.busy='true';
  const old=btn.innerHTML;btn.classList.add('busyShimmer');btn.setAttribute('aria-busy','true');
  btn.textContent='Working… please wait';btn.disabled=true;
- requestAnimationFrame(()=>{try{fn()}finally{requestAnimationFrame(()=>{
+ requestAnimationFrame(()=>{try{fn(btn)}finally{requestAnimationFrame(()=>{
   if(btn.textContent==='Working… please wait')btn.innerHTML=old;
   btn.disabled=false;btn.dataset.busy='false';btn.classList.remove('busyShimmer');btn.removeAttribute('aria-busy')})}})}
 /* Ripple + press on every button, delegated once for the whole app. */
@@ -607,7 +613,7 @@ function showPage(key,keepSearch=false){if(key===currentPage&&!$('#page-'+key).h
  window.scrollTo({top:0,behavior:'auto'});
  const title=$('#title-'+key);if(title)title.focus({preventScroll:true});
  status(pageSubs[key]+' open. Log-spend entries, pot changes, theme kept.');
- document.title='Premium v20 — '+pageSubs[key]+' · Household Treasury mockup';
+ document.title='Premium v21 — '+pageSubs[key]+' · Household Treasury mockup';
  if(key==='overview'&&typeof syncCheckin==='function')syncCheckin()}
 $$('[data-pill-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.pillPage));
 $('#moreToggle').onclick=e=>{e.stopPropagation();$('#moreSheet').hidden?openMore():closeMore(true)};
@@ -1215,7 +1221,7 @@ function renderBills(){const c=$('#billCycleFilter').value,a=$('#billAccountFilt
  const shownPaid=(c==='all'&&a==='all'&&!q?5600:0)+visible.filter(([b])=>b.status==='cleared').reduce((s,[b])=>s+b.amount,0);
  window.__pendingBillsPence=pending;
  $('#billsPendingTotal').textContent=money(shownPending);$('#billsClearedTotal').textContent=money(shownPaid);
- $('#billsGrandTotal').textContent=money(shownPending+shownPaid+shownPaused);
+ $('#billsGrandTotal').textContent=money(shownPending+shownPaid+shownPaused);$('#billsTotalNote').textContent=money(shownPending)+' pending + '+money(shownPaid)+' paid + '+money(shownPaused)+' paused = '+money(shownPending+shownPaid+shownPaused)+' total shown.';
  $('#billFilterNote').textContent=(c==='all'&&a==='all'&&!q)?'Showing all bills. Totals below match the list.':
   'Filtered list: '+visible.length+' bill'+(visible.length===1?'':'s')+' shown. Totals below match what is shown; Safe today still uses all '+money(pending)+' committed.';
  $('#committedTotal').textContent=money(pending);$('#tileAlreadyPaid').textContent=money(paid);
@@ -1308,10 +1314,10 @@ $('#safeCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e
 /* Emergency planning: calm preview, reversible, estimates labelled. */
 const scenarios={one:'One income stops: runway 2.4 months, essentials gap £420 a month. Estimate only — live money does not change.',both:'Both incomes stop: runway 1.1 months, essentials gap £1,180 a month. Priority bills stay first. Estimate only.',hours:'Hours −20%: runway 3.8 months, essentials gap £180 a month. Small trims close the gap. Estimate only.',surprise:'£1,000 surprise: runway falls to 1.6 months. Essentials Mode preview protects priority bills. Estimate only.'};
 $$('[data-scenario]').forEach(b=>b.onclick=()=>busy(b,()=>{$$('[data-scenario]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#scenarioResult').textContent=scenarios[b.dataset.scenario];status('What-if updated. Nothing live changed.')}));
-$('#essentialsToggle').onclick=e=>busy(e.currentTarget,()=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'Exit Essentials Mode preview':'Preview Essentials Mode';$('#essentialsLayers').hidden=!on;document.body.classList.toggle('essentialsOn',on);$('#essentialsStatus').textContent=on?'Preview on: priority bills protected, pauses reversible, both partners confirm joint changes.':'You have time: next priority bill is Friday.';status(on?'Essentials Mode preview on.':'Essentials Mode preview off.');
+$('#essentialsToggle').onclick=e=>{const btn=e.currentTarget;busy(btn,()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Exit Essentials Mode preview':'Preview Essentials Mode';$('#essentialsLayers').hidden=!on;document.body.classList.toggle('essentialsOn',on);$('#essentialsStatus').textContent=on?'Preview on: priority bills protected, pauses reversible, both partners confirm joint changes.':'You have time: next priority bill is Friday.';status(on?'Essentials Mode preview on.':'Essentials Mode preview off.');
  if(on)requestAnimationFrame(()=>$('#essentialsLayers').scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'}));
  const en=document.querySelector('#page-emergency .nextAction span');
- if(en)en.textContent=on?'Preview on. Tap Exit Essentials Mode preview to go back.':'Preview Essentials Mode. Nothing changes yet.'});
+ if(en)en.textContent=on?'Preview on. Tap Exit Essentials Mode preview to go back.':'Preview Essentials Mode. Nothing changes yet.'})};
 const potPreview=()=>{$('#potPullPreview').textContent='Preview: Emma '+$('#newPotEmmaCategory').value+($('#newPotEmmaSubcategory').value?' · '+$('#newPotEmmaSubcategory').value:'')+' transactions will pull in automatically. Each transaction counts in one pot only.'};
 $('#newPotEmmaCategory').addEventListener('change',potPreview);$('#newPotEmmaSubcategory').addEventListener('input',potPreview);
 renderMoney();renderBills();showInsight('week');renderFeed();
