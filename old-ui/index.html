@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.13.6 Current UI</title>
+  <title>Treasury · v4.14.0 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -877,7 +877,14 @@ body.layout-dragging #viewOverview>section{transition:margin .25s ease,transform
 body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOverview>[data-section="cashflow"],body.focus-mode #viewOverview>[data-section="velocity"],body.focus-mode #viewOverview>[data-section="accounts"],body.focus-mode #viewOverview>[data-section="insights"]{display:none!important}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.seg button{flex:1}
 .insight-bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}.insight-bar i{display:block;height:100%;background:var(--accent)}
-.cal-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}.cal-day{padding:8px 2px;border:1px solid var(--hairline);border-radius:12px;text-align:center;font-size:11px}.cal-day.due{border-color:var(--warn);background:rgba(245,158,11,.14)}.cal-day.paid{border-color:var(--ok)}
+/* v4.14.0 calendar: side-scrollable wide day cards, payments listed, no pills */
+.cal-strip{display:flex;gap:10px;margin:10px 0;padding:2px 2px 10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.cal-day{flex:0 0 176px;scroll-snap-align:start;padding:12px;border:1px solid var(--hairline);border-radius:16px;text-align:left;font-size:13px;cursor:pointer;background:rgba(255,255,255,.02)}
+.cal-day.due{border-color:var(--warn);background:rgba(245,158,11,.12)}.cal-day.paid{border-color:var(--ok)}
+.cal-day.selected{outline:2px solid var(--accent);outline-offset:1px}
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.cal-head strong{font-size:20px}.cal-total{font-weight:800;white-space:nowrap}
+.cal-pay{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--hairline);line-height:1.25}.cal-pay .cal-name{overflow-wrap:anywhere}.cal-pay .cal-amt{font-weight:700;white-space:nowrap}.cal-pay.done{opacity:.6}.cal-empty{color:var(--muted);padding:7px 0;border-top:1px solid var(--hairline)}
+.row.cal-highlight{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px;background:rgba(56,189,248,.14)}
 .swipe-card{touch-action:pan-y;will-change:transform}.swipe-hint{font-size:12px;color:var(--muted);margin-top:8px}
 .em-step{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--hairline)}.em-step input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:2px}.em-step.done{opacity:.55}.em-step.done .row-title{text-decoration:line-through}.em-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.em-progress{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:8px 0}.em-progress i{display:block;height:100%;background:var(--ok);transition:width .3s ease}body.emergency-mode [data-section="emergency"]{outline:2px solid var(--warn)}
 @media(prefers-reduced-motion:reduce){#viewOverview,.card-floating{transition:none}.drag-placeholder{animation:none}.em-progress i{transition:none}}
@@ -929,7 +936,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.13.6</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.14.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2244,7 +2251,7 @@ function confirmWhy(e,c){
  why.push('The bill is still counted in money still to pay until you confirm.');
  return why;
 }
-/* v4.13.6 confirmation reasons: local learning only. Cash-category
+/* v4.14.0 confirmation reasons: local learning only. Cash-category
    transactions are never bill candidates; cash-withdrawal reason
    suppresses without marking the bill paid.
    A reason suppresses the same candidate signature for that bill in
@@ -2316,7 +2323,7 @@ function confirmReasonMessage(rec){
  return 'Applied: duplicate ignored for '+rec.bill+', and Treasury will not ask about that payment again.';
 }
 
-/* v4.13.6: Manager Highlights decision count is pending only.
+/* v4.14.0: Manager Highlights decision count is pending only.
    Learned/decided/cash candidates never count; zero removes it. */
 function pendingDecisionCount(d,records,decided){
  const dec=decided||{};
@@ -2326,6 +2333,19 @@ function decisionHighlights(highlights,pendingCount){
  const out=(highlights||[]).filter(h=>!/^Needs a decision:/.test(h.title||''));
  if(pendingCount>0)out.splice(Math.min(1,out.length),0,{priority:2,title:'Needs a decision: '+pendingCount+' item(s)',detail:'Possible payments are flagged, never guessed or auto-fixed.'});
  return out;
+}
+
+/* v4.14.0 bills calendar: 14 side-scrollable day cards listing the
+   payments due (name + amount). Payment-type pills stay in the bill
+   details below, not in the calendar. Pure/display only. */
+function calendarDays(bills,now,count){
+ const days=[];const base=new Date(now||new Date());base.setHours(0,0,0,0);
+ for(let i=0;i<(count||14);i++){const dt=new Date(base);dt.setDate(base.getDate()+i);
+  const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  const due=(bills||[]).filter(b=>b.due===key).slice().sort((a,b)=>Number(b.dueAmount||0)-Number(a.dueAmount||0));
+  days.push({key:key,date:dt,payments:due,total:due.reduce((sum,b)=>sum+Number(b.dueAmount||0),0),
+   pending:due.some(b=>b.status==='Pending')});}
+ return days;
 }
 let showLearnedReasons=false;
 function learnedVisible(pendingCount,learnedCount,show){return learnedCount>0&&(pendingCount>0||!!show)}
@@ -2791,7 +2811,7 @@ async function signInNeon(){
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
       row.querySelector('[data-pause]')?.addEventListener('click', () => togglePauseBill(b, cycleKey));
       row.querySelector('[data-pay-pill]')?.addEventListener('click', ev => { ev.stopPropagation(); openPaymentTypeChooser(b); });
-      row.classList.add('tappable'); row.addEventListener('click', ev => { if (!ev.target.closest('button')) openBillDetail(b); });
+      row.dataset.due=b.due||''; row.dataset.billName=b.name||''; row.classList.add('tappable'); row.addEventListener('click', ev => { if (!ev.target.closest('button')) openBillDetail(b); });
       return row;
     }
 
@@ -3282,7 +3302,7 @@ function v411EmergencyPlan(d,rec,now){
   $('potReserveToggle').onclick=e=>{const on=e.target.dataset.on!=='1';e.target.dataset.on=on?'1':'0';e.target.textContent='Reserve: '+(on?'on (preview)':'off (preview)');showBanner('Pot reserve preview only — totals unchanged until confirmed in Neon.')};}
  // Bills calendar strip
  const billsCard=document.querySelector('#viewBills .card');
- if(billsCard&&!$('billsCalendar')){const cal=document.createElement('div');cal.id='billsCalendar';cal.innerHTML='<div class="label">Next 7 days</div><div class="cal-strip" id="calStrip"></div>';billsCard.querySelector('#billsList').before(cal)}
+ if(billsCard&&!$('billsCalendar')){const cal=document.createElement('div');cal.id='billsCalendar';cal.innerHTML='<div class="label">Next 14 days · swipe sideways · tap a day</div><div class="cal-strip" id="calStrip"></div>';billsCard.querySelector('#billsList').before(cal)}
  let range='week';
  function renderV495(){
   const d=state.data;if(!d)return;
@@ -3355,8 +3375,21 @@ function v411EmergencyPlan(d,rec,now){
    });
   }
   renderEmergency(d);
-  // Calendar
-  const strip=$('calStrip');if(strip){strip.innerHTML='';for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()+i);const key=dt.toISOString().slice(0,10);const due=(d.cycleA||[]).filter(b=>b.due===key);const div=document.createElement('div');div.className='cal-day'+(due.some(b=>b.status==='Pending')?' due':due.length?' paid':'');div.innerHTML=dt.toLocaleDateString('en-GB',{weekday:'short'})+'<br><strong>'+dt.getDate()+'</strong>'+(due.length?'<br>'+gbp(due.reduce((s,b)=>s+Number(b.dueAmount||0),0))+due.map(b=>paymentTypePillHtml(b,true)).join(''):'');div.title=due.map(b=>b.name).join(', ');div.querySelectorAll('[data-pay-pill]').forEach((pill,i)=>pill.addEventListener('click',ev=>{ev.stopPropagation();openPaymentTypeChooser(due[i])}));strip.appendChild(div)}}
+  // Calendar v4.14.0: 14 side-scrollable day cards, payment names+amounts, no pills
+  const strip=$('calStrip');if(strip){strip.innerHTML='';calendarDays(d.cycleA||[],new Date(),14).forEach(day=>{
+   const div=document.createElement('div');div.className='cal-day'+(day.pending?' due':day.payments.length?' paid':'');
+   div.dataset.due=day.key;div.setAttribute('role','button');div.tabIndex=0;
+   div.setAttribute('aria-label',day.date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(day.payments.length?': '+day.payments.map(b=>b.name+' '+gbp(b.dueAmount)).join(', '):': no payments'));
+   div.innerHTML='<div class="cal-head"><span>'+day.date.toLocaleDateString('en-GB',{weekday:'short'})+' <strong>'+day.date.getDate()+'</strong> '+day.date.toLocaleDateString('en-GB',{month:'short'})+'</span>'+(day.payments.length?'<span class="cal-total">'+gbp(day.total)+'</span>':'')+'</div>'
+    +(day.payments.length?day.payments.map(b=>'<div class="cal-pay'+(b.status==='Pending'?'':' done')+'"><span class="cal-name">'+(b.status==='Pending'?'':'✓ ')+esc(b.name)+'</span><span class="cal-amt">'+gbp(b.dueAmount)+'</span></div>').join(''):'<div class="cal-empty">No payments</div>');
+   const jump=()=>{strip.querySelectorAll('.cal-day.selected').forEach(x=>x.classList.remove('selected'));div.classList.add('selected');
+    const rows=[...document.querySelectorAll('#billsList .row[data-due="'+day.key+'"]')];
+    document.querySelectorAll('#billsList .row.cal-highlight').forEach(x=>x.classList.remove('cal-highlight'));
+    rows.forEach(r=>r.classList.add('cal-highlight'));
+    (rows[0]||$('billsList'))?.scrollIntoView({behavior:'smooth',block:'center'})};
+   div.addEventListener('click',jump);
+   div.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump()}});
+   strip.appendChild(div)});}
   setupSwipe();
  }
  function setupSwipe(){
