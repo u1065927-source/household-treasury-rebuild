@@ -50,7 +50,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.5</span></div>
+  <div>Build: <span class="build">treasury-v0.6</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +107,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.5';
+const BUILD_ID = 'treasury-v0.6';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -614,6 +614,100 @@ function comingIn(rows, today, windowDays) {
     }).length
   };
 }
+
+/* Provider overlay (v0.6): display/flags only. It is never an input
+   to cash, committed, buffer, pots or ceilingCalc, so totals are
+   identical with or without provider rows. Mapping is by explicit
+   bill_template_id only; unmapped providers are shown, never guessed. */
+function providerOverlay(providerAccounts, checks, bills, now) {
+  const t = startOfDay(now || new Date());
+  const billById = {};
+  (bills || []).forEach(function (b) { if (b.id) billById[b.id] = b; });
+  const sorted = (checks || []).slice().sort(function (a, b) {
+    return new Date(b.checked_at) - new Date(a.checked_at);
+  });
+  const latest = {}, previous = {};
+  sorted.forEach(function (c) {
+    if (!latest[c.provider_account_id]) latest[c.provider_account_id] = c;
+    else if (!previous[c.provider_account_id]) previous[c.provider_account_id] = c;
+  });
+  const rows = [], flags = [], byBillId = {};
+  (providerAccounts || []).filter(function (a) { return a.active !== false; })
+    .forEach(function (account) {
+      const check = latest[account.id] || null;
+      const bill = account.bill_template_id ? billById[account.bill_template_id] : null;
+      const checkedAt = check ? new Date(check.checked_at) : null;
+      const ageDays = checkedAt && !isNaN(checkedAt)
+        ? Math.floor((t - startOfDay(checkedAt)) / 86400000) : null;
+      const row = { account: account, check: check, bill: bill,
+        checkedAt: checkedAt, ageDays: ageDays,
+        checkedToday: ageDays === 0, stale: ageDays == null || ageDays > 14 };
+      rows.push(row);
+      if (bill && bill.id) {
+        if (!byBillId[bill.id]) byBillId[bill.id] = [];
+        byBillId[bill.id].push(row);
+      }
+      const label = account.label || account.provider;
+      if (!check) {
+        flags.push({ kind: 'no_check', label: label,
+          message: label + ': no provider check yet.' });
+        return;
+      }
+      if (check.status === 'unknown')
+        flags.push({ kind: 'check_failed', label: label,
+          message: label + ': last provider check did not confirm a balance' +
+            (check.note ? ' (' + check.note + ')' : '') + '.' });
+      if (row.stale)
+        flags.push({ kind: 'stale_check', label: label,
+          message: label + ': provider check is ' +
+            (ageDays == null ? 'undated' : ageDays + ' days old') +
+            ' — treat it as stale.' });
+      const prev = previous[account.id];
+      if (prev && check.balance_pence != null && prev.balance_pence != null &&
+          check.balance_pence > prev.balance_pence)
+        flags.push({ kind: 'balance_rising', label: label,
+          message: label + ': balance owed rose from ' +
+            fmtPence(prev.balance_pence) + ' to ' +
+            fmtPence(check.balance_pence) + ' since the last check.' });
+      if (!bill) {
+        flags.push({ kind: 'unmapped_provider', label: label,
+          message: label + ': provider check is not linked to a bill yet, ' +
+            'so it is shown separately and changes no total.' });
+        return;
+      }
+      if (check.next_payment_pence != null &&
+          check.next_payment_pence !== bill.expected_amount_pence)
+        flags.push({ kind: 'amount_mismatch', label: label,
+          message: label + ': provider next payment ' +
+            fmtPence(check.next_payment_pence) + ' differs from Treasury bill ' +
+            bill.name + ' ' + fmtPence(bill.expected_amount_pence) +
+            '. Nothing was changed — which figure is right?' });
+      if (check.next_payment_date && bill.due_day) {
+        const providerDate = startOfDay(new Date(
+          String(check.next_payment_date).slice(0, 10) + 'T00:00:00'));
+        const expectedDate = nextDueDate(bill.due_day, t);
+        const diffDays = Math.round((providerDate - expectedDate) / 86400000);
+        if (!isNaN(providerDate) && Math.abs(diffDays) > 3)
+          flags.push({ kind: 'date_mismatch', label: label,
+            message: label + ': provider next payment date ' +
+              dateKey(providerDate) + ' differs from Treasury due date ' +
+              dateKey(expectedDate) + ' by ' + Math.abs(diffDays) +
+              ' days. Nothing was changed.' });
+      }
+      const providerPaused = check.status === 'payment_holiday' ||
+        check.status === 'payment_break';
+      if (providerPaused && !bill.default_paused)
+        flags.push({ kind: 'pause_mismatch', label: label,
+          message: label + ': provider shows a payment holiday/break, ' +
+            'but Treasury bill ' + bill.name + ' is active.' });
+      if (!providerPaused && bill.default_paused &&
+          check.next_payment_pence != null && check.next_payment_date)
+        flags.push({ kind: 'pause_mismatch', label: label,
+          message: label + ': provider shows a payment due, but Treasury ' +
+            'bill ' + bill.name + ' is paused.' });
+    });
+  return { rows: rows, flags: flags, byBillId: byBillId };
+}
 /*PURE-LOGIC-END*/
 
 function el(tag, text, className) {
@@ -637,6 +731,10 @@ async function fetchRows(label, pathAndQuery) {
       '). ' + safeErrorText(r.body));
   return { rows: Array.isArray(r.body) ? r.body : [],
            totalCount: r.totalCount };
+}
+async function fetchOptionalRows(label, pathAndQuery) {
+  try { return await fetchRows(label, pathAndQuery); }
+  catch (e) { return { rows: [], totalCount: 0, unavailable: e.message }; }
 }
 function forHousehold(rows, householdId) {
   return rows.filter(function (r) { return r.household_id === householdId; });
@@ -691,6 +789,13 @@ async function loadToday() {
      if the Data API caps the result the exact-count total will
      exceed the rows returned and the page warns instead of
      trusting the figures. */
+  const providerAccounts = await fetchOptionalRows('Provider accounts',
+    '/provider_accounts?select=id,household_id,provider,label,' +
+    'bill_template_id,owner,access_method,check_cadence,active&order=label');
+  const providerChecks = await fetchOptionalRows('Provider balance checks',
+    '/provider_balance_checks?select=id,household_id,provider_account_id,' +
+    'checked_at,source,balance_pence,next_payment_pence,' +
+    'next_payment_date,status,note&order=checked_at.desc');
   const transactions = await fetchRows('Transactions',
     '/transactions?select=id,household_id,account_id,' +
     'amount_pence,tx_date,first_seen_at,counterparty,merchant,' +
@@ -714,6 +819,10 @@ async function loadToday() {
     pots: forHousehold(pots.rows, hid),
     buffers: forHousehold(buffers.rows, hid),
     settings: forHousehold(settings.rows, hid)[0] || null,
+    providerAccounts: forHousehold(providerAccounts.rows, hid),
+    providerChecks: forHousehold(providerChecks.rows, hid),
+    providerUnavailable: providerAccounts.unavailable ||
+      providerChecks.unavailable || null,
     transactions: txRows,
     txReturned: transactions.rows.length,
     txTotal: transactions.totalCount,
@@ -742,6 +851,26 @@ function renderToday(data) {
   const stale = isStale(cash.oldestAsOf, now, staleAfterHours);
   const income = comingIn(data.expectedIncome, now,
                           COMMITTED_WINDOW_DAYS);
+  const providers = providerOverlay(data.providerAccounts || [],
+    data.providerChecks || [], data.bills, now);
+  const providerText = function (bill) {
+    const linked = bill && bill.id ? providers.byBillId[bill.id] : null;
+    if (!linked || linked.length === 0) return '';
+    return linked.map(function (row) {
+      const c = row.check;
+      if (!c) return ' Provider check: none yet.';
+      let text = ' Provider checked ' +
+        (row.checkedToday ? 'today' : fmtDate(row.checkedAt)) + ':';
+      if (c.balance_pence != null)
+        text += ' balance owed ' + fmtPence(c.balance_pence) + ';';
+      if (c.next_payment_pence != null)
+        text += ' next payment ' + fmtPence(c.next_payment_pence) +
+          (c.next_payment_date ? ' on ' + fmtDate(new Date(
+            String(c.next_payment_date).slice(0, 10) + 'T00:00:00')) : '') + ';';
+      text += ' status ' + c.status.replace(/_/g, ' ') + '.';
+      return text;
+    }).join('');
+  };
 
   todayEl.textContent = '';
 
@@ -815,7 +944,7 @@ function renderToday(data) {
       ', due ' + fmtDate(c.dueDate) +
       (needsNames[c.bill.id || c.bill.name]
         ? ' (possible payment found — needs your confirmation)'
-        : '')));
+        : '') + providerText(c.bill)));
   });
   if (matching.stillCommitted.length === 0)
     billList.appendChild(el('li',
@@ -837,7 +966,7 @@ function renderToday(data) {
           fmtPence(e.manual.expected_amount_pence != null
             ? e.manual.expected_amount_pence
             : e.bill.expected_amount_pence) +
-          ', due ' + fmtDate(e.dueDate)));
+          ', due ' + fmtDate(e.dueDate) + providerText(e.bill)));
         return;
       }
       paidList.appendChild(el('li',
@@ -847,7 +976,7 @@ function renderToday(data) {
         (e.paid.exact ? '' :
           ' — amount differs from expected ' +
           fmtPence(e.bill.expected_amount_pence) +
-          ', within its tolerance')));
+          ', within its tolerance') + providerText(e.bill)));
     });
     committedCard.appendChild(paidList);
   }
@@ -859,7 +988,8 @@ function renderToday(data) {
     split.paused.forEach(function (b) {
       pausedList.appendChild(el('li',
         b.name + ' — ' + fmtPence(b.expected_amount_pence) +
-        (b.pause_reason ? ' (' + b.pause_reason + ')' : '')));
+        (b.pause_reason ? ' (' + b.pause_reason + ')' : '') +
+        providerText(b)));
     });
     committedCard.appendChild(pausedList);
   }
@@ -970,7 +1100,48 @@ function renderToday(data) {
   potCard.appendChild(potList);
   todayEl.appendChild(potCard);
 
-  /* 6. Needs your decision */
+
+  /* 6. Provider checks (overlay only; totals above unchanged) */
+  todayEl.appendChild(el('h3', 'Provider checks'));
+  const providerCard = el('div', null, 'card');
+  providerCard.appendChild(el('p',
+    'Checked provider figures are shown beside linked bills and ' +
+    'listed here. They do not change cash, committed, buffer, pots ' +
+    'or safe to spend. Mismatches are flagged below for your decision.'));
+  if (data.providerUnavailable) {
+    providerCard.appendChild(el('p',
+      'Provider checks are not available yet, so the walkthrough ' +
+      'above is unchanged.', 'warn'));
+  } else if (providers.rows.length === 0) {
+    providerCard.appendChild(el('p', 'No provider checks set up yet.'));
+  } else {
+    const providerList = el('ul');
+    providers.rows.forEach(function (row) {
+      const c = row.check;
+      let text = row.account.label + ': ';
+      if (!c) text += 'no check yet.';
+      else {
+        text += 'checked ' + (row.checkedToday ? 'today' :
+          fmtDate(row.checkedAt)) + ' (' +
+          c.source.replace(/_/g, ' ') + '), status ' +
+          c.status.replace(/_/g, ' ');
+        if (c.balance_pence != null)
+          text += ', balance owed ' + fmtPence(c.balance_pence);
+        if (c.next_payment_pence != null)
+          text += ', next payment ' + fmtPence(c.next_payment_pence) +
+            (c.next_payment_date ? ' on ' + fmtDate(new Date(
+              String(c.next_payment_date).slice(0, 10) + 'T00:00:00')) : '');
+        if (c.note) text += ' — ' + c.note;
+        text += '.';
+      }
+      if (!row.bill) text += ' Not linked to a bill yet.';
+      providerList.appendChild(el('li', text));
+    });
+    providerCard.appendChild(providerList);
+  }
+  todayEl.appendChild(providerCard);
+
+  /* 7. Needs your decision */
   todayEl.appendChild(el('h3', 'Needs your decision'));
   const decisionCard = el('div', null, 'card');
   const decisions = [];
@@ -999,6 +1170,7 @@ function renderToday(data) {
       (p.budget_rule ? ' (' + p.budget_rule + ')' : '') +
       ', so nothing is kept back for it. What should the budget be?');
   });
+  providers.flags.forEach(function (f) { decisions.push(f.message); });
   if (unmatchedCount > 0)
     decisions.push(unmatchedCount + ' transaction(s) are not ' +
       'assigned to an account, so they do not affect cash. ' +
@@ -1027,7 +1199,9 @@ function renderToday(data) {
     unmatchedCount: unmatchedCount,
     incomeCount: income.items.length,
     incomeKnownPence: income.knownTotalPence,
-    potReservePence: pots.reservePence
+    potReservePence: pots.reservePence,
+    providerCount: providers.rows.length,
+    providerFlagCount: providers.flags.length
   };
 }
 
