@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.14.3 Current UI</title>
+  <title>Treasury · v4.14.4 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -920,11 +920,32 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
  .row-title,.row-sub,.sub{overflow-wrap:anywhere}
 }
 </style>
-<style id="v4143ThemeColours">
-[data-theme=""] .num-ok,[data-theme=""] .badge.ok,[data-theme="midnight-aurora"] .num-ok,[data-theme="obsidian-gold"] .num-ok,[data-theme="emerald-vault"] .num-ok,[data-theme="rose-velvet"] .num-ok,[data-theme="sunset-ember"] .num-ok,[data-theme="midnight-aurora"] .badge.ok,[data-theme="obsidian-gold"] .badge.ok,[data-theme="emerald-vault"] .badge.ok,[data-theme="rose-velvet"] .badge.ok,[data-theme="sunset-ember"] .badge.ok{color:#86efac}
-[data-theme=""] .num-bad,[data-theme=""] .badge.bad,[data-theme="midnight-aurora"] .num-bad,[data-theme="obsidian-gold"] .num-bad,[data-theme="emerald-vault"] .num-bad,[data-theme="rose-velvet"] .num-bad,[data-theme="sunset-ember"] .num-bad,[data-theme="midnight-aurora"] .badge.bad,[data-theme="obsidian-gold"] .badge.bad,[data-theme="emerald-vault"] .badge.bad,[data-theme="rose-velvet"] .badge.bad,[data-theme="sunset-ember"] .badge.bad{color:#e11d48}
+<style id="v4144ThemeColours">
+[data-theme=""],[data-theme="midnight-aurora"],[data-theme="obsidian-gold"],[data-theme="emerald-vault"],[data-theme="rose-velvet"],[data-theme="sunset-ember"]{--ok:#86efac;--warn:#fbbf24;--bad:#e11d48;--ok-soft:rgba(134,239,172,.14);--warn-soft:rgba(251,191,36,.14);--bad-soft:rgba(225,29,72,.15);--accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);--accent-ring:color-mix(in srgb,var(--accent) 35%,transparent)}
+[data-theme=""] .num-ok,[data-theme="midnight-aurora"] .num-ok,[data-theme="obsidian-gold"] .num-ok,[data-theme="emerald-vault"] .num-ok,[data-theme="rose-velvet"] .num-ok,[data-theme="sunset-ember"] .num-ok,[data-theme=""] .badge.ok,[data-theme="midnight-aurora"] .badge.ok,[data-theme="obsidian-gold"] .badge.ok,[data-theme="emerald-vault"] .badge.ok,[data-theme="rose-velvet"] .badge.ok,[data-theme="sunset-ember"] .badge.ok{color:#86efac}
+[data-theme=""] .num-bad,[data-theme="midnight-aurora"] .num-bad,[data-theme="obsidian-gold"] .num-bad,[data-theme="emerald-vault"] .num-bad,[data-theme="rose-velvet"] .num-bad,[data-theme="sunset-ember"] .num-bad,[data-theme=""] .badge.bad,[data-theme="midnight-aurora"] .badge.bad,[data-theme="obsidian-gold"] .badge.bad,[data-theme="emerald-vault"] .badge.bad,[data-theme="rose-velvet"] .badge.bad,[data-theme="sunset-ember"] .badge.bad{color:#e11d48}
+[data-theme=""] .badge.warn,[data-theme="midnight-aurora"] .badge.warn,[data-theme="obsidian-gold"] .badge.warn,[data-theme="emerald-vault"] .badge.warn,[data-theme="rose-velvet"] .badge.warn,[data-theme="sunset-ember"] .badge.warn,[data-theme=""] .btn.warn,[data-theme="midnight-aurora"] .btn.warn,[data-theme="obsidian-gold"] .btn.warn,[data-theme="emerald-vault"] .btn.warn,[data-theme="rose-velvet"] .btn.warn,[data-theme="sunset-ember"] .btn.warn,[data-theme=""] .banner,[data-theme="midnight-aurora"] .banner,[data-theme="obsidian-gold"] .banner,[data-theme="emerald-vault"] .banner,[data-theme="rose-velvet"] .banner,[data-theme="sunset-ember"] .banner{color:#fbbf24;background:rgba(251,191,36,.14)}
+[data-theme=""] .badge.ok,[data-theme="midnight-aurora"] .badge.ok,[data-theme="obsidian-gold"] .badge.ok,[data-theme="emerald-vault"] .badge.ok,[data-theme="rose-velvet"] .badge.ok,[data-theme="sunset-ember"] .badge.ok{background:rgba(134,239,172,.14)}
+[data-theme=""] .badge.bad,[data-theme="midnight-aurora"] .badge.bad,[data-theme="obsidian-gold"] .badge.bad,[data-theme="emerald-vault"] .badge.bad,[data-theme="rose-velvet"] .badge.bad,[data-theme="sunset-ember"] .badge.bad,[data-theme=""] .btn.bad,[data-theme="midnight-aurora"] .btn.bad,[data-theme="obsidian-gold"] .btn.bad,[data-theme="emerald-vault"] .btn.bad,[data-theme="rose-velvet"] .btn.bad,[data-theme="sunset-ember"] .btn.bad{background:rgba(225,29,72,.15)}
+[data-theme=""] .btn.bad,[data-theme="midnight-aurora"] .btn.bad,[data-theme="obsidian-gold"] .btn.bad,[data-theme="emerald-vault"] .btn.bad,[data-theme="rose-velvet"] .btn.bad,[data-theme="sunset-ember"] .btn.bad{color:#e11d48}
+[data-theme="arctic-aurora"],[data-theme="ivory-gold"],[data-theme="mint-ledger"],[data-theme="blush-quartz"],[data-theme="apricot-day"]{--ok:#15803d;--warn:#b45309;--bad:#be123c;--ok-soft:rgba(21,128,61,.12);--warn-soft:rgba(180,83,9,.12);--bad-soft:rgba(190,18,60,.12);--accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);--accent-ring:color-mix(in srgb,var(--accent) 35%,transparent)}
 [data-theme="arctic-aurora"] .num-ok,[data-theme="ivory-gold"] .num-ok,[data-theme="mint-ledger"] .num-ok,[data-theme="blush-quartz"] .num-ok,[data-theme="apricot-day"] .num-ok,[data-theme="arctic-aurora"] .badge.ok,[data-theme="ivory-gold"] .badge.ok,[data-theme="mint-ledger"] .badge.ok,[data-theme="blush-quartz"] .badge.ok,[data-theme="apricot-day"] .badge.ok{color:#15803d}
 [data-theme="arctic-aurora"] .num-bad,[data-theme="ivory-gold"] .num-bad,[data-theme="mint-ledger"] .num-bad,[data-theme="blush-quartz"] .num-bad,[data-theme="apricot-day"] .num-bad,[data-theme="arctic-aurora"] .badge.bad,[data-theme="ivory-gold"] .badge.bad,[data-theme="mint-ledger"] .badge.bad,[data-theme="blush-quartz"] .badge.bad,[data-theme="apricot-day"] .badge.bad{color:#be123c}
+[data-theme="arctic-aurora"] .badge.warn,[data-theme="ivory-gold"] .badge.warn,[data-theme="mint-ledger"] .badge.warn,[data-theme="blush-quartz"] .badge.warn,[data-theme="apricot-day"] .badge.warn,[data-theme="arctic-aurora"] .btn.warn,[data-theme="ivory-gold"] .btn.warn,[data-theme="mint-ledger"] .btn.warn,[data-theme="blush-quartz"] .btn.warn,[data-theme="apricot-day"] .btn.warn,[data-theme="arctic-aurora"] .banner,[data-theme="ivory-gold"] .banner,[data-theme="mint-ledger"] .banner,[data-theme="blush-quartz"] .banner,[data-theme="apricot-day"] .banner{color:#b45309;background:rgba(180,83,9,.12)}
+[data-theme="arctic-aurora"] .badge.ok,[data-theme="ivory-gold"] .badge.ok,[data-theme="mint-ledger"] .badge.ok,[data-theme="blush-quartz"] .badge.ok,[data-theme="apricot-day"] .badge.ok{background:rgba(21,128,61,.12)}
+[data-theme="arctic-aurora"] .badge.bad,[data-theme="ivory-gold"] .badge.bad,[data-theme="mint-ledger"] .badge.bad,[data-theme="blush-quartz"] .badge.bad,[data-theme="apricot-day"] .badge.bad,[data-theme="arctic-aurora"] .btn.bad,[data-theme="ivory-gold"] .btn.bad,[data-theme="mint-ledger"] .btn.bad,[data-theme="blush-quartz"] .btn.bad,[data-theme="apricot-day"] .btn.bad{background:rgba(190,18,60,.12)}
+[data-theme="arctic-aurora"] .btn.bad,[data-theme="ivory-gold"] .btn.bad,[data-theme="mint-ledger"] .btn.bad,[data-theme="blush-quartz"] .btn.bad,[data-theme="apricot-day"] .btn.bad{color:#be123c}
+.chip.active,.pot-cat-chip.active,.dock button.active,.cal-cell.selected,.row.cal-highlight{background:var(--accent-soft)!important}
+.card.drag-over,.theme-card.active{box-shadow:0 0 0 2px var(--accent-ring),var(--shadow)}
+.drag-placeholder{background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-ring),0 0 32px var(--accent-ring) inset}
+.btn.active-toggle{background:var(--accent-soft)}
+.pay-pill.dd{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pay-pill.manual-card{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.em-progress i,.insight-bar i{background:var(--ok)}
+.insight-bar i{background:var(--accent)}
+.cal-day.due,.cal-cell.due{border-color:var(--warn)}
+.cal-day.paid{border-color:var(--ok)}
+.cal-dots{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -950,7 +971,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.14.3</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.14.4</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
