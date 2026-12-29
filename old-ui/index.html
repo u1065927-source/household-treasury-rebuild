@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.14.1 Current UI</title>
+  <title>Treasury · v4.14.3 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -920,6 +920,12 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
  .row-title,.row-sub,.sub{overflow-wrap:anywhere}
 }
 </style>
+<style id="v4143ThemeColours">
+[data-theme=""] .num-ok,[data-theme=""] .badge.ok,[data-theme="midnight-aurora"] .num-ok,[data-theme="obsidian-gold"] .num-ok,[data-theme="emerald-vault"] .num-ok,[data-theme="rose-velvet"] .num-ok,[data-theme="sunset-ember"] .num-ok,[data-theme="midnight-aurora"] .badge.ok,[data-theme="obsidian-gold"] .badge.ok,[data-theme="emerald-vault"] .badge.ok,[data-theme="rose-velvet"] .badge.ok,[data-theme="sunset-ember"] .badge.ok{color:#86efac}
+[data-theme=""] .num-bad,[data-theme=""] .badge.bad,[data-theme="midnight-aurora"] .num-bad,[data-theme="obsidian-gold"] .num-bad,[data-theme="emerald-vault"] .num-bad,[data-theme="rose-velvet"] .num-bad,[data-theme="sunset-ember"] .num-bad,[data-theme="midnight-aurora"] .badge.bad,[data-theme="obsidian-gold"] .badge.bad,[data-theme="emerald-vault"] .badge.bad,[data-theme="rose-velvet"] .badge.bad,[data-theme="sunset-ember"] .badge.bad{color:#e11d48}
+[data-theme="arctic-aurora"] .num-ok,[data-theme="ivory-gold"] .num-ok,[data-theme="mint-ledger"] .num-ok,[data-theme="blush-quartz"] .num-ok,[data-theme="apricot-day"] .num-ok,[data-theme="arctic-aurora"] .badge.ok,[data-theme="ivory-gold"] .badge.ok,[data-theme="mint-ledger"] .badge.ok,[data-theme="blush-quartz"] .badge.ok,[data-theme="apricot-day"] .badge.ok{color:#15803d}
+[data-theme="arctic-aurora"] .num-bad,[data-theme="ivory-gold"] .num-bad,[data-theme="mint-ledger"] .num-bad,[data-theme="blush-quartz"] .num-bad,[data-theme="apricot-day"] .num-bad,[data-theme="arctic-aurora"] .badge.bad,[data-theme="ivory-gold"] .badge.bad,[data-theme="mint-ledger"] .badge.bad,[data-theme="blush-quartz"] .badge.bad,[data-theme="apricot-day"] .badge.bad{color:#be123c}
+</style>
 </head>
 <body>
 
@@ -944,7 +950,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.14.1</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.14.3</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1355,7 +1361,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
     const ACCENT_SWATCHES = ['#38bdf8', '#e2c07d', '#34d399', '#f472b6', '#fb923c', '#a78bfa', '#22c55e', '#fb7185', '#0284c7', '#b45309'];
     function loadThemeMix() {
       const m = loadJson(THEME_MIX_KEY, null);
-      return m && typeof m === 'object' ? { ...DEFAULT_THEME_MIX, ...m } : { ...DEFAULT_THEME_MIX };
+      const mix = m && typeof m === 'object' ? { ...DEFAULT_THEME_MIX, ...m } : { ...DEFAULT_THEME_MIX }; if (!THEME_OPTIONS.some(t => t.id === mix.bgFrom)) mix.bgFrom = ''; if (!ACCENT_SWATCHES.includes(mix.accent)) mix.accent = ''; mix.glassAlpha = Math.max(4, Math.min(36, Number(mix.glassAlpha) || 11)); mix.blurPx = Math.max(0, Math.min(28, Number(mix.blurPx) || 0)); return mix;
     }
     function saveThemeMix(m) { saveJson(THEME_MIX_KEY, m); }
     function applyMixOverrides(mix, effectiveThemeId) {
@@ -1428,7 +1434,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
       merchantFilter: 'discretionary', followDevice: localStorage.getItem(FOLLOW_DEVICE_KEY) === '1',
       theme: (() => {
         const raw = localStorage.getItem(THEME_KEY) || 'midnight-aurora';
-        return raw === 'arctic-glass' ? 'arctic-aurora' : raw;
+        const id = raw === 'arctic-glass' ? 'arctic-aurora' : raw; return THEME_OPTIONS.some(t => t.id === id) ? id : 'midnight-aurora';
       })(),
       previewTheme: 'midnight-aurora', mix: loadThemeMix(), previewMix: loadThemeMix()
     };
@@ -1503,7 +1509,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
       document.getElementById('insightModal').classList.remove('hidden');
     }
     function setBodyTheme(themeId) {
-      const cleanId = themeId === 'arctic-glass' ? 'arctic-aurora' : (themeId || 'midnight-aurora');
+      const _id = themeId === 'arctic-glass' ? 'arctic-aurora' : (themeId || 'midnight-aurora'); const cleanId = THEME_OPTIONS.some(t => t.id === _id) ? _id : 'midnight-aurora';
       const effectiveId = state.followDevice ? resolveThemeForDevice(cleanId) : cleanId;
       document.body.dataset.theme = effectiveId;
       const tObj = THEME_OPTIONS.find(t => t.id === effectiveId) || THEME_OPTIONS[0];
