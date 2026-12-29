@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.2 Current UI</title>
+  <title>Treasury · v4.15.3 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -983,7 +983,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.2</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.3</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1026,7 +1026,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
               <circle id="cycleRing" cx="40" cy="40" r="33" fill="none" stroke="url(#ringGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" />
               <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#e2c07d" /></linearGradient></defs>
             </svg>
-            <div class="ring-label"><span id="cycleDaysLeft">0</span><small>d left</small></div>
+            <div class="ring-label"><span id="cycleDaysLeft">0</span><small id="cycleDaysLabel">d to end</small></div>
           </div>
         </div>
         <div class="seg-bar">
@@ -2268,6 +2268,36 @@ function emmaFreshness(data,now){
  return{latestImportAt:latest?latest.toISOString():null,stale:stale,
   label:'Balances as of latest Emma import '+when};
 }
+/* v4.15.3 cycle-end countdown. Existing payday anchors: Anthony
+   last Friday, Lisa 12th/preceding Friday (old getCycleMeta_);
+   Dec 2026 Christmas cycle started 18 Dec and ends 11 Jan, the day
+   before Lisa's 12 Jan payday. A cycle runs payday to the day
+   before the next payday. Display only: the 31-day money window
+   and every total are unchanged. Post-redundancy anchor is still
+   TBC, so the last-Friday rule continues until Anthony sets a new
+   anchor. */
+function lastFridayOfMonth(y,m){const last=new Date(y,m+1,0);return new Date(y,m,last.getDate()-((last.getDay()-5+7)%7))}
+function lisaPayday(y,m){const d=new Date(y,m,12);if(d.getDay()===6)d.setDate(11);else if(d.getDay()===0)d.setDate(10);return d}
+function cycleCountdown(now){
+ const today=startOfDay(now||new Date());let start,end;
+ if(today<new Date(2027,0,1)){
+  start=today.getDate()>=18?new Date(today.getFullYear(),today.getMonth(),18):new Date(today.getFullYear(),today.getMonth()-1,18);
+  end=new Date(start.getFullYear(),start.getMonth()+1,11);
+ }else{
+  const bounds=[];
+  for(let k=-2;k<=3;k++){const y=today.getFullYear(),m=today.getMonth()+k;bounds.push(lisaPayday(y,m),lastFridayOfMonth(y,m))}
+  bounds.sort((a,b)=>a-b);
+  start=bounds.filter(d=>d<=today).pop()||bounds[0];
+  const next=bounds.find(d=>d>today)||addDays(start,31);
+  end=addDays(next,-1);
+ }
+ const totalDays=Math.max(1,Math.round((end-start)/86400000)+1);
+ const daysToEnd=Math.max(0,Math.round((end-today)/86400000));
+ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const endLabel=end.getDate()+' '+months[end.getMonth()]+(end.getFullYear()!==today.getFullYear()?' '+end.getFullYear():'');
+ return{startIso:dateKey(start),endIso:dateKey(end),endLabel:endLabel,totalDays:totalDays,daysToEnd:daysToEnd,
+  label:'Cycle ends '+endLabel+' · '+daysToEnd+(daysToEnd===1?' day':' days')+' left'};
+}
 /* Pure: Neon data -> old dashboard shape. Totals are v0.7 engine totals. */
 function buildDashboard(data,now){
  now=now||new Date();
@@ -2283,7 +2313,7 @@ function buildDashboard(data,now){
  const providers=providerOverlay(data.providerAccounts||[],data.providerChecks||[],bills,now);
  const visibleProviderFlags=applyProviderDecisions(providers.flags,providerDecisions,now);
  const providerRowsOut=providers.rows.map(r=>{const m=providerDecisions.find(x=>x.action==='manual-checked'&&x.providerAccountId===(r.account&&r.account.id));const pend=(data.providerCheckRequests||[]).find(x=>(x.status==='pending'||x.status==='answered')&&r.account&&x.provider_account_id===r.account.id);return{...r,...(m?{manualCheck:m}:{}),...(pend?{pendingCheckRequest:pend}:{})}});
- const freshness=emmaFreshness(data,now);const stale=freshness.stale;
+ const freshness=emmaFreshness(data,now);const stale=freshness.stale;const cycle=cycleCountdown(now);
  const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:visibleProviderFlags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
  const acctById={};data.accounts.forEach(a=>acctById[a.id]=a);
  const providerTextFor=b=>{const rows=(providers.byBillId&&providers.byBillId[b.id])||providers.rows.filter(r=>{const t=normalizeConfirmLabel(((r.account&&r.account.provider)||'')+' '+((r.account&&r.account.label)||''));const n=normalizeConfirmLabel(b.name);return t&&n&&(t.includes(n)||n.includes(t)||(/council|calderdale/.test(t)&&/council|calderdale/.test(n)))});return rows.map(r=>[r.account&&r.account.provider,r.account&&r.account.label,r.account&&r.account.access_method,r.check&&r.check.note,r.check&&r.check.status].filter(Boolean).join(' ')).join(' ')};
@@ -2293,7 +2323,7 @@ function buildDashboard(data,now){
  cash.rows.forEach(r=>{const n=(r.account.bank+' '+r.account.name).toLowerCase();const v=(r.cashPence||0)/100;if(n.includes('barclays')&&n.includes('sav'))ab.barclaysSavings+=v;else if(n.includes('barclays'))ab.barclaysCurrent+=v;else if(n.includes('flex'))ab.hsbcFlex+=v;else if(n.includes('hsbc'))ab.hsbcCurrent+=v});
  ab.barclaysCash=ab.barclaysCurrent+ab.barclaysSavings;ab.hsbcCash=ab.hsbcCurrent+ab.hsbcFlex;
  const fuel=pots.rows.find(p=>/fuel/i.test(p.pot.name));
- return{generatedAt:now.toISOString(),todayIso:dateKey(now),cycleLabel:'Next 31 days',cycleAWindow:'Bills due in the next 31 days',cycleBWindow:'Paused / later bills',cycleADaysTotal:31,cycleADaysRemaining:31,cycleAStartIso:dateKey(addDays(now,-31)),
+ return{generatedAt:now.toISOString(),todayIso:dateKey(now),cycleLabel:cycle.label,cycleStartIso:cycle.startIso,cycleEndIso:cycle.endIso,cycleEndLabel:cycle.endLabel,cycleTotalDays:cycle.totalDays,cycleDaysToEnd:cycle.daysToEnd,cycleAWindow:'Bills due in the next 31 days',cycleBWindow:'Paused / later bills',cycleADaysTotal:31,cycleADaysRemaining:31,cycleAStartIso:dateKey(addDays(now,-31)),
   nonFuelCash:cash.totalPence/100,fuelReserve:fuel?Math.max(fuel.remainingPence,0)/100:0,
   fuelReserveMeta:{fuelCap:fuel&&fuel.pot.budget_pence!=null?fuel.pot.budget_pence/100:0,spentInCycle:fuel?fuel.spendPence/100:0,estFullnessPct:0},
   ceilingBreakdown:{nonFuelCash:cash.totalPence/100,upcomingCommitments:matching.stillPence/100,overlayTotal:0,holdsTotal:0,buffer:buffer.pence/100,potReserves:pots.reservePence/100,realCashCeiling:ceiling.safePence/100},
@@ -3225,11 +3255,11 @@ async function signInNeon(){
     function render() {
       const d = state.data; if (!d) return;
       const rec = reconcile(d);
-      const totalDays = Math.max(1, Number(d.cycleADaysTotal || 25)); const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
+      const _cycle = d.cycleEndIso ? {endLabel:d.cycleEndLabel,totalDays:d.cycleTotalDays,daysToEnd:d.cycleDaysToEnd,label:d.cycleLabel} : cycleCountdown(new Date()); const totalDays = Math.max(1, Number(_cycle.totalDays || 25)); const remDays = Math.max(0, Math.min(totalDays, Number(_cycle.daysToEnd ?? 0)));
       const elapsedPct = Math.max(0, Math.min(100, Math.round(((totalDays - remDays) / totalDays) * 100)));
       document.getElementById('cycleRing').style.strokeDashoffset = String(2 * Math.PI * 33 * (1 - elapsedPct / 100));
       document.getElementById('cycleDaysLeft').textContent = String(remDays);
-      document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + remDays + 'd of ' + totalDays + 'd';
+      document.getElementById('cycleDaysLabel').textContent = 'd to ' + String(_cycle.endLabel || '').replace(/ \d{4}$/,''); document.getElementById('cycleLabel').textContent = _cycle.label || ('Cycle ends ' + _cycle.endLabel + ' · ' + remDays + ' days left');
       const ceilingEl = document.getElementById('realCashCeiling'); ceilingEl.textContent = gbp(rec.realCashCeiling); ceilingEl.className = 'hero-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
       const health = document.getElementById('healthBadge'); health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight'; health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
       document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash); document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments); const _ba=document.getElementById('balancesAsOf'); if(_ba)_ba.textContent=d.balancesAsOfLabel||'Balances as of latest Emma import unknown';
