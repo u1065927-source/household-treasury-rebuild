@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.9.6 Current UI</title>
+  <title>Treasury · v4.9.7 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -849,7 +849,7 @@
   
 /* v4.9.5 selected features */
 #viewOverview{transition:transform .35s cubic-bezier(.2,.9,.25,1.15);transform-origin:top center}
-body.layout-dragging #viewOverview{transform:scale(.72)}
+body.layout-dragging #viewOverview{transform:scale(.72)!important;animation:none!important}
 body.layout-dragging{overflow:hidden}
 body.layout-dragging #viewOverview>section{transition:margin .25s ease,transform .25s ease}
 .card-floating{position:fixed!important;z-index:999;pointer-events:none;margin:0!important;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 2px var(--accent);will-change:left,top,transform}
@@ -887,7 +887,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.9.6</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.9.7</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -3072,15 +3072,19 @@ function v495DropIndex(rects,y){for(let i=0;i<rects.length;i++){if(y<rects[i].to
  let drag=null;
  overview.addEventListener('pointerdown',e=>{
   if(!state.reorderMode)return;const h=e.target.closest('.drag-handle');if(!h)return;
-  const card=h.closest('[data-section]');const rect=card.getBoundingClientRect();
+  const card=h.closest('[data-section]');const rect=card.getBoundingClientRect();const oRect=overview.getBoundingClientRect();
+  /* v4.9.7: zoom about the finger, not page top, so remaining cards visibly shrink in place while scrolled */
+  overview.style.transformOrigin=(e.clientX-oRect.left)+'px '+(e.clientY-oRect.top)+'px';
   const ph=document.createElement('div');ph.className='drag-placeholder';ph.style.height=rect.height+'px';
   card.after(ph);
   drag={card,ph,dx:e.clientX-rect.left,dy:e.clientY-rect.top,w:rect.width};
-  card.classList.add('card-floating');card.style.width=rect.width+'px';card.style.left=rect.left+'px';card.style.top=rect.top+'px';
+  card.classList.add('card-floating');card.draggable=false;document.body.appendChild(card);/* outside scaled list: floating card stays unscaled, attached to finger */
+  card.style.width=rect.width+'px';card.style.left=rect.left+'px';card.style.top=rect.top+'px';card.style.transform='scale(1.04) rotate(-1.5deg)';
   document.body.classList.add('layout-dragging');e.preventDefault();
  });
+ overview.addEventListener('dragstart',e=>{if(drag)e.preventDefault()},true);
  window.addEventListener('pointermove',e=>{
-  if(!drag)return;
+  if(!drag)return;e.preventDefault();
   drag.card.style.left=(e.clientX-drag.dx)+'px';drag.card.style.top=(e.clientY-drag.dy)+'px';
   drag.card.style.transform='scale(1.04) rotate(-1.5deg)';
   const secs=[...overview.querySelectorAll(':scope>[data-section]:not(.hidden)')].filter(s=>s!==drag.card);
@@ -3092,7 +3096,7 @@ function v495DropIndex(rects,y){for(let i=0;i<rects.length;i++){if(y<rects[i].to
  function endDrag(){
   if(!drag)return;const{card,ph}=drag;drag=null;
   ph.replaceWith(card);card.classList.remove('card-floating');
-  card.style.cssText='';document.body.classList.remove('layout-dragging');saveSectionOrder();
+  card.style.cssText='';overview.style.transformOrigin='';document.body.classList.remove('layout-dragging');saveSectionOrder();
  }
  window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
  if(state.data)renderV495();
