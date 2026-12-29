@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.1 Current UI</title>
+  <title>Treasury · v4.15.2 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -983,7 +983,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.1</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.2</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2629,7 +2629,7 @@ function askClaudeButtonHtml(req,cls){
  const pending=pendingClaudeRequest((typeof state!=='undefined'&&state.data&&state.data.providerCheckRequests)||[],req);
  if(pending)return '<button class="btn primary '+(cls||'provider-action')+'" type="button" disabled>'+(pending.status==='answered'?'💬 Muse answered — approve below':'⏳ Muse asked — pending')+'</button>';
  const key=req.contextKey;_askRegistry[key]=req;
- return '<button class="btn primary '+(cls||'provider-action')+'" type="button" data-ask-Muse="'+esc(key)+'">'+esc(req.label)+'</button>';
+ return '<button class="btn primary '+(cls||'provider-action')+'" type="button" data-ask-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(req)))+'">'+esc(req.label)+'</button>';
 }
 async function askClaude(req,btn){
  const name=(req&&req.shortName)||'this';
@@ -2637,17 +2637,20 @@ async function askClaude(req,btn){
  if(existing){showToast('⏳ Muse already asked about '+name+' — request pending.');return existing}
  const label=btn?btn.textContent:'';
  if(btn){btn.disabled=true;btn.textContent='Asking Muse…'}
+ showToast('Asking Muse about '+name+'…');
  try{
   const jwt=await getJwt();if(!jwt)throw new Error('not signed in');
   const hid=(state.rawData&&state.rawData.household&&state.rawData.household.id)||(state.data&&state.data.householdId);
   if(!hid)throw new Error('no household');
   const payload=claudeRequestPayload(req,hid);
-  const r=await fetch(DATA_API_URL+'/provider_check_requests',{method:'POST',
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),15000):null;
+  let r;try{r=await fetch(DATA_API_URL+'/provider_check_requests',{method:'POST',
    headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json',Prefer:'return=representation'},
-   body:JSON.stringify(payload)});
+   body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})}finally{if(timer)clearTimeout(timer)}
   let row=null;
   if(r.status===409){row={...payload,requested_at:new Date().toISOString()}}
-  else if(!r.ok){const e=new Error('Data API '+r.status);e.status=r.status;throw e}
+  else if(!r.ok){const txt=await r.text().catch(()=> '');const e=new Error('Data API '+r.status+(txt?': '+txt.slice(0,160):''));e.status=r.status;throw e}
   else{const rows=await r.json().catch(()=>[]);row=(Array.isArray(rows)&&rows[0])||payload}
   if(state.rawData)state.rawData.providerCheckRequests=[row,...(state.rawData.providerCheckRequests||[])];
   if(state.data)state.data.providerCheckRequests=[row,...(state.data.providerCheckRequests||[])];
@@ -2784,7 +2787,8 @@ function potAskRequest(p){
   note:'Pot '+name+': spent '+fmtPence(Math.round(spent*100))+' of '+fmtPence(Math.round(cap*100))+' cap, remaining '+fmtPence(Math.round((cap-spent)*100))+', reserve '+((p&&p.reserve)?'on':'off/track only')+'.'};
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ask-Muse]');if(!b||b.disabled)return;const req=_askRegistry[b.dataset.askClaude];if(req)askClaude(req,b)});
+function askClaudeFromButton(b){let req=_askRegistry[b.dataset.askClaude]||null;if(!req&&b.dataset.askReq){try{req=JSON.parse(decodeURIComponent(b.dataset.askReq))}catch(e){}}if(!req){showToast('Could not ask Muse — button context missing. Refresh and try again.');return}askClaude(req,b)}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ask-Muse]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();askClaudeFromButton(b)},true);
 
 const PAYMENT_TYPES_KEY='ht_payment_types_v1';
 function paymentTypeOverridesLoad(){try{const v=JSON.parse(localStorage.getItem(PAYMENT_TYPES_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
