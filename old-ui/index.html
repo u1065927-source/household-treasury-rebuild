@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.14.5 Current UI</title>
+  <title>Treasury · v4.14.6 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -841,6 +841,12 @@
     @keyframes learnedFlash{0%,100%{outline:2px solid transparent}25%,75%{outline:2px solid rgba(52,211,153,.9)}}
     .learned-reason.flash{animation:learnedFlash 1.3s ease 2;border-radius:12px}
     @media (prefers-reduced-motion: reduce){.app-toast{transition:none}.learned-reason.flash{animation:none;outline:2px solid rgba(52,211,153,.9)}}
+    .provider-flag{margin-top:12px;padding-top:10px;border-top:1px solid var(--hairline)}
+    .provider-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .provider-action{min-height:44px;border-radius:999px;padding:10px 14px}
+    .provider-manual{display:flex;gap:8px;margin-top:8px}
+    .provider-manual.hidden{display:none}
+    .provider-manual input{flex:1;min-width:0;min-height:44px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface-2);color:var(--text);padding:10px 14px;font-size:14px}
     .pay-pill{min-height:36px;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.02em;cursor:pointer;border:1px solid var(--hairline);background:var(--surface-2);color:var(--muted);white-space:nowrap}
     .pay-pill.dd{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:#7dd3fc}
     .pay-pill.manual-card{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5);color:#fbbf24}
@@ -974,7 +980,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.14.5</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.14.6</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2077,36 +2083,44 @@ function providerOverlay(providerAccounts, checks, bills, now) {
         byBillId[bill.id].push(row);
       }
       const label = account.label || account.provider;
+      const flagBase = { providerAccountId: account.id,
+        billId: bill ? bill.id : null, billName: bill ? bill.name : '',
+        providerAmountPence: check ? check.next_payment_pence : null,
+        treasuryAmountPence: bill ? bill.expected_amount_pence : null,
+        providerDate: check && check.next_payment_date ? String(check.next_payment_date).slice(0,10) : null,
+        treasuryDate: bill && bill.due_day ? dateKey(nextDueDate(bill.due_day, t)) : null,
+        providerPaused: !!check && (check.status === 'payment_holiday' || check.status === 'payment_break'),
+        checkedAt: check ? check.checked_at : null };
       if (!check) {
-        flags.push({ kind: 'no_check', label: label,
+        flags.push({ ...flagBase, kind: 'no_check', label: label,
           message: label + ': no provider check yet.' });
         return;
       }
       if (check.status === 'unknown')
-        flags.push({ kind: 'check_failed', label: label,
+        flags.push({ ...flagBase, kind: 'check_failed', label: label,
           message: label + ': last provider check did not confirm a balance' +
             (check.note ? ' (' + check.note + ')' : '') + '.' });
       if (row.stale)
-        flags.push({ kind: 'stale_check', label: label,
+        flags.push({ ...flagBase, kind: 'stale_check', label: label,
           message: label + ': provider check is ' +
             (ageDays == null ? 'undated' : ageDays + ' days old') +
             ' — treat it as stale.' });
       const prev = previous[account.id];
       if (prev && check.balance_pence != null && prev.balance_pence != null &&
           check.balance_pence > prev.balance_pence)
-        flags.push({ kind: 'balance_rising', label: label,
+        flags.push({ ...flagBase, kind: 'balance_rising', label: label,
           message: label + ': balance owed rose from ' +
             fmtPence(prev.balance_pence) + ' to ' +
             fmtPence(check.balance_pence) + ' since the last check.' });
       if (!bill) {
-        flags.push({ kind: 'unmapped_provider', label: label,
+        flags.push({ ...flagBase, kind: 'unmapped_provider', label: label,
           message: label + ': provider check is not linked to a bill yet, ' +
             'so it is shown separately and changes no total.' });
         return;
       }
       if (check.next_payment_pence != null &&
           check.next_payment_pence !== bill.expected_amount_pence)
-        flags.push({ kind: 'amount_mismatch', label: label,
+        flags.push({ ...flagBase, kind: 'amount_mismatch', label: label,
           message: label + ': provider next payment ' +
             fmtPence(check.next_payment_pence) + ' differs from Treasury bill ' +
             bill.name + ' ' + fmtPence(bill.expected_amount_pence) +
@@ -2117,21 +2131,20 @@ function providerOverlay(providerAccounts, checks, bills, now) {
         const expectedDate = nextDueDate(bill.due_day, t);
         const diffDays = Math.round((providerDate - expectedDate) / 86400000);
         if (!isNaN(providerDate) && Math.abs(diffDays) > 3)
-          flags.push({ kind: 'date_mismatch', label: label,
+          flags.push({ ...flagBase, kind: 'date_mismatch', label: label,
             message: label + ': provider next payment date ' +
               dateKey(providerDate) + ' differs from Treasury due date ' +
               dateKey(expectedDate) + ' by ' + Math.abs(diffDays) +
               ' days. Nothing was changed.' });
       }
-      const providerPaused = check.status === 'payment_holiday' ||
-        check.status === 'payment_break';
+      const providerPaused = flagBase.providerPaused;
       if (providerPaused && !bill.default_paused)
-        flags.push({ kind: 'pause_mismatch', label: label,
+        flags.push({ ...flagBase, kind: 'pause_mismatch', label: label,
           message: label + ': provider shows a payment holiday/break, ' +
             'but Treasury bill ' + bill.name + ' is active.' });
       if (!providerPaused && bill.default_paused &&
           check.next_payment_pence != null && check.next_payment_date)
-        flags.push({ kind: 'pause_mismatch', label: label,
+        flags.push({ ...flagBase, kind: 'pause_mismatch', label: label,
           message: label + ': provider shows a payment due, but Treasury ' +
             'bill ' + bill.name + ' is paused.' });
     });
@@ -2249,15 +2262,19 @@ function emmaFreshness(data,now){
 function buildDashboard(data,now){
  now=now||new Date();
  const cash=accountCash(data.accounts,data.snapshots,data.transactions);
- const split=splitBills(data.bills,now,COMMITTED_WINDOW_DAYS);
+ const providerDecisions=data.providerDecisions||providerDecisionsLoad();
+ const bills=applyProviderBillOverrides(data.bills,providerDecisions);
+ const split=splitBills(bills,now,COMMITTED_WINDOW_DAYS);
  const matching=matchPaidBills(split.committed,(data.transactions||[]).filter(tx=>!isCashWithdrawalTx(tx)),now,data.billInstances);
  const buffer=bufferPence(cash.totalPence,data.buffers,now);
  const pots=potStatus(data.pots,data.transactions,now,COMMITTED_WINDOW_DAYS);
  const ceiling=ceilingCalc(cash.totalPence,matching.stillPence,buffer.pence,pots.reservePence);
  const income=comingIn(data.expectedIncome,now,COMMITTED_WINDOW_DAYS);
- const providers=providerOverlay(data.providerAccounts||[],data.providerChecks||[],data.bills,now);
+ const providers=providerOverlay(data.providerAccounts||[],data.providerChecks||[],bills,now);
+ const visibleProviderFlags=applyProviderDecisions(providers.flags,providerDecisions,now);
+ const providerRowsOut=providers.rows.map(r=>{const m=providerDecisions.find(x=>x.action==='manual-checked'&&x.providerAccountId===(r.account&&r.account.id));return m?{...r,manualCheck:m}:r});
  const freshness=emmaFreshness(data,now);const stale=freshness.stale;
- const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:providers.flags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
+ const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:visibleProviderFlags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
  const acctById={};data.accounts.forEach(a=>acctById[a.id]=a);
  const providerTextFor=b=>{const rows=(providers.byBillId&&providers.byBillId[b.id])||providers.rows.filter(r=>{const t=normalizeConfirmLabel(((r.account&&r.account.provider)||'')+' '+((r.account&&r.account.label)||''));const n=normalizeConfirmLabel(b.name);return t&&n&&(t.includes(n)||n.includes(t)||(/council|calderdale/.test(t)&&/council|calderdale/.test(n)))});return rows.map(r=>[r.account&&r.account.provider,r.account&&r.account.label,r.account&&r.account.access_method,r.check&&r.check.note,r.check&&r.check.status].filter(Boolean).join(' ')).join(' ')};
  const billRow=(entry,status)=>{const b=entry.bill||entry;const due=entry.dueDate?dateKey(entry.dueDate):'';const a=b.account_id?acctById[b.account_id]:null;const pt=inferPaymentType(b,providerTextFor(b));return{id:b.id||'',name:b.name,paymentType:pt.type,paymentTypeWhy:pt.why,paymentTypeKey:paymentTypeKey(b),dueRule:b.due_rule||'',due:due,dueDay:b.due_day==null?null:b.due_day,dueAmount:b.expected_amount_pence/100,remaining:status==='Pending'?b.expected_amount_pence/100:0,status:status==='Cleared'?'Cleared':'Pending',account:a?(a.bank+' '+a.name):'Household',cycle:'A',matchKey:'A|'+b.name.toLowerCase()+'|'+due,pauseReason:b.pause_reason||'',paidDate:entry.paid?String(entry.paid.tx.tx_date).slice(0,10):'',paidAmount:entry.paid?entry.paid.paidPence/100:(entry.manual?b.expected_amount_pence/100:null),paidHow:entry.manual?'confirmed by you':entry.paid?'matched payment in Emma':''}};
@@ -2275,7 +2292,7 @@ function buildDashboard(data,now){
   recentTransactions:data.transactions.slice(0,300).map(tx=>({desc:tx.merchant||tx.counterparty||tx.custom_name||tx.category||'Transaction',date:String(tx.tx_date).slice(0,10),category:tx.category||'General',subCategory:tx.subcategory||'',amount:Math.abs(tx.amount_pence)/100,isCredit:tx.amount_pence>0})),
   nearMisses:matching.needsConfirmation.map(e=>{const c=e.candidates[0];if(!c)return null;const ba=e.bill.account_id?acctById[e.bill.account_id]:null;const ca=c.tx.account_id?acctById[c.tx.account_id]:null;return{bill:e.bill.name,billId:e.bill.id||'',dueDate:dateKey(e.dueDate),expectedAmount:e.bill.expected_amount_pence/100,billAccount:ba?(ba.bank+' '+ba.name):'Household (any account)',candidateCount:e.candidates.length,cycle:'A',matchKey:'A|'+e.bill.name.toLowerCase()+'|'+dateKey(e.dueDate),candidate:{txId:c.tx.id||'',accountId:c.tx.account_id||'',amountPence:Math.abs(c.tx.amount_pence),desc:c.tx.merchant||c.tx.counterparty||c.tx.custom_name||'Possible payment',label:[c.tx.counterparty,c.tx.merchant,c.tx.custom_name].filter(Boolean).join(' · ')||'Possible payment',date:String(c.tx.tx_date).slice(0,10),amount:Math.abs(c.tx.amount_pence)/100,account:ca?(ca.bank+' '+ca.name):'Unknown account',category:[c.tx.category,c.tx.subcategory].filter(Boolean).join(' / '),reason:'possible payment — still counted until you confirm',why:confirmWhy(e,c)}}}).filter(Boolean),
   billState:{overlay:[],paused:split.paused.map(b=>'A|'+b.name.toLowerCase()+'|'),holds:[]},
-  income:{items:income.items.map(i=>({source:i.row.source,date:dateKey(i.date),amount:i.known?i.amountPence/100:null,known:i.known})),knownTotal:income.knownTotalPence/100,unknownCount:income.unknownCount},noDueDay:split.noDueDay.map(b=>billRow({bill:b},'Pending')),managerHighlights:highlights,cashComplete:cash.complete,providerRows:providers.rows,providerFlags:providers.flags,txCapped:!!data.txCapped,stale:stale,latestEmmaImportAt:freshness.latestImportAt,balancesAsOfLabel:freshness.label,
+  income:{items:income.items.map(i=>({source:i.row.source,date:dateKey(i.date),amount:i.known?i.amountPence/100:null,known:i.known})),knownTotal:income.knownTotalPence/100,unknownCount:income.unknownCount},noDueDay:split.noDueDay.map(b=>billRow({bill:b},'Pending')),managerHighlights:highlights,cashComplete:cash.complete,providerRows:providerRowsOut,providerFlags:visibleProviderFlags,txCapped:!!data.txCapped,stale:stale,latestEmmaImportAt:freshness.latestImportAt,balancesAsOfLabel:freshness.label,
   _totalsPence:{cash:cash.totalPence,committed:matching.stillPence,buffer:buffer.pence,potReserves:pots.reservePence,safe:ceiling.safePence}};
 }
 function confirmWhy(e,c){
@@ -2485,6 +2502,49 @@ function openConfirmDetail(nm,onYes,onNo,onReason,onUndoReason){
   otherInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyOther()}});
  }
 }
+/* v4.14.6 provider warnings actionable in app: Use provider figure
+   (local bill amount/date/pause override), Keep Treasury, Snooze 7
+   days, Jacobs-style Mark checked manually with note. Persisted
+   on-device, toast with Undo, decided warnings disappear. */
+const PROVIDER_DECISIONS_KEY='ht_provider_decisions_v1';
+function providerFlagSignature(f){return [f.kind||'',f.providerAccountId||f.label||'',f.billId||f.billName||'',f.providerAmountPence==null?'':f.providerAmountPence,f.treasuryAmountPence==null?'':f.treasuryAmountPence,f.providerDate||'',f.treasuryDate||''].join('|')}
+function providerDecisionRecord(flag,action,note,now){
+ const t=now||new Date();
+ return{id:'pd-'+t.getTime()+'-'+Math.random().toString(36).slice(2,8),action:action,signature:providerFlagSignature(flag),
+  kind:flag.kind,label:flag.label,providerAccountId:flag.providerAccountId||'',billId:flag.billId||'',billName:flag.billName||'',
+  providerAmountPence:flag.providerAmountPence==null?null:flag.providerAmountPence,
+  providerDate:flag.providerDate||null,providerPaused:!!flag.providerPaused,
+  note:String(note||'').trim().slice(0,200),createdAt:t.toISOString(),
+  snoozeUntil:action==='snooze'?new Date(t.getTime()+7*86400000).toISOString():null};
+}
+function applyProviderDecisions(flags,records,now){
+ const t=(now||new Date()).getTime();
+ return (flags||[]).filter(f=>{const sig=providerFlagSignature(f);
+  return !(records||[]).some(r=>r.signature===sig&&(r.action!=='snooze'||(r.snoozeUntil&&new Date(r.snoozeUntil).getTime()>t)));});
+}
+function applyProviderBillOverrides(bills,records){
+ const byId={};
+ (records||[]).filter(r=>r.action==='use-provider'&&r.billId).forEach(r=>{byId[r.billId]={...(byId[r.billId]||{}),...r}});
+ return (bills||[]).map(b=>{const o=byId[b.id];if(!o)return b;const out={...b};
+  if(o.kind==='amount_mismatch'&&o.providerAmountPence!=null)out.expected_amount_pence=o.providerAmountPence;
+  if(o.kind==='date_mismatch'&&o.providerDate)out.due_day=Number(String(o.providerDate).slice(8,10))||out.due_day;
+  if(o.kind==='pause_mismatch')out.default_paused=!!o.providerPaused;
+  /* a later amount+date decision pair: apply both stored fields */
+  (records||[]).filter(r=>r.action==='use-provider'&&r.billId===b.id).forEach(r=>{
+   if(r.kind==='amount_mismatch'&&r.providerAmountPence!=null)out.expected_amount_pence=r.providerAmountPence;
+   if(r.kind==='date_mismatch'&&r.providerDate)out.due_day=Number(String(r.providerDate).slice(8,10))||out.due_day;
+   if(r.kind==='pause_mismatch')out.default_paused=!!r.providerPaused;});
+  return out;});
+}
+function providerDecisionsLoad(){try{if(typeof localStorage==='undefined')return[];const v=JSON.parse(localStorage.getItem(PROVIDER_DECISIONS_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function providerDecisionsSave(records){try{localStorage.setItem(PROVIDER_DECISIONS_KEY,JSON.stringify(records||[]))}catch(e){}}
+function providerDecisionMessage(rec){
+ if(rec.action==='use-provider')return 'Applied: using provider figure for '+(rec.billName||rec.label)+' on this device.';
+ if(rec.action==='keep-treasury')return 'Applied: keeping Treasury figure for '+(rec.billName||rec.label)+'; warning hidden.';
+ if(rec.action==='snooze')return 'Snoozed for 7 days: '+rec.label+' warning.';
+ if(rec.action==='manual-checked')return 'Marked checked manually: '+rec.label+(rec.note?' — '+rec.note:'')+'.';
+ return 'Applied.';
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 const PAYMENT_TYPES_KEY='ht_payment_types_v1';
@@ -2516,10 +2576,49 @@ function openBillDetail(b){
  const pill=document.querySelector('#insightModal [data-pay-pill]');
  if(pill)pill.addEventListener('click',()=>openPaymentTypeChooser(b,()=>{render();openBillDetail(b)}));
 }
+
+function refreshAfterProviderDecision(){
+ if(state.rawData){state.data=buildDashboard(state.rawData,new Date());
+  try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=applyConfirmReasons(state.data.nearMisses.filter(n=>!_d[n.matchKey]),confirmReasonsLoad())}catch(e){}}
+ else if(state.data)state.data.providerFlags=applyProviderDecisions(state.data.providerFlags,providerDecisionsLoad(),new Date());
+ render();
+}
+function applyProviderDecision(flag,action,note){
+ const rec=providerDecisionRecord(flag,action,note,new Date());
+ providerDecisionsSave([...providerDecisionsLoad().filter(r=>r.signature!==rec.signature),rec]);
+ refreshAfterProviderDecision();
+ showToast('✓ '+providerDecisionMessage(rec),async()=>{
+  providerDecisionsSave(providerDecisionsLoad().filter(r=>r.id!==rec.id));
+  if(state.rawData)refreshAfterProviderDecision();else syncDashboard();
+  showToast('Undone — warning is back.');});
+ return rec;
+}
+function renderProviderFlags(d){
+ const fl=document.getElementById('providerFlags');if(!fl)return;
+ const flags=applyProviderDecisions(d.providerFlags||[],providerDecisionsLoad(),new Date());
+ fl.innerHTML=flags.map((f,i)=>{
+  const useBtn=['amount_mismatch','date_mismatch','pause_mismatch'].includes(f.kind)?'<button class="btn primary provider-action" type="button" data-provider-action="use-provider" data-flag-index="'+i+'">Use provider figure</button>':'';
+  const manualBtn=f.kind==='no_check'?'<button class="btn primary provider-action" type="button" data-provider-manual="'+i+'">Mark checked manually</button>':'';
+  const keepBtn=f.kind==='no_check'?'':'<button class="btn provider-action" type="button" data-provider-action="keep-treasury" data-flag-index="'+i+'">Keep Treasury</button>';
+  return '<div class="provider-flag"><div class="sub">⚠️ '+esc(f.message)+'</div>'+
+   '<div class="provider-actions">'+useBtn+manualBtn+keepBtn+
+   '<button class="btn provider-action" type="button" data-provider-action="snooze" data-flag-index="'+i+'">Snooze 7 days</button></div>'+
+   (f.kind==='no_check'?'<div class="provider-manual hidden" id="providerManual'+i+'"><input type="text" maxlength="200" placeholder="Note — e.g. checked portal today" aria-label="Manual check note"><button class="btn primary provider-action" type="button" data-provider-manual-save="'+i+'">Save checked</button></div>':'')+
+   '</div>';}).join('');
+ fl.querySelectorAll('[data-provider-action]').forEach(btn=>btn.addEventListener('click',()=>{
+  btn.disabled=true;applyProviderDecision(flags[Number(btn.dataset.flagIndex)],btn.dataset.providerAction,'');}));
+ fl.querySelectorAll('[data-provider-manual]').forEach(btn=>btn.addEventListener('click',()=>{
+  const box=document.getElementById('providerManual'+btn.dataset.providerManual);
+  if(box){box.classList.remove('hidden');const inp=box.querySelector('input');if(inp)inp.focus()}}));
+ fl.querySelectorAll('[data-provider-manual-save]').forEach(btn=>btn.addEventListener('click',()=>{
+  const i=Number(btn.dataset.providerManualSave);const box=document.getElementById('providerManual'+i);
+  const note=box?box.querySelector('input').value:'';btn.disabled=true;
+  applyProviderDecision(flags[i],'manual-checked',note);}));
+}
 function renderManager(d){
  const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);if(hl)hl.innerHTML=decisionHighlights(d.managerHighlights,_pending).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
- const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(c?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+(r.checkedToday?'ok':'warn')+'">'+(r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
- const fl=document.getElementById('providerFlags');if(fl)fl.innerHTML=(d.providerFlags||[]).map(f=>'<div class="sub" style="margin-top:6px">⚠️ '+esc(f.message)+'</div>').join('');
+ const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));if(r.manualCheck)bits.push('checked manually'+(r.manualCheck.note?' — '+r.manualCheck.note:''));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(bits.length?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+((r.checkedToday||r.manualCheck)?'ok':'warn')+'">'+(r.manualCheck?'checked manually':r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
+ renderProviderFlags(d);
 }
 async function apiCall(action,args){ /* local-only actions; Neon writes are a later gated phase */
  if(action==='setBillState'&&state.data){const p=args[0];const bs=state.data.billState;bs.overlay=bs.overlay.filter(x=>x.key!==p.key);bs.paused=bs.paused.filter(k=>k!==p.key);if(p.state==='paid')bs.overlay.push({key:p.key,name:p.name,amount:p.amount});if(p.state==='paused')bs.paused.push(p.key);return{ok:true,billState:bs}}
@@ -2538,7 +2637,7 @@ async function _syncDashboard(){
  try{
   const jwt=await getJwt();
   if(!jwt){document.getElementById('signInModal').classList.remove('hidden');showBanner('Sign in with your Treasury email — no device token needed.');return}
-  const data=await loadNeon();state.data=buildDashboard(data,new Date());try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=applyConfirmReasons(state.data.nearMisses.filter(n=>!_d[n.matchKey]),confirmReasonsLoad())}catch(e){} if(state.data.cashComplete===false)showBanner('Warning: a balance is missing — cash may be incomplete.');
+  const data=await loadNeon();state.rawData=data;state.data=buildDashboard(data,new Date());try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=applyConfirmReasons(state.data.nearMisses.filter(n=>!_d[n.matchKey]),confirmReasonsLoad())}catch(e){} if(state.data.cashComplete===false)showBanner('Warning: a balance is missing — cash may be incomplete.');
   saveJson(CACHE_KEY,state.data);liveSyncCompleted=true;isShowingCachedSnapshot=false;
   if(state.data.txCapped)showBanner('Warning: transaction list may be capped — figures may be incomplete.');
   else if(state.data.stale)showBanner(state.data.balancesAsOfLabel+' — over 24 hours old. Refresh Emma when you can.');
