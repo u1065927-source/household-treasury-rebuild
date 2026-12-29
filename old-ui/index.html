@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.9.8 Current UI</title>
+  <title>Treasury · v4.9.9 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -888,7 +888,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.9.8</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.9.9</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -946,7 +946,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
           <span id="barFuel" style="background: var(--fuel); width: 0%;"></span>
         </div>
         <div class="grid-3">
-          <div class="kpi"><div class="k">Non-Fuel Cash</div><div class="v" id="nonFuelCash">£0.00</div><div class="s" id="activeDueSub">Due: £0.00</div></div>
+          <div class="kpi"><div class="k">Non-Fuel Cash</div><div class="v" id="nonFuelCash">£0.00</div><div class="s" id="activeDueSub">Due: £0.00</div><div class="s" id="balancesAsOf">Balances as of latest Emma import …</div></div>
           <div class="kpi"><div class="k">Fuel Reserve</div><div class="v" id="fuelReserve">£0.00</div><div class="s" id="fuelGaugeText">0% est.</div></div>
           <div class="kpi"><div class="k">Holds / Paid</div><div class="v" id="pendingOverlayTotal">£0.00</div><div class="s" id="pendingOverlayCount">0 items</div></div>
         </div>
@@ -2143,8 +2143,8 @@ function managerHighlights(input) {
     }
   });
   if (input.stale)
-    add(2, 'Balances may be stale',
-      'Refresh balances before relying on safe to spend.');
+    add(2, 'Emma import over 24 hours old',
+      'Balances as of the latest Emma import shown above — refresh Emma before relying on safe to spend.');
   if (input.nextIncome)
     add(6, 'Next income: ' + input.nextIncome.row.source,
       input.nextIncome.known
@@ -2168,7 +2168,7 @@ async function loadNeon(){
  const hid=hh.rows[0].id;
  const q=async(p)=>forHousehold((await fetchRows(p)).rows,hid);
  const qo=async(p)=>forHousehold((await fetchOptionalRows(p)).rows,hid);
- const tx=await fetchRows('/transactions?select=id,household_id,account_id,amount_pence,tx_date,first_seen_at,counterparty,merchant,custom_name,category,subcategory&order=tx_date.desc');
+ const tx=await fetchRows('/transactions?select=id,household_id,account_id,amount_pence,tx_date,first_seen_at,last_seen_at,counterparty,merchant,custom_name,category,subcategory&order=tx_date.desc');
  return{household:hh.rows[0],
   accounts:await q('/accounts?select=id,household_id,name,bank,account_type,included_in_cash,active&order=name'),
   snapshots:await q('/latest_balance_snapshots?select=household_id,account_id,balance_pence,as_of,source&order=as_of'),
@@ -2178,10 +2178,23 @@ async function loadNeon(){
   pots:await q('/pots?select=id,household_id,name,budget_pence,budget_rule,reserve_against_ceiling,categories,keywords,active&order=name'),
   buffers:await q('/buffer_settings?select=household_id,mode,amount_pence,percent_bps,effective_from&order=effective_from'),
   settings:(await q('/household_settings?select=household_id,stale_after_hours'))[0]||null,
+  importRuns:await qo('/import_runs?select=household_id,status,started_at,finished_at&order=started_at.desc'),
   providerAccounts:await qo('/provider_accounts?select=id,household_id,provider,label,bill_template_id,owner,access_method,check_cadence,active&order=label'),
   providerChecks:await qo('/provider_balance_checks?select=id,household_id,provider_account_id,checked_at,source,balance_pence,next_payment_pence,next_payment_date,status,note&order=checked_at.desc'),
   transactions:forHousehold(tx.rows,hid),txReturned:tx.rows.length,txTotal:tx.totalCount,
   txCapped:(tx.totalCount!=null&&tx.totalCount>tx.rows.length)||(tx.totalCount==null&&tx.rows.length===1000)};
+}
+/* Cash auto-updates: snapshot + Emma transactions first seen after it
+   (accountCash). Freshness therefore tracks the latest Emma import,
+   NOT snapshot age. Warn only if that import is over 24h old. */
+function emmaFreshness(data,now){
+ let latest=null;
+ (data.importRuns||[]).forEach(r=>{if(r.status==='finished'&&r.finished_at){const t=new Date(r.finished_at);if(!isNaN(t)&&(!latest||t>latest))latest=t}});
+ if(!latest)(data.transactions||[]).forEach(tx=>{const t=new Date(tx.last_seen_at||tx.first_seen_at);if(!isNaN(t)&&(!latest||t>latest))latest=t});
+ const stale=!latest||(now-latest)>24*60*60*1000;
+ const when=latest?latest.toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'unknown';
+ return{latestImportAt:latest?latest.toISOString():null,stale:stale,
+  label:'Balances as of latest Emma import '+when};
 }
 /* Pure: Neon data -> old dashboard shape. Totals are v0.7 engine totals. */
 function buildDashboard(data,now){
@@ -2194,7 +2207,7 @@ function buildDashboard(data,now){
  const ceiling=ceilingCalc(cash.totalPence,matching.stillPence,buffer.pence,pots.reservePence);
  const income=comingIn(data.expectedIncome,now,COMMITTED_WINDOW_DAYS);
  const providers=providerOverlay(data.providerAccounts||[],data.providerChecks||[],data.bills,now);
- const stale=isStale(cash.oldestAsOf,now,data.settings?data.settings.stale_after_hours:12);
+ const freshness=emmaFreshness(data,now);const stale=freshness.stale;
  const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:providers.flags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
  const acctById={};data.accounts.forEach(a=>acctById[a.id]=a);
  const billRow=(entry,status)=>{const b=entry.bill||entry;const due=entry.dueDate?dateKey(entry.dueDate):'';const a=b.account_id?acctById[b.account_id]:null;return{name:b.name,due:due,dueAmount:b.expected_amount_pence/100,remaining:status==='Pending'?b.expected_amount_pence/100:0,status:status==='Cleared'?'Cleared':'Pending',account:a?(a.bank+' '+a.name):'Household',cycle:'A',matchKey:'A|'+b.name.toLowerCase()+'|'+due}};
@@ -2212,7 +2225,7 @@ function buildDashboard(data,now){
   recentTransactions:data.transactions.slice(0,300).map(tx=>({desc:tx.merchant||tx.counterparty||tx.custom_name||tx.category||'Transaction',date:String(tx.tx_date).slice(0,10),category:tx.category||'General',subCategory:tx.subcategory||'',amount:Math.abs(tx.amount_pence)/100,isCredit:tx.amount_pence>0})),
   nearMisses:matching.needsConfirmation.map(e=>{const c=e.candidates[0];if(!c)return null;const ba=e.bill.account_id?acctById[e.bill.account_id]:null;const ca=c.tx.account_id?acctById[c.tx.account_id]:null;return{bill:e.bill.name,dueDate:dateKey(e.dueDate),expectedAmount:e.bill.expected_amount_pence/100,billAccount:ba?(ba.bank+' '+ba.name):'Household (any account)',candidateCount:e.candidates.length,cycle:'A',matchKey:'A|'+e.bill.name.toLowerCase()+'|'+dateKey(e.dueDate),candidate:{desc:c.tx.merchant||c.tx.counterparty||c.tx.custom_name||'Possible payment',label:[c.tx.counterparty,c.tx.merchant,c.tx.custom_name].filter(Boolean).join(' · ')||'Possible payment',date:String(c.tx.tx_date).slice(0,10),amount:Math.abs(c.tx.amount_pence)/100,account:ca?(ca.bank+' '+ca.name):'Unknown account',category:[c.tx.category,c.tx.subcategory].filter(Boolean).join(' / '),reason:'possible payment — still counted until you confirm',why:confirmWhy(e,c)}}}).filter(Boolean),
   billState:{overlay:[],paused:split.paused.map(b=>'A|'+b.name.toLowerCase()+'|'),holds:[]},
-  managerHighlights:highlights,cashComplete:cash.complete,providerRows:providers.rows,providerFlags:providers.flags,txCapped:!!data.txCapped,stale:stale,
+  managerHighlights:highlights,cashComplete:cash.complete,providerRows:providers.rows,providerFlags:providers.flags,txCapped:!!data.txCapped,stale:stale,latestEmmaImportAt:freshness.latestImportAt,balancesAsOfLabel:freshness.label,
   _totalsPence:{cash:cash.totalPence,committed:matching.stillPence,buffer:buffer.pence,potReserves:pots.reservePence,safe:ceiling.safePence}};
 }
 function confirmWhy(e,c){
@@ -2264,7 +2277,7 @@ async function _syncDashboard(){
   const data=await loadNeon();state.data=buildDashboard(data,new Date());try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=state.data.nearMisses.filter(n=>!_d[n.matchKey])}catch(e){} if(state.data.cashComplete===false)showBanner('Warning: a balance is missing — cash may be incomplete.');
   saveJson(CACHE_KEY,state.data);liveSyncCompleted=true;isShowingCachedSnapshot=false;
   if(state.data.txCapped)showBanner('Warning: transaction list may be capped — figures may be incomplete.');
-  else if(state.data.stale)showBanner('Balances may be stale — refresh Emma when you can.');
+  else if(state.data.stale)showBanner(state.data.balancesAsOfLabel+' — over 24 hours old. Refresh Emma when you can.');
  }catch(err){showBanner('Sync failed ('+(err.message||err)+') — showing last snapshot if available.');if(state.data)isShowingCachedSnapshot=true}
  finally{btn.textContent='↻';updateCacheBanner();render();dismissSplash(false)}
 }
@@ -2602,7 +2615,7 @@ async function signInNeon(){
       document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + remDays + 'd of ' + totalDays + 'd';
       const ceilingEl = document.getElementById('realCashCeiling'); ceilingEl.textContent = gbp(rec.realCashCeiling); ceilingEl.className = 'hero-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
       const health = document.getElementById('healthBadge'); health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight'; health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
-      document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash); document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments);
+      document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash); document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments); const _ba=document.getElementById('balancesAsOf'); if(_ba)_ba.textContent=d.balancesAsOfLabel||'Balances as of latest Emma import unknown';
       document.getElementById('fuelReserve').textContent = gbp(d.fuelReserve);
       const fuelCap = d.fuelReserveMeta ? Number(d.fuelReserveMeta.fuelCap || 0) : 0, fuelSpent = d.fuelReserveMeta ? Number(d.fuelReserveMeta.spentInCycle || 0) : 0, estPct = d.fuelReserveMeta ? Number(d.fuelReserveMeta.estFullnessPct || 0) : 0;
       document.getElementById('fuelGaugeText').textContent = 'Spent ' + gbp(fuelSpent) + ' of ' + gbp(fuelCap) + ' cap';
