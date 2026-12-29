@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.13.0 Current UI</title>
+  <title>Treasury · v4.13.1 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -828,6 +828,13 @@
     .reason-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
     .reason-chip{min-height:44px;border-radius:999px;cursor:pointer}
     .learned-reason{align-items:center}
+    .pay-pill{min-height:36px;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.02em;cursor:pointer;border:1px solid var(--hairline);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+    .pay-pill.dd{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:#7dd3fc}
+    .pay-pill.manual-card{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5);color:#fbbf24}
+    .pay-pill.unknown{background:var(--surface-2);color:var(--muted)}
+    .pay-pill.compact{min-height:28px;padding:3px 6px;font-size:9.5px;margin-top:4px;max-width:100%;white-space:normal}
+    .pay-type-choices{display:grid;gap:8px;margin-top:12px}
+    .pay-type-choices .btn{min-height:48px;text-align:left}
     .detail-row{align-items:flex-start;gap:16px}
     .detail-label{flex:0 0 38%;min-width:118px;max-width:170px;font-size:13px;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:none}
     .detail-value{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;text-align:right;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
@@ -909,7 +916,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.13.0</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.13.1</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2187,7 +2194,8 @@ function buildDashboard(data,now){
  const freshness=emmaFreshness(data,now);const stale=freshness.stale;
  const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:providers.flags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
  const acctById={};data.accounts.forEach(a=>acctById[a.id]=a);
- const billRow=(entry,status)=>{const b=entry.bill||entry;const due=entry.dueDate?dateKey(entry.dueDate):'';const a=b.account_id?acctById[b.account_id]:null;return{name:b.name,due:due,dueDay:b.due_day==null?null:b.due_day,dueAmount:b.expected_amount_pence/100,remaining:status==='Pending'?b.expected_amount_pence/100:0,status:status==='Cleared'?'Cleared':'Pending',account:a?(a.bank+' '+a.name):'Household',cycle:'A',matchKey:'A|'+b.name.toLowerCase()+'|'+due,pauseReason:b.pause_reason||'',paidDate:entry.paid?String(entry.paid.tx.tx_date).slice(0,10):'',paidAmount:entry.paid?entry.paid.paidPence/100:(entry.manual?b.expected_amount_pence/100:null),paidHow:entry.manual?'confirmed by you':entry.paid?'matched payment in Emma':''}};
+ const providerTextFor=b=>{const rows=(providers.byBillId&&providers.byBillId[b.id])||providers.rows.filter(r=>{const t=normalizeConfirmLabel(((r.account&&r.account.provider)||'')+' '+((r.account&&r.account.label)||''));const n=normalizeConfirmLabel(b.name);return t&&n&&(t.includes(n)||n.includes(t)||(/council|calderdale/.test(t)&&/council|calderdale/.test(n)))});return rows.map(r=>[r.account&&r.account.provider,r.account&&r.account.label,r.account&&r.account.access_method,r.check&&r.check.note,r.check&&r.check.status].filter(Boolean).join(' ')).join(' ')};
+ const billRow=(entry,status)=>{const b=entry.bill||entry;const due=entry.dueDate?dateKey(entry.dueDate):'';const a=b.account_id?acctById[b.account_id]:null;const pt=inferPaymentType(b,providerTextFor(b));return{id:b.id||'',name:b.name,paymentType:pt.type,paymentTypeWhy:pt.why,paymentTypeKey:paymentTypeKey(b),dueRule:b.due_rule||'',due:due,dueDay:b.due_day==null?null:b.due_day,dueAmount:b.expected_amount_pence/100,remaining:status==='Pending'?b.expected_amount_pence/100:0,status:status==='Cleared'?'Cleared':'Pending',account:a?(a.bank+' '+a.name):'Household',cycle:'A',matchKey:'A|'+b.name.toLowerCase()+'|'+due,pauseReason:b.pause_reason||'',paidDate:entry.paid?String(entry.paid.tx.tx_date).slice(0,10):'',paidAmount:entry.paid?entry.paid.paidPence/100:(entry.manual?b.expected_amount_pence/100:null),paidHow:entry.manual?'confirmed by you':entry.paid?'matched payment in Emma':''}};
  const cycleA=[...matching.stillCommitted.map(e=>billRow(e,'Pending')),...matching.paid.map(e=>billRow(e,'Cleared')),...split.paused.map(b=>({...billRow({bill:b},'Paused'),uiPaused:true}))];
  const ab={barclaysCurrent:0,barclaysSavings:0,hsbcCurrent:0,hsbcFlex:0};
  cash.rows.forEach(r=>{const n=(r.account.bank+' '+r.account.name).toLowerCase();const v=(r.cashPence||0)/100;if(n.includes('barclays')&&n.includes('sav'))ab.barclaysSavings+=v;else if(n.includes('barclays'))ab.barclaysCurrent+=v;else if(n.includes('flex'))ab.hsbcFlex+=v;else if(n.includes('hsbc'))ab.hsbcCurrent+=v});
@@ -2216,7 +2224,7 @@ function confirmWhy(e,c){
  why.push('The bill is still counted in money still to pay until you confirm.');
  return why;
 }
-/* v4.13.0 confirmation reasons: local learning only.
+/* v4.13.1 confirmation reasons: local learning only.
    A reason suppresses the same candidate signature for that bill in
    future; Lisa's/wrong-account also assign the payment to the matching
    bill (locally paid via reconcile). Every record is undoable. */
@@ -2277,6 +2285,35 @@ function confirmReasonMessage(rec){
  if(rec.reason==='last-month')return 'Applied: treated as last month\u2019s payment — '+rec.bill+' stays counted, and Treasury will not ask about that payment again.';
  return 'Applied: duplicate ignored for '+rec.bill+', and Treasury will not ask about that payment again.';
 }
+
+/* v4.13.1 payment-type pill: Direct Debit / Manual-card / Unknown.
+   Manual and card are one category (Anthony). Inference is display
+   only and never changes totals; tap pill for a local override. */
+var PAYMENT_TYPES=[
+ {id:'direct-debit',label:'Direct Debit',cls:'dd'},
+ {id:'manual-card',label:'Manual-card',cls:'manual-card'},
+ {id:'unknown',label:'Unknown',cls:'unknown'}];
+function paymentTypeKey(b){return String((b&&b.id)||normalizeConfirmLabel(b&&b.name)||'bill')}
+function inferPaymentType(bill,providerText){
+ const b=bill||{};
+ const name=normalizeConfirmLabel(b.name);
+ const text=normalizeConfirmLabel([b.name,b.due_rule,b.pause_reason,parseStringList(b.keywords).join(' '),providerText].filter(Boolean).join(' '));
+ const has=(...ws)=>ws.some(w=>new RegExp('\\b'+w.replace(/ /g,'\\s+')+'\\b').test(text));
+ if(has('direct debit','dd','directdebit'))return{type:'direct-debit',why:'Template/provider says Direct Debit.'};
+ if(has('manual','card','visa','mastercard','continuous payment','bank transfer','standing order','cash'))return{type:'manual-card',why:'Template/provider says manual or card payment.'};
+ if(/council tax|calderdale/.test(text))return{type:'direct-debit',why:'Calderdale council tax is collected by Direct Debit.'};
+ if(/\bo2\b/.test(String(b.name||'').toLowerCase())||/\b(british gas|youfibre|hastings|tesco mobile|ashbourne gym|gym|loqbox|yorkshire water)\b/.test(name)||/\b(british gas|youfibre|hastings)\b/.test(text)||/\bo2\b/.test(String(providerText||'').toLowerCase()))return{type:'direct-debit',why:'Provider normally collects by Direct Debit.'};
+ if(/\b(rent|child maintenance|samantha|david|jacobs|klarna|netflix|youtube|google one|amazon prime|ring|denon|karri|emma)\b/.test(name))return{type:'manual-card',why:'Paid manually or by card, not Direct Debit.'};
+ return{type:'unknown',why:'Payment type not known yet — tap the pill to set it.'};
+}
+function paymentTypeMeta(type){return PAYMENT_TYPES.find(t=>t.id===type)||PAYMENT_TYPES[2]}
+function resolvePaymentType(bill,overrides){
+ const key=(bill&&bill.paymentTypeKey)||paymentTypeKey(bill);
+ const ov=overrides&&overrides[key];
+ if(ov&&PAYMENT_TYPES.some(t=>t.id===ov))return{type:ov,label:paymentTypeMeta(ov).label,source:'override',why:'Set by you on this device. Tap the pill to change it.'};
+ const type=(bill&&bill.paymentType)||'unknown';
+ return{type:type,label:paymentTypeMeta(type).label,source:'inferred',why:(bill&&bill.paymentTypeWhy)||'Payment type not known yet — tap the pill to set it.'};
+}
 function openConfirmDetail(nm,onYes,onNo,onReason,onUndoReason){
  const c=nm.candidate;
  const row=(k,v,stacked)=>'<div class="row detail-row'+(stacked?' detail-row-stacked':'')+'"><div class="detail-label">'+esc(k)+'</div><div class="detail-value">'+esc(v)+'</div></div>';
@@ -2305,6 +2342,36 @@ function openConfirmDetail(nm,onYes,onNo,onReason,onUndoReason){
  }));
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+const PAYMENT_TYPES_KEY='ht_payment_types_v1';
+function paymentTypeOverridesLoad(){try{const v=JSON.parse(localStorage.getItem(PAYMENT_TYPES_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
+function paymentTypeOverrideSave(bill,type){const all=paymentTypeOverridesLoad();const key=(bill&&bill.paymentTypeKey)||paymentTypeKey(bill);if(type)all[key]=type;else delete all[key];try{localStorage.setItem(PAYMENT_TYPES_KEY,JSON.stringify(all))}catch(e){}return all}
+function paymentTypePillHtml(b,compact){const pt=resolvePaymentType(b,paymentTypeOverridesLoad());return '<button class="pay-pill '+paymentTypeMeta(pt.type).cls+(compact?' compact':'')+'" type="button" data-pay-pill="1" aria-label="Payment type: '+esc(pt.label)+'. Tap to change" title="Tap to change payment type">'+esc(pt.label)+(pt.source==='override'?' ✓':'')+'</button>'}
+function openPaymentTypeChooser(b,onDone){
+ const pt=resolvePaymentType(b,paymentTypeOverridesLoad());
+ openInsightModal('Payment type — '+b.name,
+  '<div class="sub">Now: <strong>'+esc(pt.label)+'</strong>'+(pt.source==='override'?' (set by you)':' (inferred)')+'. '+esc(pt.why)+'</div>'+
+  '<div class="sub" style="margin-top:6px">Manual and card payments are the same category. This only changes the pill on this device — no money or totals change.</div>'+
+  '<div class="pay-type-choices">'+PAYMENT_TYPES.map(t=>'<button class="btn'+(t.id===pt.type?' primary':'')+'" type="button" data-pay-type="'+t.id+'">'+esc(t.label)+(t.id===pt.type?' ✓':'')+'</button>').join('')+
+  '<button class="btn" type="button" data-pay-type="">Use inferred</button></div>');
+ document.querySelectorAll('[data-pay-type]').forEach(btn=>btn.addEventListener('click',()=>{
+  paymentTypeOverrideSave(b,btn.dataset.payType||null);
+  document.getElementById('insightModal').classList.add('hidden');
+  showBanner(btn.dataset.payType?('Payment type set: '+paymentTypeMeta(btn.dataset.payType).label+' for '+b.name+'.'):'Payment type back to inferred for '+b.name+'.');
+  if(onDone)onDone();else render();
+ }));
+}
+function openBillDetail(b){
+ const pt=resolvePaymentType(b,paymentTypeOverridesLoad());
+ const row=(k,v)=>'<div class="row detail-row"><div class="detail-label">'+esc(k)+'</div><div class="detail-value">'+esc(v)+'</div></div>';
+ openInsightModal(b.name,
+  row('Amount',gbp(b.dueAmount))+row('Due',b.due||'—')+row('Account',b.account||'Household')+row('Status',b.uiStatus||b.status||'Pending')+
+  (b.paidDate?row('Paid',b.paidDate+(b.paidHow?' · '+b.paidHow:'')):'')+(b.pauseReason?row('Pause reason',b.pauseReason):'')+
+  '<div class="label" style="margin:14px 0 4px">Payment type</div>'+paymentTypePillHtml(b)+
+  '<div class="sub" style="margin-top:8px">'+esc(pt.why)+' Tap the pill to change it.</div>');
+ const pill=document.querySelector('#insightModal [data-pay-pill]');
+ if(pill)pill.addEventListener('click',()=>openPaymentTypeChooser(b,()=>{render();openBillDetail(b)}));
+}
 function renderManager(d){
  const hl=document.getElementById('managerList');if(hl)hl.innerHTML=(d.managerHighlights||[]).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
  const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(c?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+(r.checkedToday?'ok':'warn')+'">'+(r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
@@ -2651,10 +2718,13 @@ async function signInNeon(){
       } else if (b.candidates && b.candidates.length > 0) {
         tags = `<div class="row-tags"><span class="badge warn">Near: ${b.candidates[0].reason}</span></div>`;
       }
+      tags = `<div class="row-tags">${paymentTypePillHtml(b)}</div>` + tags;
       row.innerHTML = `<div class="row-l"><div class="row-title">${esc(b.name)}</div><div class="row-sub">${esc(subText)}</div>${tags}</div><div class="row-r"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
       row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, cycleKey));
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
       row.querySelector('[data-pause]')?.addEventListener('click', () => togglePauseBill(b, cycleKey));
+      row.querySelector('[data-pay-pill]')?.addEventListener('click', ev => { ev.stopPropagation(); openPaymentTypeChooser(b); });
+      row.classList.add('tappable'); row.addEventListener('click', ev => { if (!ev.target.closest('button')) openBillDetail(b); });
       return row;
     }
 
@@ -3218,7 +3288,7 @@ function v411EmergencyPlan(d,rec,now){
   }
   renderEmergency(d);
   // Calendar
-  const strip=$('calStrip');if(strip){strip.innerHTML='';for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()+i);const key=dt.toISOString().slice(0,10);const due=(d.cycleA||[]).filter(b=>b.due===key);const div=document.createElement('div');div.className='cal-day'+(due.some(b=>b.status==='Pending')?' due':due.length?' paid':'');div.innerHTML=dt.toLocaleDateString('en-GB',{weekday:'short'})+'<br><strong>'+dt.getDate()+'</strong>'+(due.length?'<br>'+gbp(due.reduce((s,b)=>s+Number(b.dueAmount||0),0)):'');div.title=due.map(b=>b.name).join(', ');strip.appendChild(div)}}
+  const strip=$('calStrip');if(strip){strip.innerHTML='';for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()+i);const key=dt.toISOString().slice(0,10);const due=(d.cycleA||[]).filter(b=>b.due===key);const div=document.createElement('div');div.className='cal-day'+(due.some(b=>b.status==='Pending')?' due':due.length?' paid':'');div.innerHTML=dt.toLocaleDateString('en-GB',{weekday:'short'})+'<br><strong>'+dt.getDate()+'</strong>'+(due.length?'<br>'+gbp(due.reduce((s,b)=>s+Number(b.dueAmount||0),0))+due.map(b=>paymentTypePillHtml(b,true)).join(''):'');div.title=due.map(b=>b.name).join(', ');div.querySelectorAll('[data-pay-pill]').forEach((pill,i)=>pill.addEventListener('click',ev=>{ev.stopPropagation();openPaymentTypeChooser(due[i])}));strip.appendChild(div)}}
   setupSwipe();
  }
  function setupSwipe(){
