@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.14.4 Current UI</title>
+  <title>Treasury · v4.14.5 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -895,6 +895,9 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
 .row.cal-highlight{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px;background:rgba(56,189,248,.14)}
 .swipe-card{touch-action:pan-y;will-change:transform}.swipe-hint{font-size:12px;color:var(--muted);margin-top:8px}
 .em-step{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--hairline)}.em-step input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:2px}.em-step.done{opacity:.55}.em-step.done .row-title{text-decoration:line-through}.em-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.em-progress{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:8px 0}.em-progress i{display:block;height:100%;background:var(--ok);transition:width .3s ease}body.emergency-mode [data-section="emergency"]{outline:2px solid var(--warn)}
+.em-banner{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--warn);border-radius:16px;background:var(--surface-2);margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.em-banner .em-on{flex:1;font-weight:900;font-size:16px}
+.em-exit{min-height:52px;padding:12px 18px;font-size:16px;font-weight:900;border:2px solid var(--bad);color:#fff;background:var(--bad);border-radius:14px;cursor:pointer;flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){#viewOverview,.card-floating{transition:none}.drag-placeholder{animation:none}.em-progress i{transition:none}}
 
 /* v4.12.2 landscape control-room: triggers on any landscape phone (>480px).
@@ -971,7 +974,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.14.4</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.14.5</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -3382,14 +3385,15 @@ function v411EmergencyPlan(d,rec,now){
    const doneCount=plan.steps.filter(s=>checks[s.id]).length;
    const pct=plan.steps.length?Math.round(doneCount/plan.steps.length*100):0;
    const billByKey={};((rec&&rec.cycleA)||d.cycleA||[]).forEach(b=>{billByKey[b.matchKey||b.key||b.name]=b;billByKey[b.name]=b});
-   const head='<div class="sub">'+esc(plan.verdict)+'</div>'+
+   const banner=on?'<div class="em-banner" role="status"><span class="em-on">🚨 Emergency Mode is ON</span><button class="em-exit" id="emergencyExitBtn" type="button">Exit ✕</button></div>':'';
+   const head=banner+'<div class="sub">'+esc(plan.verdict)+'</div>'+
     '<div class="grid-2" style="margin:8px 0"><div class="kpi"><div class="k">Cash now</div><div class="v">'+gbp(plan.cash)+'</div><div class="s">Safe to spend '+gbp(plan.safe)+'</div></div>'+
     '<div class="kpi"><div class="k">Priority bills due</div><div class="v">'+gbp(plan.totals.keep)+'</div><div class="s">Runway '+plan.totals.runwayMonths+' mo on priority bills</div></div></div>'+
     '<div class="grid-3"><div class="kpi"><div class="k">Already paid</div><div class="v">'+gbp(plan.totals.paid)+'</div><div class="s">'+plan.paid.length+' bill(s)</div></div>'+
     '<div class="kpi"><div class="k">Still to pay</div><div class="v">'+gbp(plan.totals.unpaid)+'</div><div class="s">'+plan.unpaid.length+' bill(s)</div></div>'+
     '<div class="kpi"><div class="k">Paused</div><div class="v">'+gbp(plan.totals.paused)+'</div><div class="s">'+plan.paused.length+' bill(s)</div></div></div>'+
     (plan.paid.length?'<div class="label" style="margin-top:10px">Already paid — do not pay again</div>'+plan.paid.map(b=>'<div class="row"><div class="row-l"><div class="row-title">✓ '+esc(b.name)+'</div><div class="row-sub">Due '+esc(b.due||'—')+(b.paidDate?' · paid '+esc(b.paidDate):'')+(b.paidHow?' · '+esc(b.paidHow):'')+'</div></div><span class="amt">'+gbp(b.paidAmount!=null?b.paidAmount:b.dueAmount)+'</span></div>').join(''):'')+
-    '<button class="btn '+(on?'':'primary')+'" id="emergencyToggleBtn" type="button" style="width:100%;margin-top:12px">'+(on?'Exit Emergency Mode':'Start Emergency Mode — show my plan')+'</button>';
+    (on?'':'<button class="btn primary" id="emergencyToggleBtn" type="button" style="width:100%;margin-top:12px">Start Emergency Mode — show my plan</button>');
    if(!on){$('emergencyBody').innerHTML=head+'<div class="sub" style="margin-top:8px">Starting only shows the plan. Nothing changes until you tap Pause, Resume or I\u2019ve paid on a step.</div>';}
    else{
     $('emergencyBody').innerHTML=head+
@@ -3411,7 +3415,8 @@ function v411EmergencyPlan(d,rec,now){
         (actions?'<div class="em-actions">'+actions+'</div>':'')+'</div></div>'}).join('')+
      '<button class="btn" id="emergencyResetBtn" type="button" style="width:100%;margin-top:12px">Reset plan ticks</button>';
    }
-   $('emergencyToggleBtn').onclick=()=>{localStorage.setItem(EM_KEY,on?'0':'1');if(!on){document.body.classList.remove('focus-mode');localStorage.setItem('ht_focus_v1','0')}render()};
+   const emToggle=$('emergencyToggleBtn');if(emToggle)emToggle.onclick=()=>{localStorage.setItem(EM_KEY,'1');document.body.classList.remove('focus-mode');localStorage.setItem('ht_focus_v1','0');render();if(typeof showToast==='function')showToast('Emergency Mode on — Exit button is at the top of the Emergency card.')};
+   const emExit=$('emergencyExitBtn');if(emExit)emExit.onclick=()=>{localStorage.setItem(EM_KEY,'0');document.body.classList.remove('emergency-mode');render();if(typeof showToast==='function')showToast('✓ Emergency Mode off. Your plan ticks are saved if you start it again.')};
    const reset=$('emergencyResetBtn');if(reset)reset.onclick=()=>{emSave(EM_CHECK,{});emSave(EM_DECIDE,{});render()};
    $('emergencyBody').querySelectorAll('[data-em-check]').forEach(cb=>cb.onchange=()=>{const c=emLoad(EM_CHECK,{});c[cb.dataset.emCheck]=cb.checked;emSave(EM_CHECK,c);render()});
    $('emergencyBody').querySelectorAll('[data-em]').forEach(btn=>btn.onclick=()=>{
