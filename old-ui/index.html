@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.13.2 Current UI</title>
+  <title>Treasury · v4.13.3 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -924,7 +924,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.13.2</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.13.3</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2193,7 +2193,7 @@ function buildDashboard(data,now){
  now=now||new Date();
  const cash=accountCash(data.accounts,data.snapshots,data.transactions);
  const split=splitBills(data.bills,now,COMMITTED_WINDOW_DAYS);
- const matching=matchPaidBills(split.committed,data.transactions,now,data.billInstances);
+ const matching=matchPaidBills(split.committed,(data.transactions||[]).filter(tx=>!isCashWithdrawalTx(tx)),now,data.billInstances);
  const buffer=bufferPence(cash.totalPence,data.buffers,now);
  const pots=potStatus(data.pots,data.transactions,now,COMMITTED_WINDOW_DAYS);
  const ceiling=ceilingCalc(cash.totalPence,matching.stillPence,buffer.pence,pots.reservePence);
@@ -2232,17 +2232,23 @@ function confirmWhy(e,c){
  why.push('The bill is still counted in money still to pay until you confirm.');
  return why;
 }
-/* v4.13.2 confirmation reasons: local learning only.
+/* v4.13.3 confirmation reasons: local learning only. Cash-category
+   transactions are never bill candidates; cash-withdrawal reason
+   suppresses without marking the bill paid.
    A reason suppresses the same candidate signature for that bill in
    future; Lisa's/wrong-account also assign the payment to the matching
    bill (locally paid via reconcile). Every record is undoable. */
 const CONFIRM_REASONS_KEY='ht_confirm_reasons_v1';
-const CONFIRM_REASONS=[
+var CONFIRM_REASONS=[
  {id:'lisas',label:"Lisa's bill"},
  {id:'last-month',label:"Last month's payment"},
  {id:'wrong-account',label:'Paid from wrong account'},
- {id:'duplicate',label:'Duplicate / not this bill'}];
+ {id:'duplicate',label:'Duplicate / not this bill'},
+ {id:'cash-withdrawal',label:'Cash withdrawal — not this bill'}];
 function normalizeConfirmLabel(v){return String(v||'').toLowerCase().replace(/[0-9]+/g,' ').replace(/[^a-z]+/g,' ').trim().replace(/\s+/g,' ')}
+function isCashCategory(v){return normalizeConfirmLabel(v).split(' ').includes('cash')}
+function isCashWithdrawalTx(tx){return !!tx&&(isCashCategory(tx.category)||isCashCategory(tx.subcategory))}
+function isCashCandidate(nm){const c=(nm&&nm.candidate)||{};return isCashCategory(c.category)}
 function confirmCandidateSignature(nm){
  const c=(nm&&nm.candidate)||{};
  return [String((nm&&nm.billId)||normalizeConfirmLabel(nm&&nm.bill)),String(c.accountId||normalizeConfirmLabel(c.account)),normalizeConfirmLabel(c.label||c.desc),String(c.amountPence!=null?c.amountPence:Math.round(Number(c.amount||0)*100))].join('|');
@@ -2279,6 +2285,7 @@ function confirmReasonRecord(nm,reason,bills,nowIso){
 function applyConfirmReasons(nearMisses,records){
  const recs=records||[];
  return (nearMisses||[]).filter(nm=>{
+  if(isCashCandidate(nm))return false;
   const sig=confirmCandidateSignature(nm);
   return !recs.some(r=>(r.signature===sig)||(r.txId&&nm.candidate.txId&&r.txId===nm.candidate.txId&&r.matchKey===nm.matchKey)||(r.assignedMatchKey&&r.assignedMatchKey===nm.matchKey&&r.txId&&nm.candidate.txId&&r.txId===nm.candidate.txId));
  });
@@ -2290,6 +2297,7 @@ function confirmReasonsSave(records){try{localStorage.setItem(CONFIRM_REASONS_KE
 function confirmReasonMessage(rec){
  if(rec.reason==='lisas')return rec.assignedBill?('Applied: that payment is assigned to '+rec.assignedBill+', and Treasury will not ask about it for '+rec.bill+' again.'):'Applied: Treasury will not ask about that payment for '+rec.bill+' again. No matching Lisa bill was found to assign it to.';
  if(rec.reason==='wrong-account')return 'Applied: counted as '+rec.bill+' paid from the wrong account, and Treasury will not ask about that payment again.';
+ if(rec.reason==='cash-withdrawal')return 'Applied: treated as a cash withdrawal — '+rec.bill+' is not marked paid and stays counted, and Treasury will not ask about that payment again.';
  if(rec.reason==='last-month')return 'Applied: treated as last month\u2019s payment — '+rec.bill+' stays counted, and Treasury will not ask about that payment again.';
  return 'Applied: duplicate ignored for '+rec.bill+', and Treasury will not ask about that payment again.';
 }
