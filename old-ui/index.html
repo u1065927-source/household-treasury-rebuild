@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.12.2 Current UI</title>
+  <title>Treasury · v4.13.0 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -825,6 +825,9 @@
     .confirm-row .row-title,.confirm-row .row-sub,.confirm-wrap{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
     .confirm-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
     .confirm-btns{display:flex;gap:6px;flex-wrap:wrap}
+    .reason-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .reason-chip{min-height:44px;border-radius:999px;cursor:pointer}
+    .learned-reason{align-items:center}
     .detail-row{align-items:flex-start;gap:16px}
     .detail-label{flex:0 0 38%;min-width:118px;max-width:170px;font-size:13px;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:none}
     .detail-value{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;text-align:right;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
@@ -906,7 +909,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.12.2</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.13.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2197,7 +2200,7 @@ function buildDashboard(data,now){
   accountBreakdown:ab,cycleA:cycleA,cycleB:split.paused.map(b=>billRow({bill:b},'Paused')),
   cycleAPots:pots.rows.map(p=>({name:p.pot.name,cap:p.pot.budget_pence==null?0:p.pot.budget_pence/100,spent:p.spendPence/100,categories:parseStringList(p.pot.categories),keywords:parseStringList(p.pot.keywords).join(',')})),
   recentTransactions:data.transactions.slice(0,300).map(tx=>({desc:tx.merchant||tx.counterparty||tx.custom_name||tx.category||'Transaction',date:String(tx.tx_date).slice(0,10),category:tx.category||'General',subCategory:tx.subcategory||'',amount:Math.abs(tx.amount_pence)/100,isCredit:tx.amount_pence>0})),
-  nearMisses:matching.needsConfirmation.map(e=>{const c=e.candidates[0];if(!c)return null;const ba=e.bill.account_id?acctById[e.bill.account_id]:null;const ca=c.tx.account_id?acctById[c.tx.account_id]:null;return{bill:e.bill.name,dueDate:dateKey(e.dueDate),expectedAmount:e.bill.expected_amount_pence/100,billAccount:ba?(ba.bank+' '+ba.name):'Household (any account)',candidateCount:e.candidates.length,cycle:'A',matchKey:'A|'+e.bill.name.toLowerCase()+'|'+dateKey(e.dueDate),candidate:{desc:c.tx.merchant||c.tx.counterparty||c.tx.custom_name||'Possible payment',label:[c.tx.counterparty,c.tx.merchant,c.tx.custom_name].filter(Boolean).join(' · ')||'Possible payment',date:String(c.tx.tx_date).slice(0,10),amount:Math.abs(c.tx.amount_pence)/100,account:ca?(ca.bank+' '+ca.name):'Unknown account',category:[c.tx.category,c.tx.subcategory].filter(Boolean).join(' / '),reason:'possible payment — still counted until you confirm',why:confirmWhy(e,c)}}}).filter(Boolean),
+  nearMisses:matching.needsConfirmation.map(e=>{const c=e.candidates[0];if(!c)return null;const ba=e.bill.account_id?acctById[e.bill.account_id]:null;const ca=c.tx.account_id?acctById[c.tx.account_id]:null;return{bill:e.bill.name,billId:e.bill.id||'',dueDate:dateKey(e.dueDate),expectedAmount:e.bill.expected_amount_pence/100,billAccount:ba?(ba.bank+' '+ba.name):'Household (any account)',candidateCount:e.candidates.length,cycle:'A',matchKey:'A|'+e.bill.name.toLowerCase()+'|'+dateKey(e.dueDate),candidate:{txId:c.tx.id||'',accountId:c.tx.account_id||'',amountPence:Math.abs(c.tx.amount_pence),desc:c.tx.merchant||c.tx.counterparty||c.tx.custom_name||'Possible payment',label:[c.tx.counterparty,c.tx.merchant,c.tx.custom_name].filter(Boolean).join(' · ')||'Possible payment',date:String(c.tx.tx_date).slice(0,10),amount:Math.abs(c.tx.amount_pence)/100,account:ca?(ca.bank+' '+ca.name):'Unknown account',category:[c.tx.category,c.tx.subcategory].filter(Boolean).join(' / '),reason:'possible payment — still counted until you confirm',why:confirmWhy(e,c)}}}).filter(Boolean),
   billState:{overlay:[],paused:split.paused.map(b=>'A|'+b.name.toLowerCase()+'|'),holds:[]},
   income:{items:income.items.map(i=>({source:i.row.source,date:dateKey(i.date),amount:i.known?i.amountPence/100:null,known:i.known})),knownTotal:income.knownTotalPence/100,unknownCount:income.unknownCount},noDueDay:split.noDueDay.map(b=>billRow({bill:b},'Pending')),managerHighlights:highlights,cashComplete:cash.complete,providerRows:providers.rows,providerFlags:providers.flags,txCapped:!!data.txCapped,stale:stale,latestEmmaImportAt:freshness.latestImportAt,balancesAsOfLabel:freshness.label,
   _totalsPence:{cash:cash.totalPence,committed:matching.stillPence,buffer:buffer.pence,potReserves:pots.reservePence,safe:ceiling.safePence}};
@@ -2213,7 +2216,68 @@ function confirmWhy(e,c){
  why.push('The bill is still counted in money still to pay until you confirm.');
  return why;
 }
-function openConfirmDetail(nm,onYes,onNo){
+/* v4.13.0 confirmation reasons: local learning only.
+   A reason suppresses the same candidate signature for that bill in
+   future; Lisa's/wrong-account also assign the payment to the matching
+   bill (locally paid via reconcile). Every record is undoable. */
+const CONFIRM_REASONS_KEY='ht_confirm_reasons_v1';
+const CONFIRM_REASONS=[
+ {id:'lisas',label:"Lisa's bill"},
+ {id:'last-month',label:"Last month's payment"},
+ {id:'wrong-account',label:'Paid from wrong account'},
+ {id:'duplicate',label:'Duplicate / not this bill'}];
+function normalizeConfirmLabel(v){return String(v||'').toLowerCase().replace(/[0-9]+/g,' ').replace(/[^a-z]+/g,' ').trim().replace(/\s+/g,' ')}
+function confirmCandidateSignature(nm){
+ const c=(nm&&nm.candidate)||{};
+ return [String((nm&&nm.billId)||normalizeConfirmLabel(nm&&nm.bill)),String(c.accountId||normalizeConfirmLabel(c.account)),normalizeConfirmLabel(c.label||c.desc),String(c.amountPence!=null?c.amountPence:Math.round(Number(c.amount||0)*100))].join('|');
+}
+function confirmCoreTokens(name){return normalizeConfirmLabel(name).split(' ').filter(w=>w&&!['anthony','lisa','the','bill','payment'].includes(w))}
+function findConfirmAssignedBill(nm,reason,bills){
+ const list=(bills||[]).filter(b=>b&&b.status!=='Cleared'&&!b.uiPaused);
+ if(reason==='wrong-account')return list.find(b=>b.matchKey===nm.matchKey)||{name:nm.bill,matchKey:nm.matchKey,account:nm.billAccount,dueAmount:nm.expectedAmount};
+ if(reason!=='lisas')return null;
+ const core=confirmCoreTokens(nm.bill);let best=null,bestScore=0;
+ list.forEach(b=>{
+  if(b.matchKey===nm.matchKey||normalizeConfirmLabel(b.name)===normalizeConfirmLabel(nm.bill))return;
+  let score=0;const bn=normalizeConfirmLabel(b.name);
+  if(/\blisa\b/.test(bn))score+=5;
+  core.forEach(w=>{if(bn.split(' ').includes(w))score+=2});
+  if(Math.abs(Number(b.dueAmount||0)-Number(nm.candidate.amount||0))<0.005)score+=4;
+  if(b.account&&nm.candidate.account&&normalizeConfirmLabel(b.account)===normalizeConfirmLabel(nm.candidate.account))score+=4;
+  else if(b.account&&nm.candidate.account&&normalizeConfirmLabel(b.account).split(' ')[0]===normalizeConfirmLabel(nm.candidate.account).split(' ')[0])score+=2;
+  if(b.due&&nm.candidate.date&&Math.abs((new Date(b.due)-new Date(nm.candidate.date))/86400000)<=14)score+=2;
+  if(score>bestScore){bestScore=score;best=b}
+ });
+ return bestScore>=8?best:null;
+}
+function confirmReasonRecord(nm,reason,bills,nowIso){
+ const meta=CONFIRM_REASONS.find(r=>r.id===reason)||{id:reason,label:reason};
+ const assigned=findConfirmAssignedBill(nm,reason,bills);
+ return{id:'cr-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),reason:meta.id,reasonLabel:meta.label,
+  bill:nm.bill,billId:nm.billId||'',matchKey:nm.matchKey,dueDate:nm.dueDate||'',
+  txId:nm.candidate.txId||'',signature:confirmCandidateSignature(nm),
+  candidate:{label:nm.candidate.label||nm.candidate.desc,date:nm.candidate.date,amount:nm.candidate.amount,account:nm.candidate.account},
+  assignedBill:assigned?assigned.name:'',assignedMatchKey:assigned?assigned.matchKey:'',
+  createdAt:nowIso||new Date().toISOString()};
+}
+function applyConfirmReasons(nearMisses,records){
+ const recs=records||[];
+ return (nearMisses||[]).filter(nm=>{
+  const sig=confirmCandidateSignature(nm);
+  return !recs.some(r=>(r.signature===sig)||(r.txId&&nm.candidate.txId&&r.txId===nm.candidate.txId&&r.matchKey===nm.matchKey)||(r.assignedMatchKey&&r.assignedMatchKey===nm.matchKey&&r.txId&&nm.candidate.txId&&r.txId===nm.candidate.txId));
+ });
+}
+function confirmAssignedKeys(records){return new Set((records||[]).map(r=>r.assignedMatchKey).filter(Boolean))}
+function undoConfirmReason(records,id){return (records||[]).filter(r=>r.id!==id)}
+function confirmReasonsLoad(){try{const v=JSON.parse(localStorage.getItem(CONFIRM_REASONS_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function confirmReasonsSave(records){try{localStorage.setItem(CONFIRM_REASONS_KEY,JSON.stringify(records||[]))}catch(e){}}
+function confirmReasonMessage(rec){
+ if(rec.reason==='lisas')return rec.assignedBill?('Applied: that payment is assigned to '+rec.assignedBill+', and Treasury will not ask about it for '+rec.bill+' again.'):'Applied: Treasury will not ask about that payment for '+rec.bill+' again. No matching Lisa bill was found to assign it to.';
+ if(rec.reason==='wrong-account')return 'Applied: counted as '+rec.bill+' paid from the wrong account, and Treasury will not ask about that payment again.';
+ if(rec.reason==='last-month')return 'Applied: treated as last month\u2019s payment — '+rec.bill+' stays counted, and Treasury will not ask about that payment again.';
+ return 'Applied: duplicate ignored for '+rec.bill+', and Treasury will not ask about that payment again.';
+}
+function openConfirmDetail(nm,onYes,onNo,onReason,onUndoReason){
  const c=nm.candidate;
  const row=(k,v,stacked)=>'<div class="row detail-row'+(stacked?' detail-row-stacked':'')+'"><div class="detail-label">'+esc(k)+'</div><div class="detail-value">'+esc(v)+'</div></div>';
  openInsightModal('Is this the '+nm.bill+' payment?',
@@ -2222,10 +2286,23 @@ function openConfirmDetail(nm,onYes,onNo){
   row('Payment label',c.label||c.desc,true)+row('Payment date',c.date)+row('Payment amount',gbp(c.amount))+row('Paid from',c.account||'Unknown account')+(c.category?row('Category',c.category):'')+
   '<div class="label" style="margin:12px 0 4px">Why this was flagged</div>'+
   (c.why||[c.reason]).map(w=>'<div class="sub" style="margin-top:4px">• '+esc(w)+'</div>').join('')+
+  '<div class="label" style="margin:14px 0 4px">Give a reason — Treasury learns it</div>'+
+  '<div class="sub">Tap a reason and it applies straight away on this device. You can undo it.</div>'+
+  '<div class="reason-chips">'+CONFIRM_REASONS.map(r=>'<button class="chip reason-chip" type="button" data-reason="'+r.id+'">'+esc(r.label)+'</button>').join('')+'</div>'+
+  '<div id="confirmReasonResult" class="sub" style="margin-top:8px" aria-live="polite"></div>'+
   '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" id="confirmYesBtn" type="button" style="flex:1">Yes, '+gbp(c.amount)+'</button><button class="btn" id="confirmNoBtn" type="button" style="flex:1">Not this</button></div>');
  const y=document.getElementById('confirmYesBtn'),n=document.getElementById('confirmNoBtn');
  y.addEventListener('click',()=>{y.disabled=true;n.disabled=true;document.getElementById('insightModal').classList.add('hidden');onYes()});
  n.addEventListener('click',()=>{y.disabled=true;n.disabled=true;document.getElementById('insightModal').classList.add('hidden');onNo()});
+ document.querySelectorAll('.reason-chip').forEach(chip=>chip.addEventListener('click',async()=>{
+  document.querySelectorAll('.reason-chip').forEach(x=>x.disabled=true);y.disabled=true;n.disabled=true;
+  const res=onReason?await onReason(chip.dataset.reason):null;
+  const box=document.getElementById('confirmReasonResult');
+  if(!res||!res.ok){box.textContent='Could not apply that reason — try again.';document.querySelectorAll('.reason-chip').forEach(x=>x.disabled=false);y.disabled=false;n.disabled=false;return}
+  box.innerHTML=esc(res.message)+' <button class="btn" type="button" id="confirmReasonUndo" style="min-height:44px;margin-left:6px">Undo</button>';
+  const undo=document.getElementById('confirmReasonUndo');
+  undo.addEventListener('click',async()=>{undo.disabled=true;if(onUndoReason)await onUndoReason(res.record.id);box.textContent='Undone — Treasury will ask again.';document.getElementById('insightModal').classList.add('hidden')});
+ }));
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderManager(d){
@@ -2235,6 +2312,8 @@ function renderManager(d){
 }
 async function apiCall(action,args){ /* local-only actions; Neon writes are a later gated phase */
  if(action==='setBillState'&&state.data){const p=args[0];const bs=state.data.billState;bs.overlay=bs.overlay.filter(x=>x.key!==p.key);bs.paused=bs.paused.filter(k=>k!==p.key);if(p.state==='paid')bs.overlay.push({key:p.key,name:p.name,amount:p.amount});if(p.state==='paused')bs.paused.push(p.key);return{ok:true,billState:bs}}
+ if(action==='confirmReason'){const nm=args[0].nm,reason=args[0].reason;const rec=confirmReasonRecord(nm,reason,(state.data&&state.data.cycleA)||[]);const records=[...confirmReasonsLoad().filter(r=>r.signature!==rec.signature),rec];confirmReasonsSave(records);if(state.data)state.data.nearMisses=applyConfirmReasons(state.data.nearMisses,records);return{ok:true,record:rec,message:confirmReasonMessage(rec)}}
+ if(action==='undoConfirmReason'){const records=undoConfirmReason(confirmReasonsLoad(),args[0].id);confirmReasonsSave(records);return{ok:true,records:records}}
  if(action==='confirmMatch'||action==='rejectMatch'){const k='ht_confirm_decisions_v1';let d={};try{d=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){} d[args[0].key]=action;localStorage.setItem(k,JSON.stringify(d));if(state.data)state.data.nearMisses=(state.data.nearMisses||[]).filter(n=>n.matchKey!==args[0].key);return{ok:true}}
  return{ok:true};
 }
@@ -2248,7 +2327,7 @@ async function _syncDashboard(){
  try{
   const jwt=await getJwt();
   if(!jwt){document.getElementById('signInModal').classList.remove('hidden');showBanner('Sign in with your Treasury email — no device token needed.');return}
-  const data=await loadNeon();state.data=buildDashboard(data,new Date());try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=state.data.nearMisses.filter(n=>!_d[n.matchKey])}catch(e){} if(state.data.cashComplete===false)showBanner('Warning: a balance is missing — cash may be incomplete.');
+  const data=await loadNeon();state.data=buildDashboard(data,new Date());try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=applyConfirmReasons(state.data.nearMisses.filter(n=>!_d[n.matchKey]),confirmReasonsLoad())}catch(e){} if(state.data.cashComplete===false)showBanner('Warning: a balance is missing — cash may be incomplete.');
   saveJson(CACHE_KEY,state.data);liveSyncCompleted=true;isShowingCachedSnapshot=false;
   if(state.data.txCapped)showBanner('Warning: transaction list may be capped — figures may be incomplete.');
   else if(state.data.stale)showBanner(state.data.balancesAsOfLabel+' — over 24 hours old. Refresh Emma when you can.');
@@ -2282,7 +2361,7 @@ async function signInNeon(){
         const key = billKey(b, cKey);
         if (b.status === 'Cleared') return { ...b, key, remaining: 0, uiStatus: 'Cleared' };
         if (pausedSet.has(key) || pausedNames.has(norm(b.name))) return { ...b, key, remaining: 0, uiStatus: 'Paused' };
-        if (overlayMap.has(key) || overlayNames.has(norm(b.name))) return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
+        if (overlayMap.has(key) || overlayNames.has(norm(b.name)) || confirmAssignedKeys(confirmReasonsLoad()).has(key)) return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
         return { ...b, key, remaining: Number(b.remaining ?? b.dueAmount ?? 0), uiStatus: 'Pending' };
       });
       const cycleA = apply(data.cycleA, 'A'); const cycleB = apply(data.cycleB, 'B');
@@ -2616,9 +2695,9 @@ async function signInNeon(){
       else upNext.forEach(b => upNextEl.appendChild(renderBillRow(b, 'A')));
       const confirmCard = document.getElementById('confirmCard');
       const confirmList = document.getElementById('confirmList');
-      const nearMisses = (d.nearMisses || []).filter(nm => nm.matchKey && nm.candidate);
+      const nearMisses = applyConfirmReasons((d.nearMisses || []).filter(nm => nm.matchKey && nm.candidate), confirmReasonsLoad()); const learnedReasons = confirmReasonsLoad();
       if (confirmCard && confirmList) {
-        confirmCard.classList.toggle('hidden', !nearMisses.length);
+        confirmCard.classList.toggle('hidden', !nearMisses.length && !learnedReasons.length);
         confirmList.innerHTML = '';
         nearMisses.forEach(nm => {
           const row = document.createElement('div'); row.className = 'row confirm-row tappable';
@@ -2639,10 +2718,11 @@ async function signInNeon(){
           no.addEventListener('click', ev => { ev.stopPropagation(); no.disabled = true; doNo(); });
           const btns = document.createElement('div'); btns.className = 'confirm-btns'; btns.appendChild(yes); btns.appendChild(no);
           row.appendChild(btns);
-          row.addEventListener('click', () => openConfirmDetail(nm, doYes, doNo));
-          row.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openConfirmDetail(nm, doYes, doNo); } });
+          const doReason = async reason => { const res = await apiCall('confirmReason', [{ nm: nm, reason: reason }]).catch(() => null); if (res && res.ok) { showBanner(res.message); render(); } return res; }; const doUndoReason = async id => { const res = await apiCall('undoConfirmReason', [{ id: id }]).catch(() => null); if (res && res.ok) { showBanner('Reason undone — Treasury will ask again.'); syncDashboard(); } return res; }; row.addEventListener('click', () => openConfirmDetail(nm, doYes, doNo, doReason, doUndoReason));
+          row.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openConfirmDetail(nm, doYes, doNo, doReason, doUndoReason); } });
           confirmList.appendChild(row);
         });
+        learnedReasons.slice().reverse().forEach(rec => { const row = document.createElement('div'); row.className = 'row learned-reason'; row.innerHTML = '<div class="row-l"><div class="row-title">Learned: ' + esc(rec.reasonLabel) + '</div><div class="row-sub">' + esc(rec.candidate.label) + ' · ' + esc(rec.candidate.date) + (rec.assignedBill ? ' · assigned to ' + esc(rec.assignedBill) : ' · not asked for ' + esc(rec.bill) + ' again') + '</div></div>'; const undo = document.createElement('button'); undo.className = 'btn'; undo.type = 'button'; undo.textContent = 'Undo'; undo.addEventListener('click', async () => { undo.disabled = true; const res = await apiCall('undoConfirmReason', [{ id: rec.id }]).catch(() => null); if (res && res.ok) { showBanner('Reason undone — Treasury will ask again.'); syncDashboard(); } else { undo.disabled = false; showBanner('Could not undo — try again.'); } }); row.appendChild(undo); confirmList.appendChild(row); });
       }
       ceilingEl.style.cursor = 'pointer';
       ceilingEl.onclick = () => {
