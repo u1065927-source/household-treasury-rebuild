@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.14.8 Current UI</title>
+  <title>Treasury · v4.15.0 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -980,7 +980,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.14.8</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2243,6 +2243,7 @@ async function loadNeon(){
   importRuns:await qo('/import_runs?select=household_id,status,started_at,finished_at&order=started_at.desc'),
   providerAccounts:await qo('/provider_accounts?select=id,household_id,provider,label,bill_template_id,owner,access_method,check_cadence,active&order=label'),
   providerChecks:await qo('/provider_balance_checks?select=id,household_id,provider_account_id,checked_at,source,balance_pence,next_payment_pence,next_payment_date,status,note&order=checked_at.desc'),
+  providerCheckRequests:await qo('/provider_check_requests?select=id,household_id,provider_account_id,bill_template_id,pot_id,surface,reason_kind,question,context_key,note,status,requested_at,completed_at,result_note&order=requested_at.desc'),
   transactions:forHousehold(tx.rows,hid),txReturned:tx.rows.length,txTotal:tx.totalCount,
   txCapped:(tx.totalCount!=null&&tx.totalCount>tx.rows.length)||(tx.totalCount==null&&tx.rows.length===1000)};
 }
@@ -2272,7 +2273,7 @@ function buildDashboard(data,now){
  const income=comingIn(data.expectedIncome,now,COMMITTED_WINDOW_DAYS);
  const providers=providerOverlay(data.providerAccounts||[],data.providerChecks||[],bills,now);
  const visibleProviderFlags=applyProviderDecisions(providers.flags,providerDecisions,now);
- const providerRowsOut=providers.rows.map(r=>{const m=providerDecisions.find(x=>x.action==='manual-checked'&&x.providerAccountId===(r.account&&r.account.id));return m?{...r,manualCheck:m}:r});
+ const providerRowsOut=providers.rows.map(r=>{const m=providerDecisions.find(x=>x.action==='manual-checked'&&x.providerAccountId===(r.account&&r.account.id));const pend=(data.providerCheckRequests||[]).find(x=>x.status==='pending'&&r.account&&x.provider_account_id===r.account.id);return{...r,...(m?{manualCheck:m}:{}),...(pend?{pendingCheckRequest:pend}:{})}});
  const freshness=emmaFreshness(data,now);const stale=freshness.stale;
  const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:visibleProviderFlags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
  const acctById={};data.accounts.forEach(a=>acctById[a.id]=a);
@@ -2288,11 +2289,11 @@ function buildDashboard(data,now){
   fuelReserveMeta:{fuelCap:fuel&&fuel.pot.budget_pence!=null?fuel.pot.budget_pence/100:0,spentInCycle:fuel?fuel.spendPence/100:0,estFullnessPct:0},
   ceilingBreakdown:{nonFuelCash:cash.totalPence/100,upcomingCommitments:matching.stillPence/100,overlayTotal:0,holdsTotal:0,buffer:buffer.pence/100,potReserves:pots.reservePence/100,realCashCeiling:ceiling.safePence/100},
   accountBreakdown:ab,cycleA:cycleA,cycleB:split.paused.map(b=>billRow({bill:b},'Paused')),
-  cycleAPots:pots.rows.map(p=>({name:p.pot.name,cap:p.pot.budget_pence==null?0:p.pot.budget_pence/100,spent:p.spendPence/100,categories:parseStringList(p.pot.categories),keywords:parseStringList(p.pot.keywords).join(',')})),
+  cycleAPots:pots.rows.map(p=>({id:p.pot.id||'',name:p.pot.name,cap:p.pot.budget_pence==null?0:p.pot.budget_pence/100,spent:p.spendPence/100,remaining:p.remainingPence/100,reserve:!!p.pot.reserve_against_ceiling,categories:parseStringList(p.pot.categories),keywords:parseStringList(p.pot.keywords).join(',')})),
   recentTransactions:data.transactions.slice(0,300).map(tx=>({desc:tx.merchant||tx.counterparty||tx.custom_name||tx.category||'Transaction',date:String(tx.tx_date).slice(0,10),category:tx.category||'General',subCategory:tx.subcategory||'',amount:Math.abs(tx.amount_pence)/100,isCredit:tx.amount_pence>0})),
   nearMisses:matching.needsConfirmation.map(e=>{const c=e.candidates[0];if(!c)return null;const ba=e.bill.account_id?acctById[e.bill.account_id]:null;const ca=c.tx.account_id?acctById[c.tx.account_id]:null;return{bill:e.bill.name,billId:e.bill.id||'',dueDate:dateKey(e.dueDate),expectedAmount:e.bill.expected_amount_pence/100,billAccount:ba?(ba.bank+' '+ba.name):'Household (any account)',candidateCount:e.candidates.length,cycle:'A',matchKey:'A|'+e.bill.name.toLowerCase()+'|'+dateKey(e.dueDate),candidate:{txId:c.tx.id||'',accountId:c.tx.account_id||'',amountPence:Math.abs(c.tx.amount_pence),desc:c.tx.merchant||c.tx.counterparty||c.tx.custom_name||'Possible payment',label:[c.tx.counterparty,c.tx.merchant,c.tx.custom_name].filter(Boolean).join(' · ')||'Possible payment',date:String(c.tx.tx_date).slice(0,10),amount:Math.abs(c.tx.amount_pence)/100,account:ca?(ca.bank+' '+ca.name):'Unknown account',category:[c.tx.category,c.tx.subcategory].filter(Boolean).join(' / '),reason:'possible payment — still counted until you confirm',why:confirmWhy(e,c)}}}).filter(Boolean),
   billState:{overlay:[],paused:split.paused.map(b=>'A|'+b.name.toLowerCase()+'|'),holds:[]},
-  income:{items:income.items.map(i=>({source:i.row.source,date:dateKey(i.date),amount:i.known?i.amountPence/100:null,known:i.known})),knownTotal:income.knownTotalPence/100,unknownCount:income.unknownCount},noDueDay:split.noDueDay.map(b=>billRow({bill:b},'Pending')),managerHighlights:highlights,cashComplete:cash.complete,providerRows:providerRowsOut,providerFlags:visibleProviderFlags,txCapped:!!data.txCapped,stale:stale,latestEmmaImportAt:freshness.latestImportAt,balancesAsOfLabel:freshness.label,
+  income:{items:income.items.map(i=>({source:i.row.source,date:dateKey(i.date),amount:i.known?i.amountPence/100:null,known:i.known})),knownTotal:income.knownTotalPence/100,unknownCount:income.unknownCount},noDueDay:split.noDueDay.map(b=>billRow({bill:b},'Pending')),managerHighlights:highlights,cashComplete:cash.complete,providerRows:providerRowsOut,providerFlags:visibleProviderFlags,householdId:data.household?data.household.id:null,providerCheckRequests:data.providerCheckRequests||[],txCapped:!!data.txCapped,stale:stale,latestEmmaImportAt:freshness.latestImportAt,balancesAsOfLabel:freshness.label,
   _totalsPence:{cash:cash.totalPence,committed:matching.stillPence,buffer:buffer.pence,potReserves:pots.reservePence,safe:ceiling.safePence}};
 }
 function confirmWhy(e,c){
@@ -2469,6 +2470,7 @@ function openConfirmDetail(nm,onYes,onNo,onReason,onUndoReason){
   row('Payment label',c.label||c.desc,true)+row('Payment date',c.date)+row('Payment amount',gbp(c.amount))+row('Paid from',c.account||'Unknown account')+(c.category?row('Category',c.category):'')+
   '<div class="label" style="margin:12px 0 4px">Why this was flagged</div>'+
   (c.why||[c.reason]).map(w=>'<div class="sub" style="margin-top:4px">• '+esc(w)+'</div>').join('')+
+  '<div style="margin:14px 0 4px">'+askClaudeButtonHtml(confirmationAskRequest(nm))+'</div>'+
   '<div class="label" style="margin:14px 0 4px">Give a reason — Treasury learns it</div>'+
   '<div class="sub">Tap a reason and it applies straight away on this device. You can undo it.</div>'+
   '<div class="reason-chips">'+CONFIRM_REASONS.map(r=>'<button class="chip reason-chip" type="button" data-reason="'+r.id+'">'+esc(r.label)+'</button>').join('')+'</div>'+
@@ -2572,13 +2574,144 @@ function providerOptionLabels(f){
  if(!f)return{};
  const link=providerCheckLink(f);
  const check=link?'Check '+link.name+' now':'Check provider now';
- if(f.kind==='amount_mismatch')return{check:check,use:'Use '+fmtPence(f.providerAmountPence),keep:'Keep '+fmtPence(f.treasuryAmountPence),snooze:'Snooze 7 days'};
- if(f.kind==='date_mismatch')return{check:check,use:'Use '+providerShortDate(f.providerDate),keep:'Keep '+providerShortDate(f.treasuryDate),snooze:'Snooze 7 days'};
- if(f.kind==='pause_mismatch')return f.providerPaused?{check:check,use:'Use paused',keep:'Keep active',snooze:'Snooze 7 days'}:{check:check,use:'Use active',keep:'Keep paused',snooze:'Snooze 7 days'};
- if(f.kind==='no_check')return{check:check,manual:'Checked manually',snooze:'Snooze'};
- return{check:check,snooze:'Snooze 7 days'};
+ const ask='Ask Muse to check '+(link?link.name:'provider');
+ if(f.kind==='amount_mismatch')return{check:check,ask:ask,use:'Use '+fmtPence(f.providerAmountPence),keep:'Keep '+fmtPence(f.treasuryAmountPence),snooze:'Snooze 7 days'};
+ if(f.kind==='date_mismatch')return{check:check,ask:ask,use:'Use '+providerShortDate(f.providerDate),keep:'Keep '+providerShortDate(f.treasuryDate),snooze:'Snooze 7 days'};
+ if(f.kind==='pause_mismatch')return f.providerPaused?{check:check,ask:ask,use:'Use paused',keep:'Keep active',snooze:'Snooze 7 days'}:{check:check,ask:ask,use:'Use active',keep:'Keep paused',snooze:'Snooze 7 days'};
+ if(f.kind==='no_check')return{check:check,ask:ask,manual:'Checked manually',snooze:'Snooze'};
+ return{check:check,ask:ask,snooze:'Snooze 7 days'};
+}
+/* v4.15.0 smart app: Ask Muse contextual buttons on every question
+   surface (confirmation, provider warning, emergency step, manager
+   highlight, pot). All insert one pending row in Neon
+   provider_check_requests (generalised: surface/question/context_key/
+   pot_id); Muse polls, investigates with full context, updates
+   Treasury. Context is sanitised: no credentials, codes, references,
+   postcodes, emails or long digit runs ever leave the phone. Table may
+   not be applied yet: failure is honest, never faked as sent. */
+function sanitizeAskText(v){
+ return String(v==null?'':v)
+  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[email removed]')
+  .replace(/\b[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}\b/g,'[postcode removed]')
+  .replace(/\d[\d\s-]{5,}\d/g,'[number removed]')
+  .replace(/\s+/g,' ').trim().slice(0,500);
+}
+function askContextKey(surface,parts){
+ return [surface].concat((parts||[]).map(x=>normalizeConfirmLabel(x).replace(/ /g,'-')||'x')).join(':').slice(0,200);
+}
+function claudeRequestPayload(req,householdId){
+ return{household_id:householdId,
+  provider_account_id:(req&&req.providerAccountId)||null,
+  bill_template_id:(req&&req.billId)||null,
+  pot_id:(req&&req.potId)||null,
+  surface:(req&&req.surface)||'manual',
+  reason_kind:(req&&req.reasonKind)||'manual',
+  question:sanitizeAskText(req&&req.question),
+  context_key:String((req&&req.contextKey)||'').slice(0,200)||null,
+  note:sanitizeAskText(req&&req.note),status:'pending'};
+}
+function pendingClaudeRequest(requests,req){
+ return (requests||[]).find(r=>r&&r.status==='pending'&&req&&
+  ((req.contextKey&&r.context_key===req.contextKey)||
+   (req.providerAccountId&&r.provider_account_id===req.providerAccountId&&(!r.surface||r.surface==='provider_warning'))))||null;
+}
+var _askRegistry={};
+function askClaudeButtonHtml(req,cls){
+ const pending=pendingClaudeRequest((typeof state!=='undefined'&&state.data&&state.data.providerCheckRequests)||[],req);
+ if(pending)return '<button class="btn primary '+(cls||'provider-action')+'" type="button" disabled>⏳ Muse asked — pending</button>';
+ const key=req.contextKey;_askRegistry[key]=req;
+ return '<button class="btn primary '+(cls||'provider-action')+'" type="button" data-ask-Muse="'+esc(key)+'">'+esc(req.label)+'</button>';
+}
+async function askClaude(req,btn){
+ const name=(req&&req.shortName)||'this';
+ const existing=pendingClaudeRequest(state.data&&state.data.providerCheckRequests,req);
+ if(existing){showToast('⏳ Muse already asked about '+name+' — request pending.');return existing}
+ const label=btn?btn.textContent:'';
+ if(btn){btn.disabled=true;btn.textContent='Asking Muse…'}
+ try{
+  const jwt=await getJwt();if(!jwt)throw new Error('not signed in');
+  const hid=(state.rawData&&state.rawData.household&&state.rawData.household.id)||(state.data&&state.data.householdId);
+  if(!hid)throw new Error('no household');
+  const payload=claudeRequestPayload(req,hid);
+  const r=await fetch(DATA_API_URL+'/provider_check_requests',{method:'POST',
+   headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json',Prefer:'return=representation'},
+   body:JSON.stringify(payload)});
+  let row=null;
+  if(r.status===409){row={...payload,requested_at:new Date().toISOString()}}
+  else if(!r.ok){const e=new Error('Data API '+r.status);e.status=r.status;throw e}
+  else{const rows=await r.json().catch(()=>[]);row=(Array.isArray(rows)&&rows[0])||payload}
+  if(state.rawData)state.rawData.providerCheckRequests=[row,...(state.rawData.providerCheckRequests||[])];
+  if(state.data)state.data.providerCheckRequests=[row,...(state.data.providerCheckRequests||[])];
+  render();
+  showToast('✓ Asked Muse about '+name+' — request pending.');
+  return row;
+ }catch(e){
+  if(btn){btn.disabled=false;btn.textContent=label}
+  showToast(e.status===404?'Could not ask Muse yet — check-request table is not set up in Neon.':'Could not ask Muse about '+name+' ('+(e.message||e)+') — nothing was sent.');
+  return null;
+ }
+}
+function confirmationAskRequest(nm){
+ const c=(nm&&nm.candidate)||{};
+ return{surface:'confirmation',reasonKind:'confirm_payment',billId:(nm&&nm.billId)||null,
+  shortName:(nm&&nm.bill)||'this payment',
+  label:'Ask Muse if this is '+((nm&&nm.bill)||'this bill'),
+  question:'Is this possible payment the '+((nm&&nm.bill)||'bill')+' payment?',
+  contextKey:askContextKey('confirmation',[(nm&&nm.matchKey)||(nm&&nm.bill)||'bill',c.txId||c.date||'candidate']),
+  note:'Bill '+((nm&&nm.bill)||'')+' due '+((nm&&nm.dueDate)||'')+', expected '+fmtPence(Math.round(Number((nm&&nm.expectedAmount)||0)*100))+' from '+((nm&&nm.billAccount)||'household')+'. Possible payment: '+sanitizeAskText(c.label||c.desc||'')+' '+fmtPence(Math.round(Number(c.amount||0)*100))+' on '+(c.date||'')+' from '+(c.account||'unknown account')+(c.category?', category '+c.category:'')+'. Why flagged: '+((c.why||[]).join(' '))};
+}
+function providerAskName(f){const link=providerCheckLink(f);return link?link.name:String((f&&f.label)||'provider')}
+function providerAskRequest(f){
+ const name=providerAskName(f);
+ return{surface:'provider_warning',reasonKind:(f&&f.kind)||'manual',
+  providerAccountId:(f&&f.providerAccountId)||null,billId:(f&&f.billId)||null,
+  shortName:name,label:'Ask Muse to check '+name,
+  question:'Check '+name+' with the provider and update Treasury: '+sanitizeAskText(f&&f.message),
+  contextKey:askContextKey('provider_warning',[name,(f&&f.kind)||'manual',(f&&f.providerAccountId)||(f&&f.billId)||'']),
+  note:(f&&f.message)||''};
+}
+function providerCheckRequestPayload(f,householdId){return claudeRequestPayload(providerAskRequest(f),householdId)}
+function pendingProviderCheckRequest(requests,f){return pendingClaudeRequest(requests,providerAskRequest(f))}
+async function askClaudeProviderCheck(flag,btn){return askClaude(providerAskRequest(flag),btn)}
+function emergencyAskRequest(step,bill){
+ const s=step||{},name=s.billName||'this step';
+ const labels={decide:'Ask Muse what to decide first',keep:'Ask Muse if I must keep paying '+name,
+  pause:'Ask Muse if I should pause '+name,contact:'Ask Muse to help contact '+name,
+  paused:'Ask Muse when '+name+' restarts',income:'Ask Muse about this income',
+  checklist:'Ask Muse for this week\u2019s plan',check:'Ask Muse to check '+name};
+ return{surface:'emergency_step',reasonKind:'emergency_'+(s.kind||'step'),
+  billId:(bill&&bill.id)||null,shortName:name,
+  label:labels[s.kind]||('Ask Muse about '+name),
+  question:'Emergency plan step: '+sanitizeAskText(s.title)+'. What should I do?',
+  contextKey:askContextKey('emergency_step',[s.id||s.title||name]),
+  note:sanitizeAskText([s.title,s.detail,s.date?'By '+s.date:'',s.amount!=null?'Amount '+fmtPence(Math.round(Number(s.amount||0)*100)):''].filter(Boolean).join('. '))};
+}
+function managerAskRequest(h){
+ const t=String((h&&h.title)||'this'),detail=String((h&&h.detail)||'');
+ let label='Ask Muse about this',kind='manager_highlight';
+ if(/^Safe to spend/i.test(t)){label='Ask Muse why safe to spend is this';kind='manager_safe_to_spend'}
+ else if(/^Next bill:/i.test(t)){label='Ask Muse about '+t.replace(/^Next bill:\s*/i,'').replace(/\s+£[\d,.]+$/,'');kind='manager_next_bill'}
+ else if(/^Needs a decision/i.test(t)){label='Ask Muse what needs deciding';kind='manager_decisions'}
+ else if(/balance changed/i.test(t)){label='Ask Muse about this balance change';kind='manager_balance_change'}
+ else if(/stale|Emma|balances/i.test(t+' '+detail)){label='Ask Muse to check Emma freshness';kind='manager_stale'}
+ else if(/income|payday/i.test(t+' '+detail)){label='Ask Muse about this income';kind='manager_income'}
+ return{surface:'manager_highlight',reasonKind:kind,shortName:t,
+  label:label,question:sanitizeAskText(t+'. '+detail+' What does this mean and what should I do?'),
+  contextKey:askContextKey('manager_highlight',[kind,t]),note:sanitizeAskText(detail)};
+}
+function potAskRequest(p){
+ const name=(p&&p.name)||'this pot';
+ const cap=Number((p&&p.cap)||0),spent=Number((p&&p.spent)||0);
+ const over=cap>0&&spent>cap,hot=!over&&cap>0&&spent/cap>=0.8;
+ return{surface:'pot',reasonKind:over?'pot_over_cap':hot?'pot_watch':'pot_review',
+  potId:(p&&/^[0-9a-f-]{36}$/i.test(String(p.id||'')))?p.id:null,shortName:name+' pot',
+  label:over?('Ask Muse why '+name+' pot is over'):hot?('Ask Muse about '+name+' pot pace'):('Ask Muse about '+name+' pot'),
+  question:'Review the '+name+' pot: is the cap/reserve right and what is driving spend?',
+  contextKey:askContextKey('pot',[name,over?'over':hot?'watch':'review']),
+  note:'Pot '+name+': spent '+fmtPence(Math.round(spent*100))+' of '+fmtPence(Math.round(cap*100))+' cap, remaining '+fmtPence(Math.round((cap-spent)*100))+', reserve '+((p&&p.reserve)?'on':'off/track only')+'.'};
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ask-Muse]');if(!b||b.disabled)return;const req=_askRegistry[b.dataset.askClaude];if(req)askClaude(req,b)});
 
 const PAYMENT_TYPES_KEY='ht_payment_types_v1';
 function paymentTypeOverridesLoad(){try{const v=JSON.parse(localStorage.getItem(PAYMENT_TYPES_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
@@ -2633,12 +2766,15 @@ function renderProviderFlags(d){
   const labels=providerOptionLabels(f);
   const useBtn=['amount_mismatch','date_mismatch','pause_mismatch'].includes(f.kind)?'<button class="btn primary provider-action" type="button" data-provider-action="use-provider" data-flag-index="'+i+'">'+esc(labels.use)+'</button>':'';
   const checkLink=providerCheckLink(f);
-  const checkBtn=checkLink?'<a class="btn '+(f.kind==='no_check'?'primary ':'')+'provider-action" href="'+checkLink.url+'" target="_blank" rel="noopener noreferrer">'+esc(labels.check)+' ↗</a>':'';
+  const checkBtn=checkLink?'<a class="btn provider-action" href="'+checkLink.url+'" target="_blank" rel="noopener noreferrer">'+esc(labels.check)+' ↗</a>':'';
+  const pendingReq=pendingProviderCheckRequest(d.providerCheckRequests,f);
+  const askBtn=askClaudeButtonHtml(providerAskRequest(f));
+  const pendingLine=pendingReq?'<div class="sub provider-pending">⏳ Muse check pending'+(pendingReq.requested_at?' — asked '+esc(String(pendingReq.requested_at).slice(0,10)):'')+'. Muse will check the provider and update Treasury.</div>':'';
   const checkHelp=checkLink?'<div class="sub provider-check-help">'+esc(checkLink.help)+'</div>':'';
   const manualBtn=f.kind==='no_check'?'<button class="btn provider-action" type="button" data-provider-manual="'+i+'">'+esc(labels.manual)+'</button>':'';
   const keepBtn=f.kind==='no_check'?'':'<button class="btn provider-action" type="button" data-provider-action="keep-treasury" data-flag-index="'+i+'">'+esc(labels.keep)+'</button>';
   return '<div class="provider-flag"><div class="sub">⚠️ '+esc(f.message)+'</div>'+
-   checkHelp+'<div class="provider-actions">'+checkBtn+useBtn+manualBtn+keepBtn+
+   checkHelp+pendingLine+'<div class="provider-actions">'+askBtn+checkBtn+useBtn+manualBtn+keepBtn+
    '<button class="btn provider-action" type="button" data-provider-action="snooze" data-flag-index="'+i+'">'+esc(labels.snooze)+'</button></div>'+
    (f.kind==='no_check'?'<div class="provider-manual hidden" id="providerManual'+i+'"><input type="text" maxlength="200" placeholder="Note — e.g. checked portal today" aria-label="Manual check note"><button class="btn primary provider-action" type="button" data-provider-manual-save="'+i+'">Save checked</button></div>':'')+
    '</div>';}).join('');
@@ -2653,8 +2789,8 @@ function renderProviderFlags(d){
   applyProviderDecision(flags[i],'manual-checked',note);}));
 }
 function renderManager(d){
- const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);if(hl)hl.innerHTML=decisionHighlights(d.managerHighlights,_pending).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
- const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));if(r.manualCheck)bits.push('checked manually'+(r.manualCheck.note?' — '+r.manualCheck.note:''));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(bits.length?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+((r.checkedToday||r.manualCheck)?'ok':'warn')+'">'+(r.manualCheck?'checked manually':r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
+ const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);if(hl)hl.innerHTML=decisionHighlights(d.managerHighlights,_pending).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest(h))+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
+ const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));if(r.pendingCheckRequest)bits.push('Muse check pending');if(r.manualCheck)bits.push('checked manually'+(r.manualCheck.note?' — '+r.manualCheck.note:''));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(bits.length?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+((r.checkedToday||r.manualCheck)?'ok':'warn')+'">'+(r.pendingCheckRequest?'Muse check pending':r.manualCheck?'checked manually':r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
  renderProviderFlags(d);
 }
 async function apiCall(action,args){ /* local-only actions; Neon writes are a later gated phase */
@@ -3530,7 +3666,7 @@ function v411EmergencyPlan(d,rec,now){
     '<div class="kpi"><div class="k">Paused</div><div class="v">'+gbp(plan.totals.paused)+'</div><div class="s">'+plan.paused.length+' bill(s)</div></div></div>'+
     (plan.paid.length?'<div class="label" style="margin-top:10px">Already paid — do not pay again</div>'+plan.paid.map(b=>'<div class="row"><div class="row-l"><div class="row-title">✓ '+esc(b.name)+'</div><div class="row-sub">Due '+esc(b.due||'—')+(b.paidDate?' · paid '+esc(b.paidDate):'')+(b.paidHow?' · '+esc(b.paidHow):'')+'</div></div><span class="amt">'+gbp(b.paidAmount!=null?b.paidAmount:b.dueAmount)+'</span></div>').join(''):'')+
     (on?'':'<button class="btn primary" id="emergencyToggleBtn" type="button" style="width:100%;margin-top:12px">Start Emergency Mode — show my plan</button>');
-   if(!on){$('emergencyBody').innerHTML=head+'<div class="sub" style="margin-top:8px">Starting only shows the plan. Nothing changes until you tap Pause, Resume or I\u2019ve paid on a step.</div>';}
+   if(!on){$('emergencyBody').innerHTML=head+'<div class="sub" style="margin-top:8px">Starting only shows the plan. Nothing changes until you tap Pause, Resume or I\u2019ve paid on a step.</div>'+(typeof askClaudeButtonHtml==='function'?'<div class="em-actions" style="margin-top:10px">'+askClaudeButtonHtml(emergencyAskRequest({id:'emergency-plan',kind:'checklist',title:'Emergency plan',detail:plan.verdict,billName:'emergency plan'}))+'</div>':'');}
    else{
     $('emergencyBody').innerHTML=head+
      '<div class="label" style="margin-top:12px">Your plan, in order · '+doneCount+' of '+plan.steps.length+' done</div>'+
@@ -3548,7 +3684,7 @@ function v411EmergencyPlan(d,rec,now){
        return '<div class="em-step'+(checks[s.id]?' done':'')+'"><input type="checkbox" data-em-check="'+s.id+'" '+(checks[s.id]?'checked':'')+' aria-label="Done: '+esc(s.title)+'">'+
         '<div class="row-l"><div class="row-title">'+(i+1)+'. '+esc(s.title)+(s.amount!=null?' · '+gbp(s.amount):'')+'</div>'+
         '<div class="row-sub">'+(s.date?'By '+esc(s.date)+' · ':'')+esc(s.detail)+'</div>'+
-        (actions?'<div class="em-actions">'+actions+'</div>':'')+'</div></div>'}).join('')+
+        '<div class="em-actions">'+actions+(typeof askClaudeButtonHtml==='function'?askClaudeButtonHtml(emergencyAskRequest(s,b)):'')+'</div></div></div>'}).join('')+
      '<button class="btn" id="emergencyResetBtn" type="button" style="width:100%;margin-top:12px">Reset plan ticks</button>';
    }
    const emToggle=$('emergencyToggleBtn');if(emToggle)emToggle.onclick=()=>{localStorage.setItem(EM_KEY,'1');document.body.classList.remove('focus-mode');localStorage.setItem('ht_focus_v1','0');render();if(typeof showToast==='function')showToast('Emergency Mode on — Exit button is at the top of the Emergency card.')};
@@ -3570,6 +3706,15 @@ function v411EmergencyPlan(d,rec,now){
    });
   }
   renderEmergency(d);
+  // v4.15.0 pot Ask Muse buttons (decorate rendered pot rows)
+  if(typeof askClaudeButtonHtml==='function'){document.querySelectorAll('#potInsightsList .pot-item').forEach(item=>{
+   if(item.querySelector('[data-ask-Muse]'))return;
+   const nameEl=item.querySelector('.pot-name');const nm=nameEl?nameEl.textContent.trim():'';
+   const pot=(d.cycleAPots||[]).find(x=>x.name===nm)||{name:nm};
+   const wrap=document.createElement('div');wrap.className='provider-actions';wrap.style.marginTop='8px';
+   wrap.innerHTML=askClaudeButtonHtml(potAskRequest(pot));
+   wrap.addEventListener('click',e=>e.stopPropagation());
+   item.appendChild(wrap);});}
   // Calendar v4.14.1: 14 side-scrollable day cards, payment names+amounts, no pills
   const strip=$('calStrip');if(strip){strip.innerHTML='';calendarDays(d.cycleA||[],new Date(),14).forEach(day=>{
    const div=document.createElement('div');div.className='cal-day'+(day.pending?' due':day.payments.length?' paid':'');
