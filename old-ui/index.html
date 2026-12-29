@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.9.9 Current UI</title>
+  <title>Treasury · v4.10.0 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -849,12 +849,13 @@
   
 /* v4.9.5 selected features */
 #viewOverview{transition:transform .35s cubic-bezier(.2,.9,.25,1.15);transform-origin:top center}
-body.layout-dragging #viewOverview{transform:scale(.72)!important;animation:none!important}
+body.layout-dragging #viewOverview{transform:scale(.55)!important;animation:none!important}
 body.layout-dragging{overflow:hidden}
 body.reorder-mode #viewOverview>section{touch-action:none;-webkit-user-drag:none;user-select:none}
 body.layout-dragging #viewOverview>section{transition:margin .25s ease,transform .25s ease}
 .card-floating{position:fixed!important;z-index:999;pointer-events:none;margin:0!important;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 2px var(--accent);will-change:left,top,transform}
-.drag-placeholder{border:2px dashed var(--accent);border-radius:18px;background:rgba(56,189,248,.12);margin-bottom:12px;transition:height .2s ease}
+.drag-placeholder{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:3px dashed var(--accent);border-radius:18px;background:rgba(56,189,248,.22);box-shadow:0 0 0 3px rgba(56,189,248,.25),0 0 32px rgba(56,189,248,.45) inset;color:var(--accent);font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;animation:dropPulse 1s ease-in-out infinite alternate}
+@keyframes dropPulse{from{box-shadow:0 0 0 2px rgba(56,189,248,.2),0 0 18px rgba(56,189,248,.3) inset}to{box-shadow:0 0 0 5px rgba(56,189,248,.35),0 0 42px rgba(56,189,248,.6) inset}}
 .card-size-compact{max-height:190px;overflow:hidden}.card-size-tall{min-height:340px}
 .resize-controls{display:none;gap:4px}body.reorder-mode .resize-controls{display:inline-flex}
 body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOverview>[data-section="cashflow"],body.focus-mode #viewOverview>[data-section="velocity"],body.focus-mode #viewOverview>[data-section="accounts"],body.focus-mode #viewOverview>[data-section="insights"],body.focus-mode #viewOverview>[data-section="emergency"]{display:none!important}
@@ -862,7 +863,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
 .insight-bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}.insight-bar i{display:block;height:100%;background:var(--accent)}
 .cal-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}.cal-day{padding:8px 2px;border:1px solid var(--hairline);border-radius:12px;text-align:center;font-size:11px}.cal-day.due{border-color:var(--warn);background:rgba(245,158,11,.14)}.cal-day.paid{border-color:var(--ok)}
 .swipe-card{touch-action:pan-y;will-change:transform}.swipe-hint{font-size:12px;color:var(--muted);margin-top:8px}
-@media(prefers-reduced-motion:reduce){#viewOverview,.card-floating{transition:none}}
+@media(prefers-reduced-motion:reduce){#viewOverview,.card-floating{transition:none}.drag-placeholder{animation:none}}
 </style>
 </head>
 <body>
@@ -888,7 +889,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.9.9</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.10.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -3097,13 +3098,13 @@ function v495DropIndex(rects,y){for(let i=0;i<rects.length;i++){if(y<rects[i].to
   const card=e.target.closest('[data-section]');if(!card||card.classList.contains('hidden'))return;
   const rect=card.getBoundingClientRect();const oRect=overview.getBoundingClientRect();
   overview.style.transformOrigin=(e.clientX-oRect.left)+'px '+(e.clientY-oRect.top)+'px';
-  const ph=document.createElement('div');ph.className='drag-placeholder';ph.style.height=rect.height+'px';
+  const ph=document.createElement('div');ph.className='drag-placeholder';ph.textContent='Drop here';ph.setAttribute('aria-label','Drop here');ph.style.width=rect.width+'px';ph.style.height=rect.height+'px'; /* exact card size */
   card.after(ph);
   drag={card,ph,dx:e.clientX-rect.left,dy:e.clientY-rect.top,w:rect.width};
   card.classList.add('card-floating');card.draggable=false;document.body.appendChild(card);
   card.style.width=rect.width+'px';card.style.left=rect.left+'px';card.style.top=rect.top+'px';card.style.transform='scale(1.04) rotate(-1.5deg)';
   document.body.classList.add('layout-dragging');
-  overview.style.setProperty('transform','scale(.72)','important'); /* inline+important: cannot be overridden */
+  overview.style.setProperty('transform','scale(.55)','important'); /* inline+important: cannot be overridden */
   e.preventDefault();e.stopPropagation();
  });
  window.addEventListener('pointermove',e=>{
