@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.14.6 Current UI</title>
+  <title>Treasury · v4.14.8 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -980,7 +980,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.14.6</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.14.8</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2545,6 +2545,39 @@ function providerDecisionMessage(rec){
  if(rec.action==='manual-checked')return 'Marked checked manually: '+rec.label+(rec.note?' — '+rec.note:'')+'.';
  return 'Applied.';
 }
+
+/* v4.14.8 every provider warning gets a contextual Check <provider>
+   now button to the official site + contextual Use/Keep labels.
+   Credentials/references entered on provider site only; never stored. */
+const PROVIDER_CHECK_LINKS=[
+ {name:'British Gas',match:/british gas/i,url:'https://www.britishgas.co.uk/my-account.html',help:'Opens British Gas official account. Sign in there, check balance/next Direct Debit, come back here and answer below. Treasury never stores your sign-in.'},
+ {name:'Yorkshire Water',match:/yorkshire water/i,url:'https://my.yorkshirewater.com/account/',help:'Opens Yorkshire Water official account. Sign in there, check balance/payment break, come back here and answer below. Treasury never stores your sign-in.'},
+ {name:'O2',match:/\bo2\b/i,url:'https://accounts.o2.co.uk/',help:'Opens My O2 official sign-in. Check each bill/next Direct Debit there, come back here and answer below. Treasury never stores your sign-in or codes.'},
+ {name:'YouFibre',match:/youfibre/i,url:'https://my.youfibre.com/auth/start',help:'Opens YouFibre official My Account. Sign in there, check bill/Direct Debit date, come back here and answer below. Treasury never stores your sign-in.'},
+ {name:'Hastings',match:/hastings/i,url:'https://www.hastingsdirect.com/myaccount',help:'Opens Hastings Direct official MyAccount. Sign in there, check instalment/next payment, come back here and answer below. Treasury never stores your sign-in.'},
+ {name:'Council Tax',match:/council tax|calderdale/i,url:'https://new.calderdale.gov.uk/council-tax/paying-your-council-tax',help:'Opens Calderdale Council Tax official page — use Check your Council Tax balance there with your reference from your bill. Treasury never stores your reference. Come back here and answer below.'},
+ {name:'Jacobs',match:/jacobs/i,url:'https://www.jacobsenforcement.com/ways-to-pay',help:'Opens Jacobs official site. Use Self Service Portal / Manage your Account with your Jacobs reference + postcode from your letter — Treasury never stores them. Check balance/next payment, come back here, then Checked manually with a note.'}
+];
+function providerCheckLink(f){
+ if(!f)return null;
+ const hay=(f.label||'')+' '+(f.billName||'')+' '+(f.message||'');
+ const hit=PROVIDER_CHECK_LINKS.find(x=>x.match.test(hay));
+ return hit?{name:hit.name,url:hit.url,help:hit.help}:null;
+}
+function providerShortDate(iso){
+ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));if(!m)return String(iso||'');
+ return Number(m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m[2])-1];
+}
+function providerOptionLabels(f){
+ if(!f)return{};
+ const link=providerCheckLink(f);
+ const check=link?'Check '+link.name+' now':'Check provider now';
+ if(f.kind==='amount_mismatch')return{check:check,use:'Use '+fmtPence(f.providerAmountPence),keep:'Keep '+fmtPence(f.treasuryAmountPence),snooze:'Snooze 7 days'};
+ if(f.kind==='date_mismatch')return{check:check,use:'Use '+providerShortDate(f.providerDate),keep:'Keep '+providerShortDate(f.treasuryDate),snooze:'Snooze 7 days'};
+ if(f.kind==='pause_mismatch')return f.providerPaused?{check:check,use:'Use paused',keep:'Keep active',snooze:'Snooze 7 days'}:{check:check,use:'Use active',keep:'Keep paused',snooze:'Snooze 7 days'};
+ if(f.kind==='no_check')return{check:check,manual:'Checked manually',snooze:'Snooze'};
+ return{check:check,snooze:'Snooze 7 days'};
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 const PAYMENT_TYPES_KEY='ht_payment_types_v1';
@@ -2597,12 +2630,16 @@ function renderProviderFlags(d){
  const fl=document.getElementById('providerFlags');if(!fl)return;
  const flags=applyProviderDecisions(d.providerFlags||[],providerDecisionsLoad(),new Date());
  fl.innerHTML=flags.map((f,i)=>{
-  const useBtn=['amount_mismatch','date_mismatch','pause_mismatch'].includes(f.kind)?'<button class="btn primary provider-action" type="button" data-provider-action="use-provider" data-flag-index="'+i+'">Use provider figure</button>':'';
-  const manualBtn=f.kind==='no_check'?'<button class="btn primary provider-action" type="button" data-provider-manual="'+i+'">Mark checked manually</button>':'';
-  const keepBtn=f.kind==='no_check'?'':'<button class="btn provider-action" type="button" data-provider-action="keep-treasury" data-flag-index="'+i+'">Keep Treasury</button>';
+  const labels=providerOptionLabels(f);
+  const useBtn=['amount_mismatch','date_mismatch','pause_mismatch'].includes(f.kind)?'<button class="btn primary provider-action" type="button" data-provider-action="use-provider" data-flag-index="'+i+'">'+esc(labels.use)+'</button>':'';
+  const checkLink=providerCheckLink(f);
+  const checkBtn=checkLink?'<a class="btn '+(f.kind==='no_check'?'primary ':'')+'provider-action" href="'+checkLink.url+'" target="_blank" rel="noopener noreferrer">'+esc(labels.check)+' ↗</a>':'';
+  const checkHelp=checkLink?'<div class="sub provider-check-help">'+esc(checkLink.help)+'</div>':'';
+  const manualBtn=f.kind==='no_check'?'<button class="btn provider-action" type="button" data-provider-manual="'+i+'">'+esc(labels.manual)+'</button>':'';
+  const keepBtn=f.kind==='no_check'?'':'<button class="btn provider-action" type="button" data-provider-action="keep-treasury" data-flag-index="'+i+'">'+esc(labels.keep)+'</button>';
   return '<div class="provider-flag"><div class="sub">⚠️ '+esc(f.message)+'</div>'+
-   '<div class="provider-actions">'+useBtn+manualBtn+keepBtn+
-   '<button class="btn provider-action" type="button" data-provider-action="snooze" data-flag-index="'+i+'">Snooze 7 days</button></div>'+
+   checkHelp+'<div class="provider-actions">'+checkBtn+useBtn+manualBtn+keepBtn+
+   '<button class="btn provider-action" type="button" data-provider-action="snooze" data-flag-index="'+i+'">'+esc(labels.snooze)+'</button></div>'+
    (f.kind==='no_check'?'<div class="provider-manual hidden" id="providerManual'+i+'"><input type="text" maxlength="200" placeholder="Note — e.g. checked portal today" aria-label="Manual check note"><button class="btn primary provider-action" type="button" data-provider-manual-save="'+i+'">Save checked</button></div>':'')+
    '</div>';}).join('');
  fl.querySelectorAll('[data-provider-action]').forEach(btn=>btn.addEventListener('click',()=>{
