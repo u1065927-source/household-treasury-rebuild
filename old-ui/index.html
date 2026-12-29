@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.9.2 old UI on Neon</title>
+  <title>Treasury · v4.9.3 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -832,6 +832,16 @@
     .detail-row-stacked .detail-label,.detail-row-stacked .detail-value{flex:none;width:100%;max-width:none;text-align:left}
     @media (max-width:380px){.detail-label{flex-basis:42%;min-width:104px}.detail-row{gap:12px}}
     @media (prefers-reduced-motion: reduce){.card,main{transition:none;animation:none}}
+  
+    .btn,.chip,.group-btn{min-height:44px;font-size:13px;padding:10px 14px}
+    .move-btn{min-width:36px;min-height:36px}
+    .input{font-size:16px;min-height:48px}
+    .sub{font-size:12.5px}.label{font-size:11px}.row-title{font-size:14px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+    .row-sub{font-size:12px;white-space:normal;overflow:visible;text-overflow:clip}
+    .dock{grid-template-columns:repeat(3,1fr)}
+    button:active,.chip:active,.tappable:active{transform:scale(.97);filter:brightness(1.25)}
+    .card:active{transform:none}
+    #banner{position:sticky;top:8px;z-index:60}
   </style>
 </head>
 <body>
@@ -857,14 +867,14 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.9.2</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.9.3</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
-        <button class="btn icon" id="reorderBtn" type="button" title="Rearrange sections">⇅</button>
-        <button class="btn icon" id="themeBtn" type="button" title="Theme selector">✦</button>
+        <button class="btn icon" id="reorderBtn" aria-label="Reorder cards" type="button" title="Rearrange sections">⇅</button>
+        <button class="btn icon" id="themeBtn" aria-label="Theme" type="button" title="Theme selector">✦</button>
         <button class="btn accent" id="receiptBtn" type="button">+ Hold</button>
-        <button class="btn primary" id="syncBtn" type="button">↻</button>
+        <button class="btn primary" id="syncBtn" aria-label="Sync now" type="button">↻</button>
       </div>
     </header>
     <div class="banner" id="statusBanner"></div>
@@ -1026,7 +1036,7 @@
         </div>
       </section>
 
-      <section class="card hidden" id="confirmCard">
+      <section class="card hidden" id="confirmCard" data-section="confirm" draggable="false">
         <div class="card-head"><span class="label">Needs your confirmation</span></div>
         <div id="confirmList"></div>
       </section>
@@ -1259,13 +1269,13 @@
   </div>
 
   <script>
-    const CACHE_KEY = 'ht_dashboard_cache_neon_v1';
+    const CACHE_KEY = 'ht_dashboard_cache_neon_v2';
     const OVERLAY_KEY = 'ht_pending_web_payments_v4';
     const HOLDS_KEY = 'ht_receipt_holds_v4';
     const PAUSED_KEY = 'ht_paused_bills_v1';
     const ORDER_KEY = 'ht_overview_order_v2';
     const THEME_KEY = 'ht_theme_name_v2';
-    const DEFAULT_ORDER = ['hero', 'manager', 'providers', 'spend-pots', 'cashflow', 'velocity', 'accounts', 'up-next', 'holds'];
+    const DEFAULT_ORDER = ['hero', 'manager', 'confirm', 'providers', 'spend-pots', 'cashflow', 'velocity', 'accounts', 'up-next', 'holds'];
     const EXCLUDED_MERCHANT_CATS = ['housing', 'bills', 'child maintenance', 'transfer', 'cash'];
 
     const THEME_OPTIONS = [
@@ -2169,19 +2179,19 @@ function buildDashboard(data,now){
  const billRow=(entry,status)=>{const b=entry.bill||entry;const due=entry.dueDate?dateKey(entry.dueDate):'';const a=b.account_id?acctById[b.account_id]:null;return{name:b.name,due:due,dueAmount:b.expected_amount_pence/100,remaining:status==='Pending'?b.expected_amount_pence/100:0,status:status==='Cleared'?'Cleared':'Pending',account:a?(a.bank+' '+a.name):'Household',cycle:'A',matchKey:'A|'+b.name.toLowerCase()+'|'+due}};
  const cycleA=[...matching.stillCommitted.map(e=>billRow(e,'Pending')),...matching.paid.map(e=>billRow(e,'Cleared')),...split.paused.map(b=>({...billRow({bill:b},'Paused'),uiPaused:true}))];
  const ab={barclaysCurrent:0,barclaysSavings:0,hsbcCurrent:0,hsbcFlex:0};
- cash.rows.forEach(r=>{const n=(r.account.bank+' '+r.account.name).toLowerCase();const v=r.cashPence/100;if(n.includes('barclays')&&n.includes('sav'))ab.barclaysSavings=v;else if(n.includes('barclays'))ab.barclaysCurrent=v;else if(n.includes('flex'))ab.hsbcFlex=v;else if(n.includes('hsbc'))ab.hsbcCurrent=v});
+ cash.rows.forEach(r=>{const n=(r.account.bank+' '+r.account.name).toLowerCase();const v=(r.cashPence||0)/100;if(n.includes('barclays')&&n.includes('sav'))ab.barclaysSavings+=v;else if(n.includes('barclays'))ab.barclaysCurrent+=v;else if(n.includes('flex'))ab.hsbcFlex+=v;else if(n.includes('hsbc'))ab.hsbcCurrent+=v});
  ab.barclaysCash=ab.barclaysCurrent+ab.barclaysSavings;ab.hsbcCash=ab.hsbcCurrent+ab.hsbcFlex;
  const fuel=pots.rows.find(p=>/fuel/i.test(p.pot.name));
  return{generatedAt:now.toISOString(),todayIso:dateKey(now),cycleLabel:'Next 31 days',cycleAWindow:'Bills due in the next 31 days',cycleBWindow:'Paused / later bills',cycleADaysTotal:31,cycleADaysRemaining:31,cycleAStartIso:dateKey(addDays(now,-31)),
   nonFuelCash:cash.totalPence/100,fuelReserve:fuel?Math.max(fuel.remainingPence,0)/100:0,
-  fuelReserveMeta:{fuelCap:fuel&&fuel.budgetPence!=null?fuel.budgetPence/100:0,spentInCycle:fuel?fuel.spentPence/100:0,estFullnessPct:0},
+  fuelReserveMeta:{fuelCap:fuel&&fuel.pot.budget_pence!=null?fuel.pot.budget_pence/100:0,spentInCycle:fuel?fuel.spendPence/100:0,estFullnessPct:0},
   ceilingBreakdown:{nonFuelCash:cash.totalPence/100,upcomingCommitments:matching.stillPence/100,overlayTotal:0,holdsTotal:0,buffer:buffer.pence/100,potReserves:pots.reservePence/100,realCashCeiling:ceiling.safePence/100},
   accountBreakdown:ab,cycleA:cycleA,cycleB:split.paused.map(b=>billRow({bill:b},'Paused')),
-  cycleAPots:pots.rows.map(p=>({name:p.pot.name,cap:p.budgetPence==null?0:p.budgetPence/100,spent:p.spentPence/100,categories:parseStringList(p.pot.categories),keywords:parseStringList(p.pot.keywords).join(',')})),
+  cycleAPots:pots.rows.map(p=>({name:p.pot.name,cap:p.pot.budget_pence==null?0:p.pot.budget_pence/100,spent:p.spendPence/100,categories:parseStringList(p.pot.categories),keywords:parseStringList(p.pot.keywords).join(',')})),
   recentTransactions:data.transactions.slice(0,300).map(tx=>({desc:tx.merchant||tx.counterparty||tx.custom_name||tx.category||'Transaction',date:String(tx.tx_date).slice(0,10),category:tx.category||'General',subCategory:tx.subcategory||'',amount:Math.abs(tx.amount_pence)/100,isCredit:tx.amount_pence>0})),
   nearMisses:matching.needsConfirmation.map(e=>{const c=e.candidates[0];if(!c)return null;const ba=e.bill.account_id?acctById[e.bill.account_id]:null;const ca=c.tx.account_id?acctById[c.tx.account_id]:null;return{bill:e.bill.name,dueDate:dateKey(e.dueDate),expectedAmount:e.bill.expected_amount_pence/100,billAccount:ba?(ba.bank+' '+ba.name):'Household (any account)',candidateCount:e.candidates.length,cycle:'A',matchKey:'A|'+e.bill.name.toLowerCase()+'|'+dateKey(e.dueDate),candidate:{desc:c.tx.merchant||c.tx.counterparty||c.tx.custom_name||'Possible payment',label:[c.tx.counterparty,c.tx.merchant,c.tx.custom_name].filter(Boolean).join(' · ')||'Possible payment',date:String(c.tx.tx_date).slice(0,10),amount:Math.abs(c.tx.amount_pence)/100,account:ca?(ca.bank+' '+ca.name):'Unknown account',category:[c.tx.category,c.tx.subcategory].filter(Boolean).join(' / '),reason:'possible payment — still counted until you confirm',why:confirmWhy(e,c)}}}).filter(Boolean),
   billState:{overlay:[],paused:split.paused.map(b=>'A|'+b.name.toLowerCase()+'|'),holds:[]},
-  managerHighlights:highlights,providerRows:providers.rows,providerFlags:providers.flags,txCapped:!!data.txCapped,stale:stale,
+  managerHighlights:highlights,cashComplete:cash.complete,providerRows:providers.rows,providerFlags:providers.flags,txCapped:!!data.txCapped,stale:stale,
   _totalsPence:{cash:cash.totalPence,committed:matching.stillPence,buffer:buffer.pence,potReserves:pots.reservePence,safe:ceiling.safePence}};
 }
 function confirmWhy(e,c){
@@ -2211,24 +2221,26 @@ function openConfirmDetail(nm,onYes,onNo){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderManager(d){
- const hl=document.getElementById('managerList');if(hl)hl.innerHTML=(d.managerHighlights||[]).map(h=>'<div class="row"><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
- const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(c.status.replace(/_/g,' '));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.label)+'</div><div class="row-sub">'+esc(c?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+(r.checkedToday?'ok':'warn')+'">'+(r.checkedToday?'checked today':c?'checked '+dateKey(r.checkedAt):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
+ const hl=document.getElementById('managerList');if(hl)hl.innerHTML=(d.managerHighlights||[]).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
+ const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(c?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+(r.checkedToday?'ok':'warn')+'">'+(r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
  const fl=document.getElementById('providerFlags');if(fl)fl.innerHTML=(d.providerFlags||[]).map(f=>'<div class="sub" style="margin-top:6px">⚠️ '+esc(f.message)+'</div>').join('');
 }
 async function apiCall(action,args){ /* local-only actions; Neon writes are a later gated phase */
  if(action==='setBillState'&&state.data){const p=args[0];const bs=state.data.billState;bs.overlay=bs.overlay.filter(x=>x.key!==p.key);bs.paused=bs.paused.filter(k=>k!==p.key);if(p.state==='paid')bs.overlay.push({key:p.key,name:p.name,amount:p.amount});if(p.state==='paused')bs.paused.push(p.key);return{ok:true,billState:bs}}
+ if(action==='confirmMatch'||action==='rejectMatch'){const k='ht_confirm_decisions_v1';let d={};try{d=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){} d[args[0].key]=action;localStorage.setItem(k,JSON.stringify(d));if(state.data)state.data.nearMisses=(state.data.nearMisses||[]).filter(n=>n.matchKey!==args[0].key);return{ok:true}}
  return{ok:true};
 }
 function pushBillState(payload){apiCall('setBillState',[payload]).then(res=>{if(res.ok&&state.data){state.data.billState=res.billState;render()}})}
 let liveSyncCompleted=false,isShowingCachedSnapshot=false,cacheBannerDismissedForSession=false;
 function formatCacheAge(iso){return iso?new Date(iso).toLocaleString('en-GB'):'unknown time'}
 function updateCacheBanner(){const el=document.getElementById('cacheBanner');if(el)el.classList.toggle('show',!!isShowingCachedSnapshot&&!cacheBannerDismissedForSession)}
-async function syncDashboard(){
+let _syncing=false;async function syncDashboard(){if(_syncing)return;_syncing=true;try{return await _syncDashboard()}finally{_syncing=false}}
+async function _syncDashboard(){
  const btn=document.getElementById('syncBtn');btn.textContent='…';showBanner('');
  try{
   const jwt=await getJwt();
   if(!jwt){document.getElementById('signInModal').classList.remove('hidden');showBanner('Sign in with your Treasury email — no device token needed.');return}
-  const data=await loadNeon();state.data=buildDashboard(data,new Date());
+  const data=await loadNeon();state.data=buildDashboard(data,new Date());try{const _d=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}');state.data.nearMisses=state.data.nearMisses.filter(n=>!_d[n.matchKey])}catch(e){} if(state.data.cashComplete===false)showBanner('Warning: a balance is missing — cash may be incomplete.');
   saveJson(CACHE_KEY,state.data);liveSyncCompleted=true;isShowingCachedSnapshot=false;
   if(state.data.txCapped)showBanner('Warning: transaction list may be capped — figures may be incomplete.');
   else if(state.data.stale)showBanner('Balances may be stale — refresh Emma when you can.');
@@ -2237,11 +2249,11 @@ async function syncDashboard(){
 }
 async function signInNeon(){
  const email=document.getElementById('signInEmail').value.trim(),pw=document.getElementById('signInPassword').value;
- const st=document.getElementById('signInStatus');st.textContent='Working… please wait. Do not tap again.';
+ const st=document.getElementById('signInStatus');const _b=document.getElementById('signInBtn');_b.disabled=true;st.textContent='Working… please wait. Do not tap again.';try{
  const r=await authFetch('/sign-in/email',{method:'POST',body:JSON.stringify({email:email,password:pw})});
  document.getElementById('signInPassword').value='';
  if(!r.res.ok){st.textContent='Sign-in failed. Check email/password and try once more.';return}
- st.textContent='Signed in ✓ Loading Treasury…';
+ st.textContent='Signed in ✓ Loading Treasury…';}catch(e){st.textContent='Sign-in failed — check connection and try once more.'}finally{_b.disabled=false;document.getElementById('signInPassword').value=''}
  document.getElementById('signInModal').classList.add('hidden');syncDashboard();
 }
 
@@ -2249,13 +2261,13 @@ async function signInNeon(){
     function reconcile(data) {
       const clearedKeys = new Set([...(data.cycleA || []), ...(data.cycleB || [])].filter(b => b.status === 'Cleared').map(b => billKey(b, b.cycle || 'A')));
       const server = data.billState || null;
-      const overlay = (server ? server.overlay : loadJson(OVERLAY_KEY, [])).filter(x => !clearedKeys.has(x.key));
+      const overlay = [...(server?server.overlay:[]),...loadJson(OVERLAY_KEY,[])].filter((x,i,a)=>a.findIndex(y=>y.key===x.key)===i).filter(x => !clearedKeys.has(x.key));
       if (!server) saveJson(OVERLAY_KEY, overlay);
       const overlayMap = new Map(overlay.map(x => [x.key, x]));
-      const pausedList = (server ? server.paused : loadJson(PAUSED_KEY, [])).filter(k => !clearedKeys.has(k));
+      const resumed=new Set(loadJson('ht_resumed_v1',[])); const pausedList=[...(server?server.paused:[]),...loadJson(PAUSED_KEY,[])].filter(k=>!resumed.has(k)&&!resumed.has(String(k).split('|')[1])).filter((k,i,a)=>a.indexOf(k)===i).filter(k => !clearedKeys.has(k));
       if (!server) saveJson(PAUSED_KEY, pausedList);
       const pausedSet = new Set(pausedList);
-      const holds = server ? server.holds.map(h => ({ ...h, desc: h.desc || h.name })) : loadJson(HOLDS_KEY, []); const holdsTotal = r2(holds.reduce((s, h) => s + Number(h.amount || 0), 0));
+      const holds = [...(server?server.holds.map(h=>({...h,desc:h.desc||h.name})):[]),...loadJson(HOLDS_KEY,[])].filter((h,i,a)=>a.findIndex(y=>y.id===h.id)===i); const holdsTotal = r2(holds.reduce((s, h) => s + Number(h.amount || 0), 0));
       const pausedNames = new Set(pausedList.map(k => String(k).split('|')[1] || ''));
       const overlayNames = new Set(overlay.map(x => norm(x.name || '')));
       const apply = (bills, cKey) => (bills || []).map(b => {
@@ -2273,7 +2285,7 @@ async function signInNeon(){
       const overlayTotal = r2(overlay.reduce((s, x) => s + Number(x.amount || 0), 0));
       // Marked-paid bills have remaining=0 above, but the money has not cleared
       // the bank yet, so it must still come off the ceiling.
-      const realCashCeiling = data.ceilingBreakdown ? r2(data.ceilingBreakdown.realCashCeiling) : r2(nonFuelCash - upcomingCommitments - overlayTotal - holdsTotal);
+      const serverCommitted=data.ceilingBreakdown?Number(data.ceilingBreakdown.upcomingCommitments||0):upcomingCommitments; const realCashCeiling = data.ceilingBreakdown ? r2(data.ceilingBreakdown.realCashCeiling + (serverCommitted-upcomingCommitments) - holdsTotal) : r2(nonFuelCash - upcomingCommitments - overlayTotal - holdsTotal);
       return { cycleA, cycleB, upcomingCommitments, barclaysDue, hsbcDue, realCashCeiling, overlay, overlayTotal, holds, holdsTotal };
     }
     function markPaid(bill, cycleKey) {
@@ -2283,7 +2295,7 @@ async function signInNeon(){
       pushBillState({ key, name: bill.name, cycle: cycleKey, account: bill.account, amount: Number(bill.remaining ?? bill.dueAmount ?? 0), state: 'paid' });
     }
     function undoPaid(key) { saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key)); render(); pushBillState({ key, state: 'none' }); }
-    function togglePauseBill(bill, cycleKey) {
+    function togglePauseBill(bill, cycleKey) { const _res=loadJson('ht_resumed_v1',[]); if(bill.uiStatus==='Paused'){saveJson('ht_resumed_v1',[...new Set([..._res,key0(bill,cycleKey),norm(bill.name)])]);} else saveJson('ht_resumed_v1',_res.filter(k=>k!==norm(bill.name))); function key0(b,c){return billKey(b,c)}
       const key = billKey(bill, cycleKey);
       const list = loadJson(PAUSED_KEY, []);
       const idx = list.indexOf(key);
@@ -2302,7 +2314,7 @@ async function signInNeon(){
     function openRunwayDrill(d, rec) {
       let bal = Number(d.nonFuelCash || 0); const pending = rec.cycleA.filter(b => b.uiStatus === 'Pending');
       if (!pending.length) { openInsightModal('Bill Runway · Cycle A', '<div class="empty">All Cycle A bills are cleared or marked paid!</div>'); return; }
-      const rows = pending.map(b => { bal = r2(bal - b.remaining); return `<div class="row"><div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${b.due} · ${b.account}</div></div><div class="row-r" style="flex-direction:column;align-items:flex-end;gap:1px;"><span class="amt">-${gbp(b.remaining)}</span><span class="sub" style="color:${bal >= 0 ? '#86efac' : '#fda4af'}">Bal: ${gbp(bal)}</span></div></div>`; }).join('');
+      const rows = pending.map(b => { bal = r2(bal - b.remaining); return `<div class="row"><div class="row-l"><div class="row-title">${esc(b.name)}</div><div class="row-sub">${b.due} · ${b.account}</div></div><div class="row-r" style="flex-direction:column;align-items:flex-end;gap:1px;"><span class="amt">-${gbp(b.remaining)}</span><span class="sub" style="color:${bal >= 0 ? '#86efac' : '#fda4af'}">Bal: ${gbp(bal)}</span></div></div>`; }).join('');
       openInsightModal('Bill Runway · Cycle A', `<div class="sub" style="margin-bottom:8px;">Starting non-fuel cash: <strong>${gbp(d.nonFuelCash)}</strong></div>${rows}`);
     }
     function openFlowDrill(d) {
@@ -2323,7 +2335,7 @@ async function signInNeon(){
       const clrA = r2(rec.cycleA.filter(b => b.uiStatus !== 'Pending').reduce((s, b) => s + b.dueAmount, 0));
       const remB = r2(rec.cycleB.filter(b => b.uiStatus === 'Pending').reduce((s, b) => s + b.remaining, 0));
       const clrB = r2(rec.cycleB.filter(b => b.uiStatus !== 'Pending').reduce((s, b) => s + b.dueAmount, 0));
-      const html = `<div class="grid-2" style="margin-bottom:12px;"><div class="kpi"><div class="k">Cycle A Remaining</div><div class="v">${gbp(remA)}</div><div class="s">Cleared: ${gbp(clrA)}</div></div><div class="kpi"><div class="k">Cycle B Remaining</div><div class="v">${gbp(remB)}</div><div class="s">Cleared: ${gbp(clrB)}</div></div></div><div class="label" style="margin-bottom:4px;">Cycle B Pending Bills</div>${rec.cycleB.filter(b => b.uiStatus === 'Pending').map(b => `<div class="row"><div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${b.due} · ${b.account}</div></div><span class="amt">${gbp(b.remaining)}</span></div>`).join('') || '<div class="sub">No Cycle B bills pending.</div>'}`;
+      const html = `<div class="grid-2" style="margin-bottom:12px;"><div class="kpi"><div class="k">Cycle A Remaining</div><div class="v">${gbp(remA)}</div><div class="s">Cleared: ${gbp(clrA)}</div></div><div class="kpi"><div class="k">Cycle B Remaining</div><div class="v">${gbp(remB)}</div><div class="s">Cleared: ${gbp(clrB)}</div></div></div><div class="label" style="margin-bottom:4px;">Cycle B Pending Bills</div>${rec.cycleB.filter(b => b.uiStatus === 'Pending').map(b => `<div class="row"><div class="row-l"><div class="row-title">${esc(b.name)}</div><div class="row-sub">${b.due} · ${b.account}</div></div><span class="amt">${gbp(b.remaining)}</span></div>`).join('') || '<div class="sub">No Cycle B bills pending.</div>'}`;
       openInsightModal('Cycle A vs Cycle B Readiness', html);
     }
     function openMerchantsDrill(d, mode) {
@@ -2336,7 +2348,7 @@ async function signInNeon(){
         return true;
       }).forEach(t => { const cur = mMap.get(t.desc) || { name: t.desc, total: 0, count: 0, cat: t.category }; cur.total = r2(cur.total + t.amount); cur.count += 1; mMap.set(t.desc, cur); });
       const list = Array.from(mMap.values()).sort((a, b) => b.total - a.total);
-      const html = `<div class="tabs"><button class="chip ${activeMode === 'discretionary' ? 'active' : ''}" id="mFiltDisc" type="button">Discretionary</button><button class="chip ${activeMode === 'atm' ? 'active' : ''}" id="mFiltAtm" type="button">ATM / Cash</button><button class="chip ${activeMode === 'all' ? 'active' : ''}" id="mFiltAll" type="button">All Debits</button></div>${list.map(m => `<div class="row"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${plural(m.count, 'debit')} · ${m.cat}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') || '<div class="empty">No matching debits.</div>'}`;
+      const html = `<div class="tabs"><button class="chip ${activeMode === 'discretionary' ? 'active' : ''}" id="mFiltDisc" type="button">Discretionary</button><button class="chip ${activeMode === 'atm' ? 'active' : ''}" id="mFiltAtm" type="button">ATM / Cash</button><button class="chip ${activeMode === 'all' ? 'active' : ''}" id="mFiltAll" type="button">All Debits</button></div>${list.map(m => `<div class="row"><div class="row-l"><div class="row-title">${esc(m.name)}</div><div class="row-sub">${plural(m.count, 'debit')} · ${m.cat}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') || '<div class="empty">No matching debits.</div>'}`;
       openInsightModal('Top Merchants · Recent Feed', html);
       document.getElementById('mFiltDisc')?.addEventListener('click', () => openMerchantsDrill(d, 'discretionary'));
       document.getElementById('mFiltAtm')?.addEventListener('click', () => openMerchantsDrill(d, 'atm'));
@@ -2476,7 +2488,7 @@ async function signInNeon(){
         const barColor = over ? 'var(--bad)' : (hot ? 'var(--warn)' : 'var(--accent)');
         const rightMeta = (over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left') + (showProjection ? ' · Est ' + gbp(proj) : ' · Early cycle');
         const item = document.createElement('div'); item.className = 'pot-item tappable';
-        item.innerHTML = `<div class="pot-top"><span class="pot-name">${p.name}</span><div style="display:flex;align-items:center;gap:6px;"><button class="pot-edit-btn" type="button" aria-label="Edit pot">✎</button>${statusTag}</div></div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${rightMeta}</span></div>`;
+        item.innerHTML = `<div class="pot-top"><span class="pot-name">${esc(p.name)}</span><div style="display:flex;align-items:center;gap:6px;"><button class="pot-edit-btn" type="button" aria-label="Edit pot">✎</button>${statusTag}</div></div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${rightMeta}</span></div>`;
         item.querySelector('.pot-edit-btn').addEventListener('click', (e) => { e.stopPropagation(); openPotModal(p); });
         item.addEventListener('click', () => openPotDrill(d, p)); listEl.appendChild(item);
       });
@@ -2528,7 +2540,7 @@ async function signInNeon(){
       }
       const topM = Array.from(mMap.values()).sort((a, b) => b.total - a.total).slice(0, 3);
       const mEl = document.getElementById('topMerchantsList');
-      mEl.innerHTML = topM.length ? topM.map(m => `<div class="row tappable" data-mopen="1"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${plural(m.count, 'debit')}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') : '<div class="sub">No discretionary debits in this window.</div>';
+      mEl.innerHTML = topM.length ? topM.map(m => `<div class="row tappable" data-mopen="1"><div class="row-l"><div class="row-title">${esc(m.name)}</div><div class="row-sub">${plural(m.count, 'debit')}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') : '<div class="sub">No discretionary debits in this window.</div>';
       mEl.querySelectorAll('[data-mopen]').forEach(el => el.addEventListener('click', () => openMerchantsDrill(d, 'discretionary')));
     }
 
@@ -2552,7 +2564,7 @@ async function signInNeon(){
       } else if (b.candidates && b.candidates.length > 0) {
         tags = `<div class="row-tags"><span class="badge warn">Near: ${b.candidates[0].reason}</span></div>`;
       }
-      row.innerHTML = `<div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${subText}</div>${tags}</div><div class="row-r"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
+      row.innerHTML = `<div class="row-l"><div class="row-title">${esc(b.name)}</div><div class="row-sub">${esc(subText)}</div>${tags}</div><div class="row-r"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
       row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, cycleKey));
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
       row.querySelector('[data-pause]')?.addEventListener('click', () => togglePauseBill(b, cycleKey));
@@ -2643,7 +2655,7 @@ async function signInNeon(){
         const div = document.createElement('div'); div.className = 'hold-item';
         const tagLabel = h.folder || h.type || 'Hold';
         const receiptBtn = (h.receipt || h.driveUrl) ? `<button class="rec-view-btn" data-viewrec="${h.id}" type="button" title="${h.driveUrl ? 'Open receipt in Drive' : 'View receipt'}">${h.driveUrl ? '☁️🧾' : '🧾'}</button>` : '';
-        div.innerHTML = `<span><strong>${h.desc}</strong> <span class="badge warn" style="margin-left:4px;">${tagLabel}</span></span><span style="display:flex;align-items:center;gap:6px;">${receiptBtn}<strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
+        div.innerHTML = `<span><strong>${esc(h.desc)}</strong> <span class="badge warn" style="margin-left:4px;">${esc(tagLabel)}</span></span><span style="display:flex;align-items:center;gap:6px;">${receiptBtn}<strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
         div.querySelector('[data-viewrec]')?.addEventListener('click', () => openReceiptViewer(h));
         div.querySelector('[data-delhold]')?.addEventListener('click', () => deleteHold(h.id)); holdsEl.appendChild(div);
       });
@@ -2665,13 +2677,13 @@ async function signInNeon(){
       }
 
       const potsEl = document.getElementById('potsList'); potsEl.innerHTML = ''; let potsSpentSum = 0, potsCapSum = 0;
-      (d.cycleAPots || []).forEach(p => { potsSpentSum += Number(p.spent || 0); potsCapSum += Number(p.cap || 0); const rawPct = p.cap > 0 ? Math.round((p.spent / p.cap) * 100) : 0; const over = p.cap > 0 && p.spent > p.cap; const rem = r2(Number(p.cap || 0) - Number(p.spent || 0)); const div = document.createElement('div'); div.style.marginBottom = '12px'; div.innerHTML = `<div class="card-head" style="margin-bottom:4px;"><span style="font-size:13px;font-weight:700;">${p.name}</span><span class="sub">${gbp(p.spent)} / ${gbp(p.cap)} · ${over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left'}</span></div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, rawPct)}%;background:${over ? 'var(--bad)' : (rawPct >= 80 ? 'var(--warn)' : 'var(--accent)')};"></span></div>`; potsEl.appendChild(div); });
+      (d.cycleAPots || []).forEach(p => { potsSpentSum += Number(p.spent || 0); potsCapSum += Number(p.cap || 0); const rawPct = p.cap > 0 ? Math.round((p.spent / p.cap) * 100) : 0; const over = p.cap > 0 && p.spent > p.cap; const rem = r2(Number(p.cap || 0) - Number(p.spent || 0)); const div = document.createElement('div'); div.style.marginBottom = '12px'; div.innerHTML = `<div class="card-head" style="margin-bottom:4px;"><span style="font-size:13px;font-weight:700;">${esc(p.name)}</span><span class="sub">${gbp(p.spent)} / ${gbp(p.cap)} · ${over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left'}</span></div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, rawPct)}%;background:${over ? 'var(--bad)' : (rawPct >= 80 ? 'var(--warn)' : 'var(--accent)')};"></span></div>`; potsEl.appendChild(div); });
       document.getElementById('potsTotalSub').textContent = gbp(potsSpentSum) + ' / ' + gbp(potsCapSum);
 
       const q = norm(state.txQuery);
       const txs = (d.recentTransactions || []).filter(tx => (state.txFilter !== 'debits' || !tx.isCredit) && (state.txFilter !== 'credits' || tx.isCredit) && (!q || norm(tx.desc + ' ' + tx.category).includes(q)));
       document.getElementById('txCount').textContent = txs.length + ' shown';
-      document.getElementById('txList').innerHTML = txs.length ? txs.map(tx => `<div class="row"><div class="row-l"><div class="row-title">${tx.desc}</div><div class="row-sub">${tx.date} · ${tx.category}</div></div><div class="amt ${tx.isCredit ? 'num-ok' : ''}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('') : '<div class="empty">No transactions match your search.</div>';
+      document.getElementById('txList').innerHTML = txs.length ? txs.map(tx => `<div class="row"><div class="row-l"><div class="row-title">${esc(tx.desc)}</div><div class="row-sub">${tx.date} · ${esc(tx.category)}</div></div><div class="amt ${tx.isCredit ? 'num-ok' : ''}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('') : '<div class="empty">No transactions match your search.</div>';
 
     }
 
@@ -2685,7 +2697,7 @@ async function signInNeon(){
     document.getElementById('acctBarclays').addEventListener('click', () => { state.acctFilter = 'Barclays'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'Barclays')); switchView('bills'); render(); });
     document.getElementById('acctHsbc').addEventListener('click', () => { state.acctFilter = 'HSBC'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'HSBC')); switchView('bills'); render(); });
     document.getElementById('syncBtn').addEventListener('click', syncDashboard);
-    document.getElementById('signInBtn').addEventListener('click', signInNeon);
+    document.getElementById('signInBtn').addEventListener('click', signInNeon);['signInEmail','signInPassword'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')signInNeon()}));
     document.getElementById('jumpBillsBtn').addEventListener('click', () => switchView('bills'));
     document.getElementById('reorderBtn').addEventListener('click', () => { if (state.activeView !== 'overview') switchView('overview'); setReorderMode(!state.reorderMode); });
     document.getElementById('doneOrderBtn').addEventListener('click', () => setReorderMode(false));
@@ -2771,8 +2783,8 @@ async function signInNeon(){
         const driveBtn = h.driveUrl
           ? `<div style="margin-top:10px;text-align:center;"><a class="btn ghost" href="${h.driveUrl}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;">Open in Google Drive ↗</a></div>`
           : '';
-        const body = `<img class="receipt-preview-img" src="${h.receipt}" alt="${h.desc} receipt" />
-          <div class="sub" style="margin-top:8px;text-align:center;">${h.desc} · ${gbp(h.amount)} (${h.folder || h.type})</div>${driveBtn}`;
+        const body = `<img class="receipt-preview-img" src="${h.receipt}" alt="${esc(h.desc)} receipt" />
+          <div class="sub" style="margin-top:8px;text-align:center;">${esc(h.desc)} · ${gbp(h.amount)} (${h.folder || h.type})</div>${driveBtn}`;
         openInsightModal('Archived Receipt', body);
       } else if (h.driveUrl) {
         window.open(h.driveUrl, '_blank', 'noopener');
@@ -2798,7 +2810,7 @@ async function signInNeon(){
     document.getElementById('closeReceiptBtn')?.addEventListener('click', resetReceiptPhotoUI);
     document.getElementById('saveReceiptBtn').addEventListener('click', async () => {
       const desc = document.getElementById('recDesc').value.trim(); const amount = Number(document.getElementById('recAmt').value || 0);
-      if (!desc || amount <= 0) return;
+      if (!desc || amount <= 0) { showBanner('Add a description and an amount over £0 first.'); return; }
       const btn = document.getElementById('saveReceiptBtn');
       const rawCat = document.getElementById('recCategory')?.value || 'Shopping|pot';
       const [folderPart, typePart] = rawCat.split('|');
@@ -2910,7 +2922,6 @@ async function signInNeon(){
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.47').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();
@@ -2945,9 +2956,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
     document.getElementById('cacheRetryBtn')?.addEventListener('click', () => { cacheBannerDismissedForSession = false; syncDashboard(); });
     document.getElementById('cacheDismissBtn')?.addEventListener('click', () => { cacheBannerDismissedForSession = true; updateCacheBanner(''); });
-    if (state.data) {
-      isShowingCachedSnapshot = true;
-      render();
+    if (state.data) { isShowingCachedSnapshot = true; try{render()}catch(e){state.data=null;localStorage.removeItem(CACHE_KEY)}
       updateCacheBanner('syncing live');
     }
     syncDashboard();
