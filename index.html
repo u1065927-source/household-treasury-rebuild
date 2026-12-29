@@ -27,7 +27,14 @@
   button:focus-visible, input:focus-visible { outline: 3px solid #4da3ff; outline-offset: 2px; }
   .hint { opacity: .8; font-size: 15px; }
   .card { border: 1px solid #888; border-radius: 10px; padding: 12px 14px;
-          margin: 8px 0; }
+          margin: 8px 0; scroll-margin-top: 16px; }
+  .manager { border-width: 2px; }
+  .manager li { margin: 8px 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { transition: border-color .18s ease, transform .18s ease; }
+    button { transition: transform .12s ease, opacity .12s ease; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+  }
   .card ul { margin: 6px 0; padding-left: 20px; }
   .card li { margin: 4px 0; word-break: break-word; }
   .big { font-size: 26px; font-weight: 700; }
@@ -50,7 +57,7 @@
 <body>
 <div class="banner">
   <h1>Household Treasury</h1>
-  <div>Build: <span class="build">treasury-v0.6</span></div>
+  <div>Build: <span class="build">treasury-v0.7</span></div>
   <div class="hint">Today walkthrough: where we stand, what is
   committed, and what is safe to spend. Every figure shows its
   working.</div>
@@ -107,7 +114,7 @@ changed by viewing them.</p>
    password, connection string or API key in this page. */
 const AUTH_URL = 'https://ep-summer-flower-bgm343g0.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth';
 const DATA_API_URL = 'https://ep-summer-flower-bgm343g0.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
-const BUILD_ID = 'treasury-v0.6';
+const BUILD_ID = 'treasury-v0.7';
 /* If the transactions fetch returns exactly this many rows and the
    exact-count header is missing, the Data API may have capped the
    result; the walkthrough then warns instead of trusting totals. */
@@ -639,7 +646,8 @@ function providerOverlay(providerAccounts, checks, bills, now) {
       const checkedAt = check ? new Date(check.checked_at) : null;
       const ageDays = checkedAt && !isNaN(checkedAt)
         ? Math.floor((t - startOfDay(checkedAt)) / 86400000) : null;
-      const row = { account: account, check: check, bill: bill,
+      const row = { account: account, check: check,
+        previousCheck: previous[account.id] || null, bill: bill,
         checkedAt: checkedAt, ageDays: ageDays,
         checkedToday: ageDays === 0, stale: ageDays == null || ageDays > 14 };
       rows.push(row);
@@ -707,6 +715,72 @@ function providerOverlay(providerAccounts, checks, bills, now) {
             'bill ' + bill.name + ' is paused.' });
     });
   return { rows: rows, flags: flags, byBillId: byBillId };
+}
+
+/* Manager highlights (v0.7): chooses what to surface first.
+   Display only — it receives already-calculated totals and never
+   changes cash, committed, buffer, pots or safe-to-spend. */
+function managerHighlights(input) {
+  const out = [];
+  const add = function (priority, title, detail) {
+    out.push({ priority: priority, title: title, detail: detail });
+  };
+  if (input.safePence < 0)
+    add(1, 'Safe to spend is ' + fmtPence(input.safePence),
+      'Bills, buffer and pots in the next 31 days are more than ' +
+      'the cash counted. Income is only counted when it lands.');
+  else
+    add(4, 'Safe to spend is ' + fmtPence(input.safePence),
+      'Cash ' + fmtPence(input.cashPence) + ' with ' +
+      fmtPence(input.committedPence) + ' still committed.');
+  if (input.nextBill) {
+    const days = Math.round((startOfDay(input.nextBill.dueDate) -
+      startOfDay(input.today)) / 86400000);
+    add(days <= 3 ? 2 : 5,
+      'Next bill: ' + input.nextBill.bill.name + ' ' +
+        fmtPence(input.nextBill.bill.expected_amount_pence),
+      (days < 0 ? 'Overdue by ' + Math.abs(days) + ' day(s).' :
+       days === 0 ? 'Due today.' :
+       'Due in ' + days + ' day(s).') +
+      ' Still counted in committed until a clear payment matches.');
+  }
+  if (input.needsCount > 0 || input.providerFlagCount > 0)
+    add(2, 'Needs a decision: ' +
+      (input.needsCount + input.providerFlagCount) + ' item(s)',
+      'Possible payments and provider mismatches are flagged, ' +
+      'never guessed or auto-fixed.');
+  (input.providerRows || []).forEach(function (row) {
+    if (!row.check) return;
+    const prev = row.previousCheck;
+    if (prev && row.check.balance_pence != null &&
+        prev.balance_pence != null &&
+        row.check.balance_pence !== prev.balance_pence) {
+      const diff = row.check.balance_pence - prev.balance_pence;
+      add(3, row.account.label + ' balance changed',
+        (diff > 0 ? 'Up ' : 'Down ') + fmtPence(Math.abs(diff)) +
+        ' since the last provider check, now ' +
+        fmtPence(row.check.balance_pence) + ' owed. ' +
+        'Treasury totals were not changed by this check.');
+    } else if (row.checkedToday) {
+      add(6, row.account.label + ' checked today',
+        row.check.next_payment_pence != null
+          ? 'Provider next payment ' +
+            fmtPence(row.check.next_payment_pence) + '.'
+          : 'Provider status: ' +
+            row.check.status.replace(/_/g, ' ') + '.');
+    }
+  });
+  if (input.stale)
+    add(2, 'Balances may be stale',
+      'Refresh balances before relying on safe to spend.');
+  if (input.nextIncome)
+    add(6, 'Next income: ' + input.nextIncome.row.source,
+      input.nextIncome.known
+        ? fmtPence(input.nextIncome.amountPence) + ' expected soon; ' +
+          'not counted until it lands.'
+        : 'Amount not known yet; not counted until it lands.');
+  out.sort(function (a, b) { return a.priority - b.priority; });
+  return out.slice(0, 4);
 }
 /*PURE-LOGIC-END*/
 
@@ -873,6 +947,31 @@ function renderToday(data) {
   };
 
   todayEl.textContent = '';
+
+  /* Manager highlights: most important figures/changes first.
+     Display only; every total below is calculated exactly as before. */
+  const highlights = managerHighlights({
+    today: now, cashPence: cash.totalPence,
+    committedPence: matching.stillPence, safePence: ceiling.safePence,
+    nextBill: matching.stillCommitted.slice().sort(function (a, b) {
+      return a.dueDate - b.dueDate;
+    })[0] || null,
+    needsCount: matching.needsConfirmation.length,
+    providerFlagCount: providers.flags.length,
+    providerRows: providers.rows, stale: stale,
+    nextIncome: income.items[0] || null
+  });
+  todayEl.appendChild(el('h3', 'Manager highlights'));
+  const managerCard = el('div', null, 'card manager');
+  managerCard.appendChild(el('p',
+    'The most important figures and changes first. Highlights ' +
+    'never change a total; mismatches are flagged for your decision.'));
+  const highlightList = el('ul');
+  highlights.forEach(function (h) {
+    highlightList.appendChild(el('li', h.title + ' — ' + h.detail));
+  });
+  managerCard.appendChild(highlightList);
+  todayEl.appendChild(managerCard);
 
   /* 1. Where we stand */
   todayEl.appendChild(el('h3', 'Where we stand'));
@@ -1201,7 +1300,8 @@ function renderToday(data) {
     incomeKnownPence: income.knownTotalPence,
     potReservePence: pots.reservePence,
     providerCount: providers.rows.length,
-    providerFlagCount: providers.flags.length
+    providerFlagCount: providers.flags.length,
+    highlightCount: highlights.length
   };
 }
 
