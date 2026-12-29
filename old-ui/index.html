@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.13.4 Current UI</title>
+  <title>Treasury · v4.13.5 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -929,7 +929,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.13.4</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.13.5</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1893,6 +1893,13 @@ function matchPaidBills(committed, transactions, today, billInstances) {
       const diff = Math.abs(paidPence - bill.expected_amount_pence);
       if (diff > tolerance) return;
       const hits = keywordHits(bill.keywords, tx);
+      /* v4.13.5: if the label keyword-matches a DIFFERENT bill
+         (e.g. JACOBS), it belongs to that bill only — never flag
+         it for this one on amount alone (e.g. British Gas £150). */
+      if (!hits.length && (committed || []).some(function (o) {
+        return o.bill !== bill &&
+          keywordHits(o.bill.keywords, tx).length > 0;
+      })) return;
       const exact = diff === 0;
       const accountOk = !bill.account_id ||
                         tx.account_id === bill.account_id;
@@ -2237,7 +2244,7 @@ function confirmWhy(e,c){
  why.push('The bill is still counted in money still to pay until you confirm.');
  return why;
 }
-/* v4.13.4 confirmation reasons: local learning only. Cash-category
+/* v4.13.5 confirmation reasons: local learning only. Cash-category
    transactions are never bill candidates; cash-withdrawal reason
    suppresses without marking the bill paid.
    A reason suppresses the same candidate signature for that bill in
