@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.9.1 old UI on Neon</title>
+  <title>Treasury · v4.9.2 old UI on Neon</title>
   <style>
     :root {
       --bg: #050811;
@@ -825,6 +825,12 @@
     .confirm-row .row-title,.confirm-row .row-sub,.confirm-wrap{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
     .confirm-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
     .confirm-btns{display:flex;gap:6px;flex-wrap:wrap}
+    .detail-row{align-items:flex-start;gap:16px}
+    .detail-label{flex:0 0 38%;min-width:118px;max-width:170px;font-size:13px;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:none}
+    .detail-value{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;text-align:right;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+    .detail-row-stacked{flex-direction:column;gap:4px}
+    .detail-row-stacked .detail-label,.detail-row-stacked .detail-value{flex:none;width:100%;max-width:none;text-align:left}
+    @media (max-width:380px){.detail-label{flex-basis:42%;min-width:104px}.detail-row{gap:12px}}
     @media (prefers-reduced-motion: reduce){.card,main{transition:none;animation:none}}
   </style>
 </head>
@@ -851,7 +857,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.9.1</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.9.2</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2191,11 +2197,11 @@ function confirmWhy(e,c){
 }
 function openConfirmDetail(nm,onYes,onNo){
  const c=nm.candidate;
- const row=(k,v)=>'<div class="row"><div class="row-l"><div class="row-title confirm-wrap">'+esc(k)+'</div></div><span class="amt confirm-wrap" style="text-align:right">'+esc(v)+'</span></div>';
+ const row=(k,v,stacked)=>'<div class="row detail-row'+(stacked?' detail-row-stacked':'')+'"><div class="detail-label">'+esc(k)+'</div><div class="detail-value">'+esc(v)+'</div></div>';
  openInsightModal('Is this the '+nm.bill+' payment?',
   row('Bill',nm.bill)+row('Due date',nm.dueDate||'—')+row('Expected amount',gbp(nm.expectedAmount))+row('Bill normally from',nm.billAccount||'Household')+
   '<div class="label" style="margin:12px 0 4px">Possible payment found</div>'+
-  row('Payment label',c.label||c.desc)+row('Payment date',c.date)+row('Payment amount',gbp(c.amount))+row('Paid from',c.account||'Unknown account')+(c.category?row('Category',c.category):'')+
+  row('Payment label',c.label||c.desc,true)+row('Payment date',c.date)+row('Payment amount',gbp(c.amount))+row('Paid from',c.account||'Unknown account')+(c.category?row('Category',c.category):'')+
   '<div class="label" style="margin:12px 0 4px">Why this was flagged</div>'+
   (c.why||[c.reason]).map(w=>'<div class="sub" style="margin-top:4px">• '+esc(w)+'</div>').join('')+
   '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" id="confirmYesBtn" type="button" style="flex:1">Yes, '+gbp(c.amount)+'</button><button class="btn" id="confirmNoBtn" type="button" style="flex:1">Not this</button></div>');
