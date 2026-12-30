@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.7 Current UI</title>
+  <title>Treasury · v4.15.8 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -989,7 +989,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.7</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.8</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2694,16 +2694,14 @@ var _askRegistry={};
    Same flow for Lisa with her Muse: her Muse resolves it with
    Lisa at the same full level, not routed to Anthony. */
 const CLAUDE_INSTANT_URL='https://muse.ai';
-/* v4.15.7: open the Muse APP, not the webpage. Android: intent URI
-   for package com.facebook.aura with hatch scheme + browser fallback
-   to muse.ai. iOS: hatch:// scheme. Desktop/other: webpage. If the
-   page is still visible after a timeout (app did not take over),
-   fall back to muse.ai; visibilitychange cancels the fallback. */
+/* v4.15.8: open Muse APP via real anchor click in tap gesture.
+   Android intent, no web fallback URL, no web fallback timer
+   (v4.15.7 timer window.open was pop-up blocked in custom tab). */
 const CLAUDE_APP_URL='hatch://';
 const CLAUDE_ANDROID_PACKAGE='com.facebook.aura';
 function claudeAppOpenUrl(ua){
  const agent=String(ua||(typeof navigator!=='undefined'&&navigator.userAgent)||'');
- if(/Android/i.test(agent))return 'intent://#Intent;scheme=hatch;package='+CLAUDE_ANDROID_PACKAGE+';S.browser_fallback_url='+encodeURIComponent(CLAUDE_INSTANT_URL)+';end';
+ if(/Android/i.test(agent))return 'intent://#Intent;scheme=hatch;package='+CLAUDE_ANDROID_PACKAGE+';end';
  if(/iPhone|iPad|iPod/i.test(agent))return CLAUDE_APP_URL;
  return null;
 }
@@ -2748,41 +2746,31 @@ async function copyAskText(text){
 function openClaudeNow(req,btn){
  const text=askInstantText(req);
  /* Synchronous, inside the tap gesture: copy, then open. No await
-    before opening, or the browser may block it. App first (v4.15.7):
+    before opening, or the browser may block it. App first (v4.15.8):
     Android intent / iOS hatch://, webpage only as fallback. */
  let copied=copyAskTextSync(text);
  let copyPromise=null;
  if(!copied&&typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)
   copyPromise=navigator.clipboard.writeText(text).then(()=>true).catch(()=>false);
  const appUrl=claudeAppOpenUrl();
- let win=null,opened=false,fallbackTimer=null;
+ let win=null,opened=false,stage='copied:'+(copied?'yes':'no');
  if(appUrl){
-  try{window.location.href=appUrl;opened=true}catch(e){}
-  if(opened&&typeof setTimeout!=='undefined'){
-   fallbackTimer=setTimeout(()=>{
-    if(typeof document!=='undefined'&&document.hidden)return;
-    try{win=window.open(CLAUDE_INSTANT_URL,'_blank')}catch(e){}
-    if(win){try{win.opener=null}catch(e){}}
-    else{try{window.location.href=CLAUDE_INSTANT_URL}catch(e){}}
-   },1800);
-   if(typeof document!=='undefined'&&document.addEventListener)
-    document.addEventListener('visibilitychange',function onVis(){
-     if(document.hidden){clearTimeout(fallbackTimer);
-      if(document.removeEventListener)document.removeEventListener('visibilitychange',onVis)}});
-  }
+  try{const a=document.createElement('a');a.href=appUrl;a.style.display='none';
+   document.body.appendChild(a);stage+=' anchor-intent-click';a.click();
+   document.body.removeChild(a);opened=true;stage+=' dispatched'}catch(e){stage+=' anchor-failed'}
  }else{
   try{win=window.open(CLAUDE_INSTANT_URL,'_blank')}catch(e){}
-  if(win){try{win.opener=null}catch(e){}opened=true}
+  if(win){try{win.opener=null}catch(e){}opened=true;stage+=' web-open'}
  }
  /* Leave the button as a direct Resolve tap for when they come back. */
  if(btn&&btn.dataset){btn.disabled=false;btn.textContent='🚀 Resolve in Muse now';
   if(req&&req.contextKey){btn.dataset.openClaude=req.contextKey;delete btn.dataset.askClaude}}
- if(copied&&opened&&appUrl)showToast('✓ Copied — opening the Muse app. Paste in Muse, tap send, resolve there; the answer feeds back here for approval.');
+ if(copied&&opened&&appUrl)showToast('✓ Copied — opening Muse app ['+stage+']. Paste, tap send, resolve there.');
  else if(copied&&opened)showToast('✓ Copied — paste in Muse, tap send, resolve there; the answer feeds back here for approval.');
  else if(copied)showToast('✓ Copied — Muse did not open. Open the Muse app, paste and tap send to resolve there.');
  else if(opened)showToast('Muse opened, but copying failed — come back and tap Resolve in Muse now to retry; queue fallback will answer in Treasury if not pasted.');
  else showToast('Could not copy or open Muse — tap Resolve in Muse now to retry; queue fallback will answer in Treasury if not pasted.');
- const result={copied:copied,opened:opened,appUrl:appUrl,fallbackScheduled:!!fallbackTimer,text:text};
+ const result={copied:copied,opened:opened,appUrl:appUrl,stage:stage,text:text};
  if(copyPromise)return copyPromise.then(ok=>{result.copied=ok;return result});
  return result;
 }
