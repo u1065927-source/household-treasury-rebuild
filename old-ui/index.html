@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.4 Current UI</title>
+  <title>Treasury · v4.15.5 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -989,7 +989,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.4</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.5</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2682,31 +2682,53 @@ function askInstantText(req){
   '\nOnly after we conclude here, write the resolution back into Treasury: update the matching pending provider_check_requests row (context_key above; mark it claimed while we resolve if you can, so the poll does not duplicate it) with result_note set to our agreed resolution, status=\'answered\' and answered_at=now, so I can Approve/Reject it in the app. Do not apply any change to bills, pots or totals before I approve in Treasury — my approval there is what authorises applying it.'+
   '\nThe queued Treasury row is only a fallback if I never paste this; since I have pasted it, our in-chat resolution is the one that feeds back into the app.';
 }
-async function copyAskText(text){
- try{
-  if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}
- }catch(e){}
+/* v4.15.5: first Ask tap must bring Muse up immediately.
+   v4.15.4 queued the Neon row first (async insert) and only then
+   offered a second Resolve tap, so the tap gesture was spent and
+   popup blockers / PWA handling could swallow window.open. Now
+   copy + open happen synchronously inside the tap, before any
+   await; the queue insert runs in the background afterwards.
+   Copy is synchronous execCommand first (clipboard API is async
+   and loses focus once Muse opens); clipboard API is only a
+   fallback if the synchronous copy fails. */
+function copyAskTextSync(text){
  try{
   const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
-  ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
-  ta.select();ta.setSelectionRange(0,text.length);
+  ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';ta.style.fontSize='16px';
+  document.body.appendChild(ta);
+  ta.focus();ta.select();ta.setSelectionRange(0,text.length);
   const ok=document.execCommand&&document.execCommand('copy');
   document.body.removeChild(ta);return !!ok;
  }catch(e){return false}
 }
-async function openClaudeNow(req,btn){
+async function copyAskText(text){
+ if(copyAskTextSync(text))return true;
+ try{
+  if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}
+ }catch(e){}
+ return false;
+}
+function openClaudeNow(req,btn){
  const text=askInstantText(req);
- /* Start copy inside the tap, then open immediately so neither
-    clipboard nor popup loses the user gesture. */
- const copyPromise=copyAskText(text);
+ /* Synchronous, inside the tap gesture: copy, then open. No await
+    before window.open, or the browser may block it as a popup. */
+ let copied=copyAskTextSync(text);
+ let copyPromise=null;
+ if(!copied&&typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)
+  copyPromise=navigator.clipboard.writeText(text).then(()=>true).catch(()=>false);
  let win=null;try{win=window.open(CLAUDE_INSTANT_URL,'_blank')}catch(e){}
  if(win){try{win.opener=null}catch(e){}}
- const copied=await copyPromise;
- if(copied&&win)showToast('✓ Question copied — paste in Muse, tap send, resolve there; the answer feeds back here for approval.');
- else if(copied)showToast('✓ Question copied — open Muse, paste and tap send to resolve there.');
- else if(win)showToast('Muse opened, but copying failed — queue fallback will answer in Treasury if not pasted.');
- else showToast('Could not copy or open Muse — queue fallback will answer in Treasury if not pasted.');
- return{copied:copied,opened:!!win,text:text};
+ /* Leave the button as a direct Resolve tap for when they come
+    back (or if the popup was blocked, the next tap is in-gesture). */
+ if(btn&&btn.dataset){btn.disabled=false;btn.textContent='🚀 Resolve in Muse now';
+  if(req&&req.contextKey){btn.dataset.openClaude=req.contextKey;delete btn.dataset.askClaude}}
+ if(copied&&win)showToast('✓ Copied — paste in Muse, tap send, resolve there; the answer feeds back here for approval.');
+ else if(copied)showToast('✓ Copied — Muse did not open. Open the Muse app, paste and tap send to resolve there.');
+ else if(win)showToast('Muse opened, but copying failed — come back and tap Resolve in Muse now to retry; queue fallback will answer in Treasury if not pasted.');
+ else showToast('Could not copy or open Muse — tap Resolve in Muse now to retry; queue fallback will answer in Treasury if not pasted.');
+ const result={copied:copied,opened:!!win,text:text};
+ if(copyPromise)return copyPromise.then(ok=>{result.copied=ok;return result});
+ return result;
 }
 function askClaudeButtonHtml(req,cls){
  const pending=pendingClaudeRequest((typeof state!=='undefined'&&state.data&&state.data.providerCheckRequests)||[],req);
@@ -2715,13 +2737,19 @@ function askClaudeButtonHtml(req,cls){
  if(pending)return '<button class="btn ask-claude-btn '+(cls||'provider-action')+'" type="button" data-open-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(req)))+'">🚀 Resolve in Muse now</button>';
  return '<button class="btn ask-claude-btn '+(cls||'provider-action')+'" type="button" data-ask-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(req)))+'">'+esc(req.label)+'</button>';
 }
+var _askInserting={};
 async function askClaude(req,btn){
  const name=(req&&req.shortName)||'this';
  const existing=pendingClaudeRequest(state.data&&state.data.providerCheckRequests,req);
- if(existing){showToast('⏳ Already asked — tap Resolve in Muse now, then paste & send.');return existing}
- const label=btn?btn.textContent:'';
- if(btn){btn.disabled=true;btn.textContent='Asking Muse…'}
- showToast('Asking Muse about '+name+'…');
+ if(existing&&existing.status==='answered'){showToast('💬 Muse answered — approve below.');return existing}
+ /* v4.15.5: copy + open Muse synchronously on this first tap,
+    before any await. The queue insert below is background only —
+    it must never delay or gate bringing Muse up. */
+ openClaudeNow(req,btn);
+ if(existing)return existing;
+ const insertKey=(req&&req.contextKey)||name;
+ if(_askInserting[insertKey])return null;
+ _askInserting[insertKey]=true;
  try{
   const jwt=await getJwt();if(!jwt)throw new Error('not signed in');
   const hid=(state.rawData&&state.rawData.household&&state.rawData.household.id)||(state.data&&state.data.householdId);
@@ -2739,15 +2767,12 @@ async function askClaude(req,btn){
   if(state.rawData)state.rawData.providerCheckRequests=[row,...(state.rawData.providerCheckRequests||[])];
   if(state.data)state.data.providerCheckRequests=[row,...(state.data.providerCheckRequests||[])];
   render();
-  showToast('✓ Asked Muse about '+name+' — tap Resolve in Muse now, paste & send; resolution feeds back here for approval.');
   return row;
  }catch(e){
-  if(btn){btn.disabled=false;btn.textContent=label}
-  showToast(e.status===404?'Could not ask Muse yet — check-request table is not set up in Neon.':'Could not ask Muse about '+name+' ('+(e.message||e)+') — nothing was sent.');
+  showToast('Copied for Muse, but the Treasury queue save failed ('+(e.message||e)+') — paste in Muse still works; tap Resolve in Muse now to retry.');
   return null;
- }
+ }finally{delete _askInserting[insertKey]}
 }
-
 /* v4.15.1 in-app Muse answers: Muse poll writes result_note and
    sets status='answered'; the requester approves/rejects in app.
    Approve = Muse may apply the recommendation on next poll;
