@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.5 Current UI</title>
+  <title>Treasury · v4.15.6 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -989,7 +989,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.5</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.6</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2655,10 +2655,34 @@ function claudeRequestPayload(req,householdId){
   context_key:String((req&&req.contextKey)||'').slice(0,200)||null,
   note:sanitizeAskText(req&&req.note),status:'pending'};
 }
+function claudeRequestMatches(r,req){
+ if(!r||!req)return false;
+ const key=String(req.contextKey||''),rkey=String(r.context_key||'');
+ if(key&&rkey&&(rkey===key||rkey.startsWith(key+':again:')||key.startsWith(rkey+':again:')))return true;
+ return !!(req.providerAccountId&&r.provider_account_id===req.providerAccountId&&(!r.surface||r.surface==='provider_warning'));
+}
 function pendingClaudeRequest(requests,req){
- return (requests||[]).find(r=>r&&(r.status==='pending'||r.status==='answered')&&req&&
-  ((req.contextKey&&r.context_key===req.contextKey)||
-   (req.providerAccountId&&r.provider_account_id===req.providerAccountId&&(!r.surface||r.surface==='provider_warning'))))||null;
+ const hits=(requests||[]).filter(r=>r&&claudeRequestMatches(r,req));
+ return hits.find(r=>r.status==='pending'||r.status==='claimed')||
+  hits.find(r=>r.status==='answered')||null;
+}
+/* v4.15.6: the Ask Muse helper never disappears. Answered, approved,
+   done or rejected requests turn it into an enabled "Ask Muse again"
+   follow-up (new context_key, so the one-open-request index cannot
+   block it) instead of a disabled button or no button at all. */
+function latestClaudeRequest(requests,req){
+ const hits=(requests||[]).filter(r=>claudeRequestMatches(r,req));
+ if(!hits.length)return null;
+ const when=r=>Date.parse(r.completed_at||r.decided_at||r.answered_at||r.requested_at||'')||0;
+ return hits.slice().sort((a,b)=>when(b)-when(a))[0];
+}
+function followUpAskRequest(req,existing){
+ const suffix=':again:'+String((existing&&existing.id)||(existing&&existing.status)||'done').slice(0,8);
+ const base=String((req&&req.contextKey)||'ask').replace(/:again:[^:]*$/,'');
+ return{...req,label:'Ask Muse again',
+  question:'Follow-up: '+sanitizeAskText(req&&req.question),
+  note:sanitizeAskText(((req&&req.note)||'')+' Previous Treasury Ask Muse request status: '+((existing&&existing.status)||'done')+'. This is a fresh follow-up — resolve it with me again.'),
+  contextKey:(base.slice(0,200-suffix.length)+suffix).slice(0,200)};
 }
 var _askRegistry={};
 /* v4.15.4 instant Ask: resolve in Muse chat first, then Muse
@@ -2731,22 +2755,37 @@ function openClaudeNow(req,btn){
  return result;
 }
 function askClaudeButtonHtml(req,cls){
- const pending=pendingClaudeRequest((typeof state!=='undefined'&&state.data&&state.data.providerCheckRequests)||[],req);
- const key=req.contextKey;_askRegistry[key]=req;
- if(pending&&pending.status==='answered')return '<button class="btn ask-claude-btn '+(cls||'provider-action')+'" type="button" disabled>💬 Muse answered — approve below</button>';
- if(pending)return '<button class="btn ask-claude-btn '+(cls||'provider-action')+'" type="button" data-open-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(req)))+'">🚀 Resolve in Muse now</button>';
- return '<button class="btn ask-claude-btn '+(cls||'provider-action')+'" type="button" data-ask-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(req)))+'">'+esc(req.label)+'</button>';
+ const requests=(typeof state!=='undefined'&&state.data&&state.data.providerCheckRequests)||[];
+ const pending=pendingClaudeRequest(requests,req);
+ const latest=pending||latestClaudeRequest(requests,req);
+ const clsName='btn ask-claude-btn '+(cls||'provider-action');
+ if(pending&&(pending.status==='pending'||pending.status==='claimed')){
+  const key=req.contextKey;_askRegistry[key]=req;
+  return '<button class="'+clsName+'" type="button" data-open-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(req)))+'">🚀 Resolve in Muse now</button>';
+ }
+ /* Answered/done/approved/rejected: helper stays, enabled, as a
+    subtle Ask Muse again follow-up — never disabled, never gone. */
+ const effective=latest?followUpAskRequest(req,latest):req;
+ const key=effective.contextKey;_askRegistry[key]=effective;
+ const label=latest&&latest.status==='answered'?'💬 Muse answered — Ask Muse again':effective.label;
+ return '<button class="'+clsName+'" type="button" data-ask-Muse="'+esc(key)+'" data-ask-req="'+esc(encodeURIComponent(JSON.stringify(effective)))+'">'+esc(label)+'</button>';
 }
 var _askInserting={};
 async function askClaude(req,btn){
  const name=(req&&req.shortName)||'this';
- const existing=pendingClaudeRequest(state.data&&state.data.providerCheckRequests,req);
- if(existing&&existing.status==='answered'){showToast('💬 Muse answered — approve below.');return existing}
+ const requests=state.data&&state.data.providerCheckRequests;
+ const existing=pendingClaudeRequest(requests,req);
+ /* v4.15.6: answered/done never blocks asking again — a direct call
+    with the original context becomes a follow-up request instead. */
+ if(!existing||existing.status==='answered'){
+  const latest=existing||latestClaudeRequest(requests,req);
+  if(latest&&req&&req.contextKey===latest.context_key)req=followUpAskRequest(req,latest);
+ }
  /* v4.15.5: copy + open Muse synchronously on this first tap,
     before any await. The queue insert below is background only —
     it must never delay or gate bringing Muse up. */
  openClaudeNow(req,btn);
- if(existing)return existing;
+ if(existing&&(existing.status==='pending'||existing.status==='claimed'))return existing;
  const insertKey=(req&&req.contextKey)||name;
  if(_askInserting[insertKey])return null;
  _askInserting[insertKey]=true;
@@ -2831,10 +2870,21 @@ function renderClaudeAnswers(d){
   return '<div class="claude-answer"><div class="row-title">💬 '+esc(r.question||'Muse answer')+'</div>'+
    '<div class="claude-answer-note">'+esc(r.result_note||'Muse answered — no detail recorded.')+'</div>'+
    (when?'<div class="row-sub">Answered '+esc(when)+' · nothing changes until you approve</div>':'')+
-   '<div class="provider-actions"><button class="btn primary provider-action" type="button" data-claude-decision="approved" data-request-id="'+esc(r.id)+'" data-label="'+esc(labels.approve)+'">'+esc(labels.approve)+'</button>'+
+   '<div class="provider-actions"><button class="btn primary provider-action" type="button" data-claude-decision="approved" data-approve-guard="two-step" data-request-id="'+esc(r.id)+'" data-label="'+esc(labels.approve)+'">'+esc(labels.approve)+'</button>'+
    '<button class="btn provider-action" type="button" data-claude-decision="rejected" data-request-id="'+esc(r.id)+'" data-label="'+esc(labels.reject)+'">'+esc(labels.reject)+'</button></div></div>';
  }).join('');
- list.querySelectorAll('[data-claude-decision]').forEach(b=>b.addEventListener('click',()=>decideClaudeAnswer(b.dataset.requestId,b.dataset.claudeDecision,b)));
+ /* v4.15.6 accidental-approve guard: first Approve tap only arms
+    the button ("Tap again to confirm approval") and approves
+    nothing; a second deliberate tap within 6s approves. */
+ list.querySelectorAll('[data-claude-decision]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.claudeDecision==='approved'&&b.dataset.confirmApprove!=='1'){
+   b.dataset.confirmApprove='1';b.textContent='Tap again to confirm approval';
+   showToast('Not approved yet — tap again to confirm approval, or leave it / Reject.');
+   setTimeout(()=>{if(b.dataset.confirmApprove==='1'&&!b.disabled){delete b.dataset.confirmApprove;b.textContent=b.dataset.label}},6000);
+   return;
+  }
+  decideClaudeAnswer(b.dataset.requestId,b.dataset.claudeDecision,b);
+ }));
 }
 function confirmationAskRequest(nm){
  const c=(nm&&nm.candidate)||{};
@@ -2854,6 +2904,22 @@ function providerAskRequest(f){
   question:'Check '+name+' with the provider and update Treasury: '+sanitizeAskText(f&&f.message),
   contextKey:askContextKey('provider_warning',[name,(f&&f.kind)||'manual',(f&&f.providerAccountId)||(f&&f.billId)||'']),
   note:(f&&f.message)||''};
+}
+/* v4.15.6: every provider row carries the subtle Ask Muse helper,
+   checked or not, answered/done or not — not only warning flags. */
+function providerRowAskRequest(r){
+ const account=(r&&r.account)||{},name=account.label||account.provider||(r&&r.label)||'provider';
+ const c=(r&&r.check)||null;
+ const bits=[];
+ if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));
+ if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));
+ if(c)bits.push('status '+String(c.status||'unknown').replace(/_/g,' '));
+ return{surface:'provider_warning',reasonKind:c?'manual':'no_check',
+  providerAccountId:account.id||null,billId:(r&&r.bill&&r.bill.id)||account.bill_template_id||null,
+  shortName:name,label:'Ask Muse to check '+name,
+  question:'Check '+name+' with the provider and update Treasury.',
+  contextKey:askContextKey('provider_warning',[name,c?'manual':'no_check',account.id||'']),
+  note:name+(bits.length?': '+bits.join(', '):': no provider check yet')+'.'};
 }
 function providerCheckRequestPayload(f,householdId){return claudeRequestPayload(providerAskRequest(f),householdId)}
 function pendingProviderCheckRequest(requests,f){return pendingClaudeRequest(requests,providerAskRequest(f))}
@@ -2978,8 +3044,8 @@ function renderProviderFlags(d){
 }
 function renderManager(d){
  renderClaudeAnswers(d);
- const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);if(hl)hl.innerHTML=decisionHighlights(d.managerHighlights,_pending).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest(h))+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div>';
- const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));if(r.pendingCheckRequest)bits.push(r.pendingCheckRequest.status==='answered'?'Muse answered — awaiting your approval':'Muse check pending');if(r.manualCheck)bits.push('checked manually'+(r.manualCheck.note?' — '+r.manualCheck.note:''));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(bits.length?bits.join(' · '):'No provider check yet')+'</div></div><span class="badge '+((r.checkedToday||r.manualCheck)?'ok':'warn')+'">'+(r.pendingCheckRequest?(r.pendingCheckRequest.status==='answered'?'Muse answered':'Muse check pending'):r.manualCheck?'checked manually':r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
+ const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);if(hl)hl.innerHTML=decisionHighlights(d.managerHighlights,_pending).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest(h))+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest({title:'Household money',detail:'Nothing needs attention right now.'}))+'</div>';
+ const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));if(r.pendingCheckRequest)bits.push(r.pendingCheckRequest.status==='answered'?'Muse answered — awaiting your approval':'Muse check pending');if(r.manualCheck)bits.push('checked manually'+(r.manualCheck.note?' — '+r.manualCheck.note:''));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(bits.length?bits.join(' · '):'No provider check yet')+'</div><div class="provider-actions" style="margin-top:6px">'+askClaudeButtonHtml(providerRowAskRequest(r))+'</div></div><span class="badge '+((r.checkedToday||r.manualCheck)?'ok':'warn')+'">'+(r.pendingCheckRequest?(r.pendingCheckRequest.status==='answered'?'Muse answered':'Muse check pending'):r.manualCheck?'checked manually':r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
  renderProviderFlags(d);
 }
 async function apiCall(action,args){ /* local-only actions; Neon writes are a later gated phase */
@@ -3378,7 +3444,7 @@ async function signInNeon(){
           const row = document.createElement('div'); row.className = 'row confirm-row tappable';
           row.tabIndex = 0; row.setAttribute('role', 'button');
           row.setAttribute('aria-label', 'Is this the ' + nm.bill + ' payment? Tap for details');
-          row.innerHTML = '<div class="row-l"><div class="row-title">Is this the ' + esc(nm.bill) + ' payment?</div><div class="row-sub">' + esc(nm.candidate.desc) + ' · ' + esc(nm.candidate.date) + ' · ' + esc(nm.candidate.reason) + '</div><div class="row-sub" style="color:var(--accent)">Tap for details ›</div></div>';
+          row.innerHTML = '<div class="row-l"><div class="row-title">Is this the ' + esc(nm.bill) + ' payment?</div><div class="row-sub">' + esc(nm.candidate.desc) + ' · ' + esc(nm.candidate.date) + ' · ' + esc(nm.candidate.reason) + '</div><div class="row-sub" style="color:var(--accent)">Tap for details ›</div><div class="provider-actions" style="margin-top:6px">' + askClaudeButtonHtml(confirmationAskRequest(nm)) + '</div></div>';
           const doYes = async () => {
             const res = await apiCall('confirmMatch', [{ key: nm.matchKey, name: nm.bill, cycle: nm.cycle, amount: nm.candidate.amount, matchedTx: nm.candidate.desc + ' (' + nm.candidate.date + ')' }]).catch(() => null);
             if (res && res.ok) syncDashboard(); else showBanner('Could not confirm — try again.');
