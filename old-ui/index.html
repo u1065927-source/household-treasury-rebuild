@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.10 Current UI</title>
+  <title>Treasury · v4.16.0 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -989,7 +989,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.10</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.16.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2320,7 +2320,8 @@ function buildDashboard(data,now){
  const visibleProviderFlags=applyProviderDecisions(providers.flags,providerDecisions,now);
  const providerRowsOut=providers.rows.map(r=>{const m=providerDecisions.find(x=>x.action==='manual-checked'&&x.providerAccountId===(r.account&&r.account.id));const pend=(data.providerCheckRequests||[]).find(x=>(x.status==='pending'||x.status==='answered')&&r.account&&x.provider_account_id===r.account.id);return{...r,...(m?{manualCheck:m}:{}),...(pend?{pendingCheckRequest:pend}:{})}});
  const freshness=emmaFreshness(data,now);const stale=freshness.stale;const cycle=cycleCountdown(now);
- const highlights=managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:visibleProviderFlags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null});
+ const potHighlights=pots.rows.filter(p=>p.pot.budget_pence>0&&p.spendPence/p.pot.budget_pence>=0.8).map(p=>({priority:p.spendPence>p.pot.budget_pence?2:3,title:p.pot.name+' pot '+(p.spendPence>p.pot.budget_pence?'over cap':'at '+Math.round(p.spendPence/p.pot.budget_pence*100)+'%')+' '+fmtPence(p.spendPence),detail:fmtPence(Math.max(0,p.remainingPence))+' left of '+fmtPence(p.pot.budget_pence)+' cap.'}));
+ const highlights=[...managerHighlights({today:now,cashPence:cash.totalPence,committedPence:matching.stillPence,safePence:ceiling.safePence,nextBill:matching.stillCommitted.slice().sort((a,b)=>a.dueDate-b.dueDate)[0]||null,needsCount:matching.needsConfirmation.length,providerFlagCount:visibleProviderFlags.length,providerRows:providers.rows,stale:stale,nextIncome:income.items[0]||null}),...potHighlights];
  const acctById={};data.accounts.forEach(a=>acctById[a.id]=a);
  const providerTextFor=b=>{const rows=(providers.byBillId&&providers.byBillId[b.id])||providers.rows.filter(r=>{const t=normalizeConfirmLabel(((r.account&&r.account.provider)||'')+' '+((r.account&&r.account.label)||''));const n=normalizeConfirmLabel(b.name);return t&&n&&(t.includes(n)||n.includes(t)||(/council|calderdale/.test(t)&&/council|calderdale/.test(n)))});return rows.map(r=>[r.account&&r.account.provider,r.account&&r.account.label,r.account&&r.account.access_method,r.check&&r.check.note,r.check&&r.check.status].filter(Boolean).join(' ')).join(' ')};
  const billRow=(entry,status)=>{const b=entry.bill||entry;const due=entry.dueDate?dateKey(entry.dueDate):'';const a=b.account_id?acctById[b.account_id]:null;const pt=inferPaymentType(b,providerTextFor(b));return{id:b.id||'',name:b.name,paymentType:pt.type,paymentTypeWhy:pt.why,paymentTypeKey:paymentTypeKey(b),dueRule:b.due_rule||'',due:due,dueDay:b.due_day==null?null:b.due_day,dueAmount:b.expected_amount_pence/100,remaining:status==='Pending'?b.expected_amount_pence/100:0,status:status==='Cleared'?'Cleared':'Pending',account:a?(a.bank+' '+a.name):'Household',cycle:'A',matchKey:'A|'+b.name.toLowerCase()+'|'+due,pauseReason:b.pause_reason||'',paidDate:entry.paid?String(entry.paid.tx.tx_date).slice(0,10):'',paidAmount:entry.paid?entry.paid.paidPence/100:(entry.manual?b.expected_amount_pence/100:null),paidHow:entry.manual?'confirmed by you':entry.paid?'matched payment in Emma':''}};
@@ -2434,6 +2435,84 @@ function decisionHighlights(highlights,pendingCount){
  const out=(highlights||[]).filter(h=>!/^Needs a decision:/.test(h.title||''));
  if(pendingCount>0)out.splice(Math.min(1,out.length),0,{priority:2,title:'Needs a decision: '+pendingCount+' item(s)',detail:'Possible payments are flagged, never guessed or auto-fixed.'});
  return out;
+}
+
+/* v4.16.0 adaptive smart highlights. Display/ranking only: no
+   totals, bills or pots change. Score = urgency (priority, due
+   date) + amount + risk keywords, minus a learned dismissal
+   penalty that decays over 14 days. Urgent items (overdue,
+   negative safe-to-spend, decisions) are never hidden by
+   dismissals — penalty halved and they always stay expanded. */
+const HIGHLIGHT_DISMISS_KEY='ht_highlight_dismissals_v1';
+function highlightKey(h){
+ const t=String((h&&h.title)||'').toLowerCase()
+  .replace(/£[\d,]+(?:\.\d+)?/g,'').replace(/\d+/g,'')
+  .replace(/[^a-z]+/g,' ').trim().replace(/\s+/g,' ');
+ return t||'highlight';
+}
+function highlightAmountPence(h){
+ const m=String(((h&&h.title)||'')+' '+((h&&h.detail)||'')).match(/£([\d,]+(?:\.\d{1,2})?)/);
+ return m?Math.round(parseFloat(m[1].replace(/,/g,''))*100):0;
+}
+function highlightDays(h){
+ const t=String(((h&&h.title)||'')+' '+((h&&h.detail)||''));
+ let m=t.match(/overdue by (\d+) day/i);if(m)return -Number(m[1]);
+ if(/due today/i.test(t))return 0;
+ m=t.match(/due in (\d+) day/i);if(m)return Number(m[1]);
+ return null;
+}
+function highlightUrgent(h){
+ const t=String(((h&&h.title)||'')+' '+((h&&h.detail)||''));
+ return /overdue/i.test(t)||/^Safe to spend is -/i.test(h&&h.title||'')||/^Needs a decision:/i.test(h&&h.title||'');
+}
+function highlightScore(h,dismissals,now){
+ const t=String(((h&&h.title)||'')+' '+((h&&h.detail)||''));
+ let score=(7-Math.min(6,Math.max(1,Number(h&&h.priority)||4)))*10;
+ const days=highlightDays(h);
+ if(days!=null)score+=days<0?40+Math.min(20,Math.abs(days)*2):Math.max(0,35-days*5);
+ const amt=highlightAmountPence(h);
+ score+=Math.min(30,Math.log10(1+amt/100)*12);
+ if(/arrears|overdue|mismatch|failed|declined/i.test(t))score+=25;
+ if(/balance changed|stale|decision/i.test(t))score+=15;
+ if(/checked today|next income|on track/i.test(t))score-=20;
+ const rec=(dismissals||{})[highlightKey(h)];
+ if(rec&&rec.count){
+  const ageDays=Math.max(0,((now||new Date())-new Date(rec.lastAt||0))/86400000);
+  const decay=Math.max(0,1-ageDays/14);
+  let penalty=Math.min(60,rec.count*18)*decay;
+  if(highlightUrgent(h))penalty/=2;
+  score-=penalty;
+ }
+ return Math.round(score*10)/10;
+}
+function rankHighlights(highlights,dismissals,now){
+ return (highlights||[]).map((h,i)=>({...h,key:highlightKey(h),score:highlightScore(h,dismissals,now),urgent:highlightUrgent(h),_i:i}))
+  .sort((a,b)=>b.score-a.score||a._i-b._i);
+}
+/* Top = urgent always, plus score>=25, at least 2, at most 4.
+   The rest collapse behind a toggle. */
+function adaptiveHighlights(highlights,dismissals,now){
+ const ranked=rankHighlights(highlights,dismissals,now);
+ const top=[],low=[];
+ ranked.forEach(h=>{
+  if(h.urgent||(h.score>=25&&top.length<4)||top.length<Math.min(2,ranked.length))top.push(h);
+  else low.push(h);
+ });
+ return{top:top,low:low,ranked:ranked};
+}
+function dismissHighlightRecord(dismissals,h,nowIso){
+ const out={...(dismissals||{})};const key=highlightKey(h);
+ const prev=out[key]||{count:0};
+ out[key]={count:(prev.count||0)+1,lastAt:nowIso||new Date().toISOString(),title:String((h&&h.title)||'')};
+ return out;
+}
+function highlightDismissalsLoad(){try{const v=JSON.parse(localStorage.getItem(HIGHLIGHT_DISMISS_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
+function highlightDismissalsSave(d){try{localStorage.setItem(HIGHLIGHT_DISMISS_KEY,JSON.stringify(d||{}))}catch(e){}}
+/* Resume refresh: re-sync data+answers when returning to the app,
+   at most once a minute, never overlapping an in-flight sync. */
+let lastSyncAt=0,syncInFlight=false,showLowHighlights=false;
+function shouldResumeRefresh(nowMs,lastMs,inFlight){
+ return !inFlight&&(!lastMs||(nowMs-lastMs)>=60000);
 }
 
 /* v4.14.1 bills calendar: 14 side-scrollable day cards listing the
@@ -3066,7 +3145,22 @@ function renderProviderFlags(d){
 }
 function renderManager(d){
  renderClaudeAnswers(d);
- const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);if(hl)hl.innerHTML=decisionHighlights(d.managerHighlights,_pending).map(h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest(h))+'</div></div></div>').join('')||'<div class="empty">Nothing needs attention.</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest({title:'Household money',detail:'Nothing needs attention right now.'}))+'</div>';
+ const hl=document.getElementById('managerList');let _dec={};try{_dec=JSON.parse(localStorage.getItem('ht_confirm_decisions_v1')||'{}')}catch(e){} const _pending=pendingDecisionCount(d,confirmReasonsLoad(),_dec);
+ if(hl){
+  const _ad=adaptiveHighlights(decisionHighlights(d.managerHighlights,_pending),highlightDismissalsLoad(),new Date());
+  const _row=h=>'<div class="row tappable" onclick="document.getElementById(\'confirmCard\')?.scrollIntoView({behavior:\'smooth\'})" ><div class="row-l"><div class="row-title">'+esc(h.title)+'</div><div class="row-sub">'+esc(h.detail)+'</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest(h))+'<button class="btn provider-action highlight-dismiss" type="button" data-dismiss-highlight="'+esc(h.key)+'" aria-label="Dismiss: '+esc(h.title)+'">Dismiss</button></div></div></div>';
+  hl.innerHTML=(_ad.top.map(_row).join('')||'<div class="empty">Nothing needs attention.</div><div class="provider-actions" style="margin-top:8px">'+askClaudeButtonHtml(managerAskRequest({title:'Household money',detail:'Nothing needs attention right now.'}))+'</div>')
+   +(_ad.low.length?'<button class="btn learned-toggle" type="button" data-low-highlights="1" aria-expanded="'+showLowHighlights+'">'+(showLowHighlights?'Hide':'Show')+' '+_ad.low.length+' lower-priority</button>'+(showLowHighlights?_ad.low.map(_row).join(''):''):'');
+  hl.querySelectorAll('[data-dismiss-highlight]').forEach(btn=>btn.addEventListener('click',()=>{
+   const _all=_ad.ranked.find(x=>x.key===btn.dataset.dismissHighlight);if(!_all)return;
+   const _prev=highlightDismissalsLoad();
+   highlightDismissalsSave(dismissHighlightRecord(_prev,_all));
+   render();
+   showToast('Dismissed — similar highlights will rank lower.',()=>{highlightDismissalsSave(_prev);render();showToast('Undone — highlight restored.')});
+  }));
+  const _lowBtn=hl.querySelector('[data-low-highlights]');
+  if(_lowBtn)_lowBtn.addEventListener('click',()=>{showLowHighlights=!showLowHighlights;render()});
+ }
  const pv=document.getElementById('providerList');if(pv)pv.innerHTML=(d.providerRows||[]).map(r=>{const c=r.check;const bits=[];if(c&&c.balance_pence!=null)bits.push('owed '+fmtPence(c.balance_pence));if(c&&c.next_payment_pence!=null)bits.push('next '+fmtPence(c.next_payment_pence)+(c.next_payment_date?' on '+String(c.next_payment_date).slice(0,10):''));if(c)bits.push(String(c.status||'unknown').replace(/_/g,' '));if(r.pendingCheckRequest)bits.push(r.pendingCheckRequest.status==='answered'?'Muse answered — awaiting your approval':'Muse check pending');if(r.manualCheck)bits.push('checked manually'+(r.manualCheck.note?' — '+r.manualCheck.note:''));return '<div class="row"><div class="row-l"><div class="row-title">'+esc(r.account?r.account.label:r.label||'Provider')+'</div><div class="row-sub">'+esc(bits.length?bits.join(' · '):'No provider check yet')+'</div><div class="provider-actions" style="margin-top:6px">'+askClaudeButtonHtml(providerRowAskRequest(r))+'</div></div><span class="badge '+((r.checkedToday||r.manualCheck)?'ok':'warn')+'">'+(r.pendingCheckRequest?(r.pendingCheckRequest.status==='answered'?'Muse answered':'Muse check pending'):r.manualCheck?'checked manually':r.checkedToday?'checked today':c?'checked '+String(r.checkedAt||'').slice(0,10):'not checked')+'</span></div>'}).join('')||'<div class="empty">No provider accounts yet.</div>';
  renderProviderFlags(d);
 }
@@ -3083,6 +3177,7 @@ function formatCacheAge(iso){return iso?new Date(iso).toLocaleString('en-GB'):'u
 function updateCacheBanner(){const el=document.getElementById('cacheBanner');if(el)el.classList.toggle('show',!!isShowingCachedSnapshot&&!cacheBannerDismissedForSession)}
 let _syncing=false;async function syncDashboard(){if(_syncing)return;_syncing=true;try{return await _syncDashboard()}finally{_syncing=false}}
 async function _syncDashboard(){
+ if(syncInFlight)return;syncInFlight=true;lastSyncAt=Date.now();
  const btn=document.getElementById('syncBtn');btn.textContent='…';showBanner('');
  try{
   const jwt=await getJwt();
@@ -3092,7 +3187,15 @@ async function _syncDashboard(){
   if(state.data.txCapped)showBanner('Warning: transaction list may be capped — figures may be incomplete.');
   else if(state.data.stale)showBanner(state.data.balancesAsOfLabel+' — over 24 hours old. Refresh Emma when you can.');
  }catch(err){showBanner('Sync failed ('+(err.message||err)+') — showing last snapshot if available.');if(state.data)isShowingCachedSnapshot=true}
- finally{btn.textContent='↻';updateCacheBanner();render();dismissSplash(false)}
+ finally{syncInFlight=false;btn.textContent='↻';updateCacheBanner();render();dismissSplash(false)}
+}
+/* v4.16.0 resume refresh: returning to Treasury re-syncs data and
+   Muse answers (guarded, max once a minute). */
+function resumeRefresh(){if(shouldResumeRefresh(Date.now(),lastSyncAt,syncInFlight))syncDashboard()}
+if(typeof document!=='undefined'){
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeRefresh()});
+ window.addEventListener('focus',resumeRefresh);
+ window.addEventListener('pageshow',resumeRefresh);
 }
 async function signInNeon(){
  const email=document.getElementById('signInEmail').value.trim(),pw=document.getElementById('signInPassword').value;
