@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.15.8 Current UI</title>
+  <title>Treasury · v4.15.9 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -989,7 +989,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.15.8</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.15.9</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2694,7 +2694,7 @@ var _askRegistry={};
    Same flow for Lisa with her Muse: her Muse resolves it with
    Lisa at the same full level, not routed to Anthony. */
 const CLAUDE_INSTANT_URL='https://muse.ai';
-/* v4.15.8: open Muse APP via real anchor click in tap gesture.
+/* v4.15.9: open Muse APP via real anchor click in tap gesture.
    Android intent, no web fallback URL, no web fallback timer
    (v4.15.7 timer window.open was pop-up blocked in custom tab). */
 const CLAUDE_APP_URL='hatch://';
@@ -2746,7 +2746,7 @@ async function copyAskText(text){
 function openClaudeNow(req,btn){
  const text=askInstantText(req);
  /* Synchronous, inside the tap gesture: copy, then open. No await
-    before opening, or the browser may block it. App first (v4.15.8):
+    before opening, or the browser may block it. App first (v4.15.9):
     Android intent / iOS hatch://, webpage only as fallback. */
  let copied=copyAskTextSync(text);
  let copyPromise=null;
@@ -2773,6 +2773,60 @@ function openClaudeNow(req,btn){
  const result={copied:copied,opened:opened,appUrl:appUrl,stage:stage,text:text};
  if(copyPromise)return copyPromise.then(ok=>{result.copied=ok;return result});
  return result;
+}
+/* v4.15.9 app-open diagnostics: Anthony's v4.15.8 synthetic anchor
+   intent click dispatched but took him nowhere. Three REAL anchor
+   variants in Settings (⚙) for him to test each on his phone:
+   A hatch://search (documented deep link), B Android intent VIEW
+   https://muse.ai forced to the Muse package, C plain
+   https://muse.ai app link (same tab, so Android app-link
+   handling can intercept). Click handler only copies a test
+   question and records the visible stage — it never preventDefaults,
+   so the browser performs the navigation itself. Stage persists in
+   localStorage and notes if Treasury was hidden after the tap
+   (app/browser took over) so it is still readable on return. */
+const CLAUDE_OPEN_VARIANTS=[
+ {id:'A',label:'Test A — hatch://search',url:'hatch://search'},
+ {id:'B',label:'Test B — intent VIEW muse.ai (Muse app)',url:'intent://muse.ai/#Intent;scheme=https;action=android.intent.action.VIEW;package='+CLAUDE_ANDROID_PACKAGE+';end'},
+ {id:'C',label:'Test C — plain muse.ai app link',url:CLAUDE_INSTANT_URL}];
+function claudeOpenVariantUrl(id){const v=CLAUDE_OPEN_VARIANTS.find(x=>x.id===id);return v?v.url:null}
+function setClaudeDiagStage(msg){
+ try{localStorage.setItem('ht_claude_open_diag_stage',msg)}catch(e){}
+ const el=(typeof document!=='undefined')&&document.getElementById&&document.getElementById('claudeDiagStage');
+ if(el)el.textContent='Stage: '+msg;
+ return msg;
+}
+function installClaudeOpenDiagnostics(){
+ if(typeof document==='undefined'||!document.getElementById)return false;
+ const modal=document.getElementById('settingsModal');
+ if(!modal||document.getElementById('claudeDiag'))return !!modal;
+ const grid=modal.querySelector('.modal > div[style]')||modal.querySelector('.modal');
+ if(!grid)return false;
+ const box=document.createElement('div');box.id='claudeDiag';
+ box.style.cssText='display:grid;gap:8px;margin-top:14px;border-top:1px solid var(--hairline);padding-top:12px';
+ let saved='not tested yet';try{saved=localStorage.getItem('ht_claude_open_diag_stage')||saved}catch(e){}
+ box.innerHTML='<div class="label">Muse app-open test</div>'+
+  '<div class="sub">Tap each test once. A test question is copied first — if Muse opens, paste &amp; send. Come back here and read the stage line, then tell Muse which test worked.</div>'+
+  CLAUDE_OPEN_VARIANTS.map(v=>'<a class="btn" href="'+v.url+'" data-claude-diag="'+v.id+'" style="display:flex;align-items:center;min-height:48px;text-decoration:none">'+v.label+'</a>').join('')+
+  '<div class="sub" id="claudeDiagStage" role="status" aria-live="polite">Stage: '+esc(saved)+'</div>';
+ grid.appendChild(box);
+ box.querySelectorAll('[data-claude-diag]').forEach(a=>a.addEventListener('click',()=>{
+  const copied=copyAskTextSync('Treasury Ask Muse app-open test '+a.dataset.claudeDiag+' — if you can read this, the app opened and paste works.');
+  setClaudeDiagStage('test '+a.dataset.claudeDiag+' tapped, copied:'+(copied?'yes':'no')+', real anchor navigating to '+a.getAttribute('href')+' — waiting to see if Muse opens');
+  showToast('Test '+a.dataset.claudeDiag+' — copied:'+(copied?'yes':'no')+', opening…');
+ }));
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){
+   let s='';try{s=localStorage.getItem('ht_claude_open_diag_stage')||''}catch(e){}
+   if(/waiting to see/.test(s))setClaudeDiagStage(s.replace('waiting to see if Muse opens','Treasury hidden after tap — something took over'));
+  }
+ });
+ return true;
+}
+if(typeof document!=='undefined'){
+ document.addEventListener('click',e=>{if(e.target&&e.target.id==='settingsBtn')setTimeout(installClaudeOpenDiagnostics,0)},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(installClaudeOpenDiagnostics,0));
+ else setTimeout(installClaudeOpenDiagnostics,0);
 }
 function askClaudeButtonHtml(req,cls){
  const requests=(typeof state!=='undefined'&&state.data&&state.data.providerCheckRequests)||[];
