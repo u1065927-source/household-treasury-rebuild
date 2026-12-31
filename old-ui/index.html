@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Treasury" />
-  <title>Treasury · v4.16.1 Current UI</title>
+  <title>Treasury · v4.16.2 Current UI</title>
   <style>
     :root {
       --bg: #050811;
@@ -989,7 +989,7 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.16.1</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.16.2</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1335,6 +1335,8 @@ body.focus-mode #viewOverview>[data-section="providers"],body.focus-mode #viewOv
       <div class="sub" id="signInStatus" role="status" aria-live="polite" style="margin:8px 0"></div>
       <button class="btn primary" id="signInBtn" type="button" style="width:100%">Sign in</button>
       <button class="btn" id="forgotBtn" type="button" style="width:100%;margin-top:8px">Forgot password? Email me a reset link</button>
+      <button class="btn hidden" id="signOutBtn" type="button" style="width:100%;margin-top:8px">Sign out &amp; use a different email</button>
+      <button class="btn" id="signInCloseBtn" type="button" style="width:100%;margin-top:8px">Keep viewing cached snapshot</button>
       </div>
       <div id="resetView" class="hidden">
       <div class="sub" style="margin-bottom:8px">Your reset link worked. Choose a new password for Treasury.</div>
@@ -2245,18 +2247,31 @@ function managerHighlights(input) {
 
 
 async function authFetch(path,options){const r=await fetch(AUTH_URL+path,Object.assign({credentials:'include',headers:{'Content-Type':'application/json'}},options||{}));let b=null;try{b=await r.json()}catch(e){}return{res:r,body:b}}
-async function getJwt(){const s=await authFetch('/get-session');if(!s.res.ok||!s.body||!s.body.session)return null;const t=await authFetch('/token');return t.body&&(t.body.token||t.body.jwt)||null}
+/* v4.16.2 fresh-open sync: cold start can race session/JWT/membership
+   propagation and return an empty household list for a valid sign-in
+   (observed in prototype gates). Retry with a fresh JWT before
+   declaring no household, and always name the signed-in email. */
+const HOUSEHOLD_RETRY_DELAYS_MS=[700,1500,3000];
+function sessionEmail(body){return (body&&body.user&&body.user.email)||''}
+function noHouseholdMessage(email){return 'Signed in as '+(email||'an unknown email')+', but that sign-in is not linked to the household yet. If that is not your Treasury email, sign out below and sign in with the household email. If it is, tap Retry in a minute or ask Muse to link it.'}
+let _sessionEmail='';
+try{_sessionEmail=localStorage.getItem('ht_signed_in_email')||''}catch(e){}
+function rememberSessionEmail(email){if(!email)return;_sessionEmail=email;try{localStorage.setItem('ht_signed_in_email',email)}catch(e){}const el=document.getElementById('signInEmail');if(el&&!el.value)el.value=email}
+const _sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function getSession(){let s=await authFetch('/get-session');if(!s.res.ok||!s.body||!s.body.session){await _sleep(600);s=await authFetch('/get-session')}if(s.body)rememberSessionEmail(sessionEmail(s.body));return s}
+async function getJwt(){const s=await getSession();if(!s.res.ok||!s.body||!s.body.session)return null;const t=await authFetch('/token');return t.body&&(t.body.token||t.body.jwt)||null}
 async function fetchRows(path){const jwt=await getJwt();if(!jwt)throw new Error('not signed in');const r=await fetch(DATA_API_URL+path,{headers:{Authorization:'Bearer '+jwt,Prefer:'count=exact'}});if(!r.ok)throw new Error('Data API '+r.status);const rows=await r.json();const cr=r.headers.get('content-range');const total=cr&&cr.includes('/')?parseInt(cr.split('/')[1],10):null;return{rows:rows,totalCount:isNaN(total)?null:total}}
 async function fetchOptionalRows(path){try{return await fetchRows(path)}catch(e){return{rows:[],totalCount:null,unavailable:e.message}}}
 function forHousehold(rows,hid){return rows.filter(r=>r.household_id===hid)}
 async function loadNeon(){
- const hh=await fetchRows('/households?select=id,name,created_at&order=created_at');
- if(hh.rows.length!==1)throw new Error(hh.rows.length?'More than one household visible':'No household found for this sign-in yet');
+ let hh=await fetchRows('/households?select=id,name,created_at&order=created_at');
+ for(const d of HOUSEHOLD_RETRY_DELAYS_MS){if(hh.rows.length)break;await _sleep(d);hh=await fetchRows('/households?select=id,name,created_at&order=created_at')}
+ if(hh.rows.length!==1){const e=new Error(hh.rows.length?'More than one household visible':noHouseholdMessage(_sessionEmail));e.code=hh.rows.length?'multi-household':'no-household';e.email=_sessionEmail;throw e}
  const hid=hh.rows[0].id;
  const q=async(p)=>forHousehold((await fetchRows(p)).rows,hid);
  const qo=async(p)=>forHousehold((await fetchOptionalRows(p)).rows,hid);
  const tx=await fetchRows('/transactions?select=id,household_id,account_id,amount_pence,tx_date,first_seen_at,last_seen_at,counterparty,merchant,custom_name,category,subcategory&order=tx_date.desc');
- const sess=await authFetch('/get-session').catch(()=>null);
+ const sess=await getSession().catch(()=>null); if(sess&&sess.body)rememberSessionEmail(sessionEmail(sess.body));
  return{household:hh.rows[0],currentUserId:(sess&&sess.body&&sess.body.user&&sess.body.user.id)||null,
   accounts:await q('/accounts?select=id,household_id,name,bank,account_type,included_in_cash,active&order=name'),
   snapshots:await q('/latest_balance_snapshots?select=household_id,account_id,balance_pence,as_of,source&order=as_of'),
@@ -3197,7 +3212,7 @@ async function _syncDashboard(){
   saveJson(CACHE_KEY,state.data);liveSyncCompleted=true;isShowingCachedSnapshot=false;
   if(state.data.txCapped)showBanner('Warning: transaction list may be capped — figures may be incomplete.');
   else if(state.data.stale)showBanner(state.data.balancesAsOfLabel+' — over 24 hours old. Refresh Emma when you can.');
- }catch(err){showBanner('Sync failed ('+(err.message||err)+') — showing last snapshot if available.');if(state.data)isShowingCachedSnapshot=true}
+ }catch(err){lastSyncAt=0;if(err&&err.code==='no-household'){showBanner('Sync paused — '+(err.message||err)+' Showing last snapshot.');const st=document.getElementById('signInStatus');if(st)st.textContent=err.message;const so=document.getElementById('signOutBtn');if(so)so.classList.remove('hidden');const em=document.getElementById('signInEmail');if(em&&err.email)em.value=err.email;document.getElementById('signInModal').classList.remove('hidden')}else showBanner('Sync failed ('+(err.message||err)+') — showing last snapshot if available.');if(state.data)isShowingCachedSnapshot=true}
  finally{syncInFlight=false;btn.textContent='↻';updateCacheBanner();render();dismissSplash(false)}
 }
 /* v4.16.0 resume refresh: returning to Treasury re-syncs data and
@@ -3214,9 +3229,11 @@ async function signInNeon(){
  const r=await authFetch('/sign-in/email',{method:'POST',body:JSON.stringify({email:email,password:pw})});
  document.getElementById('signInPassword').value='';
  if(!r.res.ok){st.textContent='Sign-in failed. Check email/password and try once more.';return}
- st.textContent='Signed in ✓ Loading Treasury…';}catch(e){st.textContent='Sign-in failed — check connection and try once more.'}finally{_b.disabled=false;document.getElementById('signInPassword').value=''}
+ rememberSessionEmail(email);const so=document.getElementById('signOutBtn');if(so)so.classList.add('hidden');st.textContent='Signed in as '+email+' ✓ Loading Treasury…';}catch(e){st.textContent='Sign-in failed — check connection and try once more.'}finally{_b.disabled=false;document.getElementById('signInPassword').value=''}
  document.getElementById('signInModal').classList.add('hidden');syncDashboard();
 }
+async function signOutNeon(){const st=document.getElementById('signInStatus');st.textContent='Signing out…';try{await authFetch('/sign-out',{method:'POST',body:'{}'})}catch(e){}const so=document.getElementById('signOutBtn');if(so)so.classList.add('hidden');document.getElementById('signInPassword').value='';st.textContent='Signed out. Sign in with the household Treasury email.';showBanner('Signed out — sign in with the household Treasury email.')}
+function closeSignInModal(){document.getElementById('signInModal').classList.add('hidden')}
 /* v4.16.1 forgot password (Neon Auth / Better Auth): request a reset
    email, emailed link returns here with ?token=… (or ?error=INVALID_TOKEN),
    then set a new password in this same card. Token/password never stored. */
@@ -3712,7 +3729,10 @@ async function resetPasswordNeon(){
     document.getElementById('acctBarclays').addEventListener('click', () => { state.acctFilter = 'Barclays'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'Barclays')); switchView('bills'); render(); });
     document.getElementById('acctHsbc').addEventListener('click', () => { state.acctFilter = 'HSBC'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'HSBC')); switchView('bills'); render(); });
     document.getElementById('syncBtn').addEventListener('click', syncDashboard);
-    document.getElementById('signInBtn').addEventListener('click', signInNeon);['signInEmail','signInPassword'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')signInNeon()}));document.getElementById('forgotBtn').addEventListener('click',forgotPasswordNeon);document.getElementById('resetBtn').addEventListener('click',resetPasswordNeon);document.getElementById('resetBackBtn').addEventListener('click',()=>showResetView(false));['resetPassword','resetPassword2'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')resetPasswordNeon()}));initPasswordReset();
+    document.getElementById('signInBtn').addEventListener('click', signInNeon);
+    document.getElementById('signOutBtn').addEventListener('click', signOutNeon);
+    document.getElementById('signInCloseBtn').addEventListener('click', closeSignInModal);
+    try{const _e=localStorage.getItem('ht_signed_in_email');if(_e)document.getElementById('signInEmail').value=_e}catch(e){}['signInEmail','signInPassword'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')signInNeon()}));document.getElementById('forgotBtn').addEventListener('click',forgotPasswordNeon);document.getElementById('resetBtn').addEventListener('click',resetPasswordNeon);document.getElementById('resetBackBtn').addEventListener('click',()=>showResetView(false));['resetPassword','resetPassword2'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')resetPasswordNeon()}));initPasswordReset();
     document.getElementById('jumpBillsBtn').addEventListener('click', () => switchView('bills'));
     document.getElementById('reorderBtn').addEventListener('click', () => { if (state.activeView !== 'overview') switchView('overview'); setReorderMode(!state.reorderMode); });
     document.getElementById('doneOrderBtn').addEventListener('click', () => setReorderMode(false));
